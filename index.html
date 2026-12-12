@@ -30,21 +30,21 @@
     /* Header */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(11, 11, 13, 0.95); backdrop-filter: blur(10px);
+      background: rgba(11, 11, 13, 0.96); backdrop-filter: blur(10px);
       border-bottom: 1px solid rgba(212, 175, 55, 0.28);
-      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.1; }
-    .brand-title span { color: var(--gold-light); }
-    .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
+    .brand-title { font-size: 13px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.15; white-space: nowrap; }
+    .brand-title span { color: var(--gold-light); display: block; font-size: 14px; }
+    .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
 
     .storage-pill {
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
       background: var(--surface); border: 1px solid var(--border);
       padding: 6px 10px; border-radius: 999px; cursor: pointer; font-size: 11px;
     }
-    .mini-bar-wrap { width: 40px; height: 6px; background: #050506; border-radius: 4px; overflow: hidden; }
+    .mini-bar-wrap { width: 34px; height: 6px; background: #050506; border-radius: 4px; overflow: hidden; }
     .mini-bar-fill { height: 100%; width: 100%; background: var(--green); transition: width 0.3s; }
 
     .alert-banner {
@@ -60,41 +60,38 @@
 
     /* PAINEL INICIAL COM 4 BOTÕES GRANDES */
     .home-hero {
-      text-align: center; padding: 18px 14px 22px; margin-bottom: 16px;
-      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.14), rgba(20, 20, 24, 0.9) 70%);
+      text-align: center; padding: 18px 14px 20px; margin-bottom: 16px;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.14), rgba(20, 20, 24, 0.92) 72%);
       border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 16px;
     }
-    .home-hero h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; margin-top: 6px; }
+    .home-hero h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; margin-top: 4px; }
     .home-hero h1 span { color: var(--gold-light); }
-    .home-hero p { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 1.2px; }
-    .gold-divider { width: 90px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 10px auto 0; }
+    .home-hero p { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1.4px; }
+    .gold-divider { width: 96px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 10px auto 0; }
 
-    .home-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-    }
+    .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .big-menu-btn {
       background: linear-gradient(160deg, #1a1a20 0%, #101014 100%);
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      border-radius: 16px; padding: 26px 14px;
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      border-radius: 16px; padding: 24px 12px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
       color: var(--text); cursor: pointer; text-align: center;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
-      min-height: 148px;
+      min-height: 150px;
     }
     .big-menu-btn:hover { border-color: var(--gold-light); box-shadow: 0 0 18px rgba(212, 175, 55, 0.18); }
     .big-menu-btn:active { transform: scale(0.97); }
     .big-menu-btn.featured {
-      background: linear-gradient(145deg, #c9a22e 0%, #8e6c14 100%);
+      background: linear-gradient(145deg, #f3d06b 0%, #c9a22e 52%, #8e6c14 100%);
       border-color: var(--gold-light); color: #0b0b0d;
     }
-    .big-menu-btn.featured .big-sub { color: rgba(11, 11, 13, 0.78); }
-    .big-icon { font-size: 34px; line-height: 1; }
-    .big-title { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+    .big-menu-btn.featured .big-sub { color: rgba(11, 11, 13, 0.8); }
+    .big-title { font-size: 14px; font-weight: 800; letter-spacing: 0.4px; }
     .big-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
 
     .home-footer-bar {
-      margin-top: 16px; display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
       font-size: 12px; color: var(--muted);
     }
@@ -163,10 +160,7 @@
       padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
     }
-    .retro-toggle.on {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      border-color: var(--gold-light); color: #0b0b0d;
-    }
+    .retro-toggle.on { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border-color: var(--gold-light); color: #0b0b0d; }
     .retro-pct-wrap { display: none; align-items: center; gap: 8px; flex: 1; min-width: 190px; }
     .retro-pct-wrap.show { display: flex; }
     .retro-pct-wrap input { max-width: 96px; text-align: center; font-weight: 700; border-color: var(--gold); }
@@ -213,27 +207,12 @@
     .car-svg-wrap svg { width: 100%; height: auto; display: block; }
     .part-hotspot { cursor: pointer; }
     .part-shape {
-      fill: rgba(212, 175, 55, 0.05);
-      stroke: rgba(212, 175, 55, 0.42);
-      stroke-width: 1.2;
-      stroke-linejoin: round;
-      transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
+      fill: rgba(212, 175, 55, 0.05); stroke: rgba(212, 175, 55, 0.42);
+      stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
     }
-    .part-hotspot:hover .part-shape {
-      fill: rgba(212, 175, 55, 0.24);
-      stroke: #f3d06b;
-      stroke-width: 2;
-    }
-    .part-hotspot.has-damage .part-shape {
-      fill: rgba(245, 158, 11, 0.36);
-      stroke: #fbbf24;
-      stroke-width: 2;
-    }
-    .part-hotspot.has-done .part-shape {
-      fill: rgba(34, 197, 94, 0.34);
-      stroke: #22c55e;
-      stroke-width: 2;
-    }
+    .part-hotspot:hover .part-shape { fill: rgba(212, 175, 55, 0.24); stroke: #f3d06b; stroke-width: 2; }
+    .part-hotspot.has-damage .part-shape { fill: rgba(245, 158, 11, 0.36); stroke: #fbbf24; stroke-width: 2; }
+    .part-hotspot.has-done .part-shape { fill: rgba(34, 197, 94, 0.34); stroke: #22c55e; stroke-width: 2; }
     .part-label {
       fill: #e4e4e7; font-size: 9px; font-weight: 700; pointer-events: none; text-anchor: middle;
       paint-order: stroke; stroke: #09090b; stroke-width: 2.5px; stroke-linejoin: round;
@@ -248,9 +227,7 @@
     .part-pill.done { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
 
     /* Cards de Reparo dentro da Peça */
-    .reparo-card {
-      background: #09090b; border: 1px solid var(--surface-2); border-radius: 10px; padding: 12px; margin-bottom: 10px;
-    }
+    .reparo-card { background: #09090b; border: 1px solid var(--surface-2); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
     @media (max-width: 480px) { .toggle-grid { grid-template-columns: 1fr; } }
     .toggle-btn {
@@ -288,21 +265,28 @@
 </head>
 <body>
 
+<!-- DEFINIÇÃO GLOBAL DO GRADIENTE OURO -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0a8"/>
+      <stop offset="45%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#8c6912"/>
+    </linearGradient>
+  </defs>
+</svg>
+
 <header>
   <div class="brand-wrap" onclick="switchTab('inicio')">
-    <svg width="42" height="26" viewBox="0 0 120 70">
-      <path d="M8,52 C28,44 48,30 72,30 C92,30 104,42 114,48 C96,44 82,38 66,38 C46,38 28,48 8,52 Z" fill="url(#goldGrad)" />
-      <g transform="translate(64,12) rotate(24)">
-        <rect x="0" y="0" width="8" height="20" rx="2.5" fill="url(#goldGrad)"/>
-        <rect x="8" y="7" width="32" height="6" rx="3" fill="url(#goldGrad)"/>
+    <!-- LOGO CORRIGIDO (SILHUETA + MARTELINHO DE OURO) -->
+    <svg width="56" height="28" viewBox="0 0 180 76" style="flex-shrink:0">
+      <path d="M8,62 C26,55 44,48 62,44 C82,31 104,28 124,33 C140,37 154,44 172,52 C154,48 138,43 120,41 C100,39 82,42 64,49 C46,55 28,59 8,62 Z" fill="url(#goldGrad)" />
+      <path d="M44,58 C76,49 114,47 158,56 C116,52 78,54 44,58 Z" fill="url(#goldGrad)" opacity="0.85" />
+      <g transform="translate(96, 6) rotate(26)">
+        <rect x="0" y="0" width="12" height="24" rx="3.5" fill="url(#goldGrad)"/>
+        <rect x="12" y="8" width="4" height="8" rx="1" fill="#8c6912"/>
+        <rect x="15" y="9" width="38" height="6" rx="3" fill="url(#goldGrad)"/>
       </g>
-      <defs>
-        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f3d06b"/>
-          <stop offset="50%" stop-color="#d4af37"/>
-          <stop offset="100%" stop-color="#9a771c"/>
-        </linearGradient>
-      </defs>
     </svg>
     <div>
       <div class="brand-title">MARTELINHO <span>DE OURO</span></div>
@@ -324,11 +308,13 @@
   <!-- ABA 0: PAINEL INICIAL (4 BOTÕES GRANDES) -->
   <section id="tab-inicio" class="tab-view active">
     <div class="home-hero">
-      <svg width="110" height="54" viewBox="0 0 120 70">
-        <path d="M6,54 C28,44 48,28 74,28 C94,28 106,42 116,48 C98,44 82,36 66,36 C46,36 28,48 6,54 Z" fill="url(#goldGrad)" />
-        <g transform="translate(62,8) rotate(24)">
-          <rect x="0" y="0" width="9" height="22" rx="3" fill="url(#goldGrad)"/>
-          <rect x="9" y="8" width="34" height="6" rx="3" fill="url(#goldGrad)"/>
+      <svg width="146" height="62" viewBox="0 0 180 76">
+        <path d="M8,62 C26,55 44,48 62,44 C82,31 104,28 124,33 C140,37 154,44 172,52 C154,48 138,43 120,41 C100,39 82,42 64,49 C46,55 28,59 8,62 Z" fill="url(#goldGrad)" />
+        <path d="M44,58 C76,49 114,47 158,56 C116,52 78,54 44,58 Z" fill="url(#goldGrad)" opacity="0.85" />
+        <g transform="translate(96, 6) rotate(26)">
+          <rect x="0" y="0" width="12" height="24" rx="3.5" fill="url(#goldGrad)"/>
+          <rect x="12" y="8" width="4" height="8" rx="1" fill="#8c6912"/>
+          <rect x="15" y="9" width="38" height="6" rx="3" fill="url(#goldGrad)"/>
         </g>
       </svg>
       <h1>MARTELINHO <span>DE OURO</span></h1>
@@ -338,25 +324,33 @@
 
     <div class="home-grid">
       <button class="big-menu-btn featured" onclick="openModal()">
-        <span class="big-icon">➕</span>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0b0b0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
         <span class="big-title">NOVO ORÇAMENTO</span>
         <span class="big-sub">Avaliar veículo e gerar PDF</span>
       </button>
 
       <button class="big-menu-btn" onclick="switchTab('orcamentos')">
-        <span class="big-icon">📋</span>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f3d06b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+        </svg>
         <span class="big-title">ORÇAMENTOS</span>
         <span class="big-sub" id="homeCountOrc">0 em aberto</span>
       </button>
 
       <button class="big-menu-btn" onclick="switchTab('servicos')">
-        <span class="big-icon">🔧</span>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f3d06b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
         <span class="big-title">SERVIÇOS</span>
         <span class="big-sub" id="homeCountSrv">0 em andamento</span>
       </button>
 
       <button class="big-menu-btn" onclick="switchTab('admin')">
-        <span class="big-icon">📊</span>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f3d06b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
         <span class="big-title">PAINEL ADMIN</span>
         <span class="big-sub">Efetivação e faturamento</span>
       </button>
@@ -485,7 +479,6 @@
       <div><label>Data do Orçamento</label><input type="date" id="fData" /></div>
     </div>
 
-    <!-- MODO RETRÔ -->
     <div class="retro-box">
       <button type="button" class="retro-toggle" id="btnRetro" onclick="toggleRetro()">
         <span id="retroIcon">⬜</span> Retrô (Lataria Antiga / Espessa)
@@ -592,7 +585,6 @@
 </nav>
 
 <script>
-  // ===== DADOS FIXOS DA MARCA (TRAVADOS NO CÓDIGO) =====
   const BRAND = {
     titulo: 'MARTELINHO DE OURO',
     responsavel: 'VINICIUS LANGER',
@@ -604,22 +596,17 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
-  // ===== INDEXEDDB =====
   const DB_NAME = 'OficinaMartelinhoDB';
   const STORE = 'atendimentos';
   let db, allRecords = [];
   let orcFilter = 'orcamento', srvFilter = 'todos', adminMode = 'mensal';
   let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
-  let isRetro = false;
-  let modalPecas = {};
-  let activePartId = null;
+  let isRetro = false, modalPecas = {}, activePartId = null;
 
   function openDB() {
     return new Promise((res, rej) => {
       const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = (e) => {
-        if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: 'id' });
-      };
+      req.onupgradeneeded = (e) => { if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: 'id' }); };
       req.onsuccess = (e) => { db = e.target.result; res(db); };
       req.onerror = (e) => rej(e.target.error);
     });
@@ -668,11 +655,8 @@
     recalcTotalFromParts();
   }
 
-  // ===== DESENHO TÉCNICO + PAINÉIS ORGÂNICOS (6 CARROCERIAS × 5 LADOS) =====
   function getCarScene(body, side) {
-    const glass = 'rgba(212,175,55,0.12)';
-    const line = 'rgba(212,175,55,0.55)';
-    const dim = 'rgba(161,161,170,0.35)';
+    const glass = 'rgba(212,175,55,0.12)', line = 'rgba(212,175,55,0.55)', dim = 'rgba(161,161,170,0.35)';
 
     if (side === 'superior') {
       const isPickup = body === 'pickup', isPerua = body === 'perua', isSuv = body === 'suv', isHatch = body === 'hatch', isCupe = body === 'cupe';
@@ -801,7 +785,6 @@
   function setBodyType(type, el) { currentBodyType = type; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
   function setViewSide(side, el) { currentViewSide = side; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
 
-  // ===== SUB-MODAL DA PEÇA =====
   function openPartModal(partId, partNome) {
     activePartId = partId;
     if (!modalPecas[partId]) modalPecas[partId] = { id: partId, nome: partNome, reparos: [] };
@@ -898,7 +881,6 @@
     el.className = d.cls; el.textContent = `Diferença sobre o orçado: ${d.text}`;
   }
 
-  // ===== NAVEGAÇÃO E LISTAS =====
   function switchTab(name) {
     document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
@@ -913,10 +895,8 @@
 
   async function refreshData() {
     allRecords = (await dbGetAll()).sort((a, b) => (b.criado_em || '').localeCompare(a.criado_em || ''));
-    const abertos = allRecords.filter((r) => r.status === 'orcamento').length;
-    const andando = allRecords.filter((r) => r.status === 'em_servico').length;
-    document.getElementById('homeCountOrc').textContent = `${abertos} em aberto`;
-    document.getElementById('homeCountSrv').textContent = `${andando} em andamento`;
+    document.getElementById('homeCountOrc').textContent = `${allRecords.filter((r) => r.status === 'orcamento').length} em aberto`;
+    document.getElementById('homeCountSrv').textContent = `${allRecords.filter((r) => r.status === 'em_servico').length} em andamento`;
     renderLists();
     populateAdminPeriods();
     updateStorageIndicator();
@@ -997,7 +977,6 @@
   async function setStatus(id, status) { const rec = allRecords.find((r) => r.id === id); if (!rec) return; rec.status = status; await dbPut(rec); await refreshData(); }
   async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(id); await refreshData(); }
 
-  // ===== MODAL PRINCIPAL =====
   function openModal(id = null) {
     const rec = id ? allRecords.find((r) => r.id === id) : null;
     document.getElementById('editId').value = rec ? rec.id : '';
@@ -1035,7 +1014,6 @@
   }
   function closeModal() { document.getElementById('osModal').classList.remove('open'); }
 
-  // ===== ASSINATURA =====
   const sigCanvas = document.getElementById('sigCanvas');
   const sigCtx = sigCanvas.getContext('2d');
   let drawing = false, hasSignature = false;
@@ -1074,7 +1052,6 @@
     await dbPut(record); closeModal(); await refreshData();
   }
 
-  // ===== PAINEL ADMIN =====
   function setAdminMode(mode, el) { adminMode = mode; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
   function getPeriodKey(mesRef, mode) { const [a, m] = mesRef.split('-'); return mode === 'mensal' ? mesRef : mode === 'semestral' ? `${a}-S${Number(m) <= 6 ? '1' : '2'}` : a; }
   function formatPeriodLabel(key, mode) {
@@ -1107,7 +1084,7 @@
     document.getElementById('adminTableBody').innerHTML = !groups.length ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Sem registros ainda.</td></tr>` : groups.map((g) => { const d = calcDiffInfo(g.sumOrc, g.sumFin); return `<tr><td><strong>${g.label}</strong></td><td>${g.totalOrc}</td><td>${g.fechados}</td><td><strong>${g.taxa.toFixed(1)}%</strong></td><td>${fmtMoney(g.sumFin)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
   }
 
-  // ===== FOLHA TIMBRADA A4 (PDF PERSONALIZADO VINICIUS LANGER) =====
+  // ===== FOLHA TIMBRADA A4 =====
   const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w: i.width, h: i.height }); i.onerror = () => res({ w: 4, h: 3 }); i.src = url; });
   async function addImgFit(doc, url, x, y, bw, bh) {
     const { w, h } = await getImgDims(url);
@@ -1117,47 +1094,23 @@
   }
 
   function drawLetterheadPage(doc, tipo, rec, pageNum) {
-    // Cabeçalho Preto Fosco + Filete Ouro
-    doc.setFillColor(11, 11, 13);
-    doc.rect(0, 0, 210, 32, 'F');
-    doc.setFillColor(212, 175, 55);
-    doc.rect(0, 32, 210, 1.4, 'F');
-
-    // Título da Marca
-    doc.setTextColor(255, 255, 255);
-    doc.setFont(undefined, 'bold');
-    doc.setFontSize(17);
+    doc.setFillColor(11, 11, 13); doc.rect(0, 0, 210, 32, 'F');
+    doc.setFillColor(212, 175, 55); doc.rect(0, 32, 210, 1.4, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont(undefined, 'bold'); doc.setFontSize(17);
     doc.text('MARTELINHO', 14, 14);
-    doc.setTextColor(212, 175, 55);
-    doc.text('DE OURO', 57, 14);
-
-    doc.setTextColor(220, 220, 220);
-    doc.setFont(undefined, 'normal');
-    doc.setFontSize(9.5);
+    doc.setTextColor(212, 175, 55); doc.text('DE OURO', 57, 14);
+    doc.setTextColor(220, 220, 220); doc.setFont(undefined, 'normal'); doc.setFontSize(9.5);
     doc.text(`${BRAND.responsavel}   •   WhatsApp: ${BRAND.whatsapp}`, 14, 21);
-
-    doc.setTextColor(170, 170, 175);
-    doc.setFontSize(8.5);
+    doc.setTextColor(170, 170, 175); doc.setFontSize(8.5);
     doc.text(tipo === 'orcamento' ? 'ORÇAMENTO TÉCNICO DE REPARO' : 'RELATÓRIO DE ENTREGA DE SERVIÇO', 14, 27.5);
-
-    // Bloco direito (Ref e Data)
-    doc.setTextColor(243, 208, 107);
-    doc.setFont(undefined, 'bold');
-    doc.setFontSize(9);
+    doc.setTextColor(243, 208, 107); doc.setFont(undefined, 'bold'); doc.setFontSize(9);
     doc.text(`OS: ${rec.id}`, 196, 14, { align: 'right' });
-    doc.setTextColor(220, 220, 220);
-    doc.setFont(undefined, 'normal');
-    doc.setFontSize(8.5);
+    doc.setTextColor(220, 220, 220); doc.setFont(undefined, 'normal'); doc.setFontSize(8.5);
     doc.text(`Emissão: ${fmtDate(todayISO())}`, 196, 20, { align: 'right' });
     doc.text(`Pág. ${pageNum}`, 196, 26, { align: 'right' });
 
-    // Rodapé Institucional da Folha Timbrada
-    doc.setDrawColor(212, 175, 55);
-    doc.setLineWidth(0.5);
-    doc.line(14, 281, 196, 281);
-    doc.setTextColor(60, 60, 65);
-    doc.setFontSize(8.5);
-    doc.setFont(undefined, 'bold');
+    doc.setDrawColor(212, 175, 55); doc.setLineWidth(0.5); doc.line(14, 281, 196, 281);
+    doc.setTextColor(60, 60, 65); doc.setFontSize(8.5); doc.setFont(undefined, 'bold');
     doc.text(BRAND.endereco, 105, 286, { align: 'center' });
     doc.setFont(undefined, 'normal');
     doc.text(`Instagram: ${BRAND.instagram}   •   Facebook: ${BRAND.facebook}   •   WhatsApp: ${BRAND.whatsapp}`, 105, 291, { align: 'center' });
@@ -1171,24 +1124,11 @@
     let pageNum = 1;
     drawLetterheadPage(doc, tipo, rec, pageNum);
     let y = 42;
+    const ensureSpace = (need) => { if (y + need > 274) { doc.addPage(); pageNum++; drawLetterheadPage(doc, tipo, rec, pageNum); y = 42; } };
 
-    const ensureSpace = (need) => {
-      if (y + need > 274) {
-        doc.addPage();
-        pageNum++;
-        drawLetterheadPage(doc, tipo, rec, pageNum);
-        y = 42;
-      }
-    };
-
-    // Caixa de Dados do Cliente e Veículo
-    doc.setFillColor(248, 248, 250);
-    doc.setDrawColor(212, 175, 55);
-    doc.setLineWidth(0.35);
+    doc.setFillColor(248, 248, 250); doc.setDrawColor(212, 175, 55); doc.setLineWidth(0.35);
     doc.roundedRect(14, y - 4, 182, 23, 2, 2, 'FD');
-
-    doc.setTextColor(20, 20, 24);
-    doc.setFont(undefined, 'bold'); doc.setFontSize(10);
+    doc.setTextColor(20, 20, 24); doc.setFont(undefined, 'bold'); doc.setFontSize(10);
     doc.text('DADOS DO CLIENTE E VEÍCULO', 18, y + 1);
     doc.setFont(undefined, 'normal'); doc.setFontSize(9.5);
     doc.text(`Cliente: ${rec.cliente.nome}    |    WhatsApp: ${rec.cliente.whatsapp || '-'}`, 18, y + 8);
@@ -1196,12 +1136,9 @@
     doc.text(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor || '-'}   |   ${(rec.veiculo.carroceria || 'Sedan').toUpperCase()}${retroTxt}`, 18, y + 14.5);
     y += 27;
 
-    // Peças e Reparos
     doc.setFont(undefined, 'bold'); doc.setFontSize(10.5); doc.setTextColor(20, 20, 24);
-    doc.text('DISCRIMINAÇÃO DOS SERVIÇOS POR PEÇA', 14, y);
-    y += 2;
-    doc.setDrawColor(212, 175, 55); doc.line(14, y, 196, y);
-    y += 6;
+    doc.text('DISCRIMINAÇÃO DOS SERVIÇOS POR PEÇA', 14, y); y += 2;
+    doc.setDrawColor(212, 175, 55); doc.line(14, y, 196, y); y += 6;
 
     const pecasList = Object.values(rec.pecas || {});
     const fotosParaImprimir = [];
@@ -1219,16 +1156,9 @@
 
         doc.setFont(undefined, 'bold'); doc.setFontSize(9.5); doc.setTextColor(20, 20, 24);
         doc.text(`• ${p.nome} (${rep.qtd || 1}x) — ${rep.desc || 'Reparo #' + (idx + 1)}`, 14, y);
-        doc.text(fmtMoney(rep.valor), 196, y, { align: 'right' });
-        y += 4.8;
-        if (tags.length) {
-          doc.setFont(undefined, 'normal'); doc.setFontSize(8.2); doc.setTextColor(95, 95, 100);
-          doc.text(`   Procedimentos: ${tags.join(' • ')}`, 14, y);
-          y += 4.8;
-        }
-        if (rep.fotoAntes || rep.fotoDepois) {
-          fotosParaImprimir.push({ titulo: `${p.nome} — ${rep.desc || 'Reparo #' + (idx + 1)}`, antes: rep.fotoAntes, depois: rep.fotoDepois });
-        }
+        doc.text(fmtMoney(rep.valor), 196, y, { align: 'right' }); y += 4.8;
+        if (tags.length) { doc.setFont(undefined, 'normal'); doc.setFontSize(8.2); doc.setTextColor(95, 95, 100); doc.text(`   Procedimentos: ${tags.join(' • ')}`, 14, y); y += 4.8; }
+        if (rep.fotoAntes || rep.fotoDepois) fotosParaImprimir.push({ titulo: `${p.nome} — ${rep.desc || 'Reparo #' + (idx + 1)}`, antes: rep.fotoAntes, depois: rep.fotoDepois });
       });
     });
 
@@ -1236,44 +1166,30 @@
       ensureSpace(8);
       doc.setFont(undefined, 'bold'); doc.setFontSize(9.2); doc.setTextColor(154, 119, 28);
       doc.text(`• Acréscimo Lataria Retrô (+${rec.veiculo.retro_pct}%)`, 14, y);
-      doc.text(fmtMoney(baseSum * (rec.veiculo.retro_pct / 100)), 196, y, { align: 'right' });
-      y += 6;
+      doc.text(fmtMoney(baseSum * (rec.veiculo.retro_pct / 100)), 196, y, { align: 'right' }); y += 6;
     }
 
-    // Total Destacado
-    ensureSpace(18);
-    y += 2;
-    doc.setFillColor(11, 11, 13);
-    doc.roundedRect(14, y, 182, 11, 2, 2, 'F');
-    doc.setTextColor(243, 208, 107);
-    doc.setFont(undefined, 'bold'); doc.setFontSize(11.5);
+    ensureSpace(18); y += 2;
+    doc.setFillColor(11, 11, 13); doc.roundedRect(14, y, 182, 11, 2, 2, 'F');
+    doc.setTextColor(243, 208, 107); doc.setFont(undefined, 'bold'); doc.setFontSize(11.5);
     doc.text(tipo === 'orcamento' ? 'VALOR TOTAL DO ORÇAMENTO' : 'VALOR FINAL DO SERVIÇO', 18, y + 7.2);
-    doc.setTextColor(255, 255, 255);
-    doc.text(fmtMoney(tipo === 'orcamento' ? rec.valor_orcado : rec.valor_final), 192, y + 7.2, { align: 'right' });
+    doc.setTextColor(255, 255, 255); doc.text(fmtMoney(tipo === 'orcamento' ? rec.valor_orcado : rec.valor_final), 192, y + 7.2, { align: 'right' });
     y += 17;
 
     if (rec.observacoes) {
-      ensureSpace(14);
-      doc.setTextColor(40, 40, 45); doc.setFont(undefined, 'normal'); doc.setFontSize(9);
+      ensureSpace(14); doc.setTextColor(40, 40, 45); doc.setFont(undefined, 'normal'); doc.setFontSize(9);
       const lines = doc.splitTextToSize(`Observações: ${rec.observacoes}`, 182);
       doc.text(lines, 14, y); y += lines.length * 4.5 + 5;
     }
 
-    // Fotos
     if (fotosParaImprimir.length) {
-      ensureSpace(78);
-      doc.setFont(undefined, 'bold'); doc.setFontSize(10.5); doc.setTextColor(20, 20, 24);
+      ensureSpace(78); doc.setFont(undefined, 'bold'); doc.setFontSize(10.5); doc.setTextColor(20, 20, 24);
       doc.text(tipo === 'orcamento' ? 'REGISTRO FOTOGRÁFICO (ANTES)' : 'COMPARATIVO ANTES × DEPOIS', 14, y);
       y += 2; doc.setDrawColor(212, 175, 55); doc.line(14, y, 196, y); y += 6;
-
       for (const f of fotosParaImprimir) {
-        ensureSpace(70);
-        doc.setFontSize(9.5); doc.setFont(undefined, 'bold'); doc.setTextColor(20, 20, 24);
-        doc.text(f.titulo, 14, y); y += 4;
-        if (tipo === 'orcamento') {
-          if (f.antes) await addImgFit(doc, f.antes, 14, y, 86, 58);
-          y += 64;
-        } else {
+        ensureSpace(70); doc.setFontSize(9.5); doc.setFont(undefined, 'bold'); doc.setTextColor(20, 20, 24); doc.text(f.titulo, 14, y); y += 4;
+        if (tipo === 'orcamento') { if (f.antes) await addImgFit(doc, f.antes, 14, y, 86, 58); y += 64; }
+        else {
           doc.setFontSize(8); doc.setFont(undefined, 'bold'); doc.setTextColor(120, 95, 20);
           doc.text('ANTES', 14, y + 3); doc.text('DEPOIS', 108, y + 3); y += 5;
           if (f.antes) await addImgFit(doc, f.antes, 14, y, 88, 56);
@@ -1284,8 +1200,7 @@
     }
 
     if (tipo === 'entrega') {
-      ensureSpace(40);
-      y += 4; doc.setFontSize(9); doc.setFont(undefined, 'normal'); doc.setTextColor(40, 40, 45);
+      ensureSpace(40); y += 4; doc.setFontSize(9); doc.setFont(undefined, 'normal'); doc.setTextColor(40, 40, 45);
       doc.text('Declaro ter recebido o veículo revisado e de acordo com os serviços descritos acima.', 14, y); y += 6;
       if (rec.assinatura) doc.addImage(rec.assinatura, 'PNG', 14, y, 75, 22);
       y += 24; doc.setDrawColor(80); doc.line(14, y, 95, y);
@@ -1300,7 +1215,6 @@
     doc.save(fileName);
   }
 
-  // ===== ARMAZENAMENTO & BACKUP =====
   async function updateStorageIndicator() {
     let freePct = 100, detail = 'Armazenamento local ativo.';
     if (navigator.storage && navigator.storage.estimate) {
