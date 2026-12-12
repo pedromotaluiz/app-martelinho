@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <title>Sistema Oficina — V2 Interativo</title>
+  <title>Sistema Oficina — V3 Interativo</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
@@ -88,6 +88,7 @@
     .badge-srv { background: rgba(245, 158, 11, 0.15); color: var(--yellow); }
     .badge-fin { background: rgba(34, 197, 94, 0.15); color: var(--green); }
     .badge-per { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .badge-retro { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
 
     .price-row {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
@@ -105,6 +106,27 @@
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--cyan); box-shadow: 0 0 10px rgba(34, 211, 238, 0.25); }
 
+    /* Caixa Retrô */
+    .retro-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .retro-toggle {
+      background: var(--surface); border: 1px solid var(--surface-2); color: var(--text);
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .retro-toggle.on {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      border-color: #fbbf24; color: #fff;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+    }
+    .retro-pct-wrap { display: none; align-items: center; gap: 8px; flex: 1; min-width: 190px; }
+    .retro-pct-wrap.show { display: flex; }
+    .retro-pct-wrap input { max-width: 96px; text-align: center; font-weight: 700; border-color: #f59e0b; }
+
     /* Painel Admin */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -115,7 +137,7 @@
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
 
-    /* Modal Principal & Sub-modal Peça */
+    /* Modais */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 100;
       background: rgba(2, 6, 23, 0.86); overflow-y: auto; padding: 12px;
@@ -136,22 +158,46 @@
       display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Diagrama Interativo do Carro */
+    /* Diagrama Interativo do Carro (Contornos Orgânicos) */
     .car-stage {
       background: radial-gradient(circle at center, #0c1f38 0%, #050a14 100%);
-      border: 1px solid rgba(34, 211, 238, 0.3);
+      border: 1px solid rgba(34, 211, 238, 0.28);
       border-radius: 14px; padding: 12px; margin-bottom: 12px;
-      box-shadow: inset 0 0 24px rgba(34, 211, 238, 0.08);
+      box-shadow: inset 0 0 28px rgba(34, 211, 238, 0.07);
     }
-    .car-svg-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
+    .car-svg-wrap { width: 100%; max-width: 560px; margin: 0 auto; }
     .car-svg-wrap svg { width: 100%; height: auto; display: block; }
-    .part-hotspot { cursor: pointer; transition: 0.2s; }
-    .part-hotspot:hover .part-shape { stroke: #fff; stroke-width: 2.5; }
-    .part-shape { fill: rgba(34, 211, 238, 0.10); stroke: rgba(34, 211, 238, 0.65); stroke-width: 1.6; transition: 0.2s; }
-    .part-hotspot.has-damage .part-shape { fill: rgba(245, 158, 11, 0.32); stroke: #f59e0b; stroke-width: 2.2; }
-    .part-hotspot.has-done .part-shape { fill: rgba(34, 197, 94, 0.32); stroke: #22c55e; stroke-width: 2.2; }
-    .part-label { fill: #e2e8f0; font-size: 10px; font-weight: 700; pointer-events: none; text-anchor: middle; }
-    .part-count { fill: #fff; font-size: 10px; font-weight: 800; pointer-events: none; text-anchor: middle; }
+    .part-hotspot { cursor: pointer; }
+    .part-shape {
+      fill: rgba(34, 211, 238, 0.04);
+      stroke: rgba(34, 211, 238, 0.35);
+      stroke-width: 1.2;
+      stroke-linejoin: round;
+      transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
+    }
+    .part-hotspot:hover .part-shape {
+      fill: rgba(34, 211, 238, 0.22);
+      stroke: #22d3ee;
+      stroke-width: 2;
+    }
+    .part-hotspot.has-damage .part-shape {
+      fill: rgba(245, 158, 11, 0.32);
+      stroke: #f59e0b;
+      stroke-width: 2;
+    }
+    .part-hotspot.has-done .part-shape {
+      fill: rgba(34, 197, 94, 0.32);
+      stroke: #22c55e;
+      stroke-width: 2;
+    }
+    .part-label {
+      fill: #cbd5e1; font-size: 9px; font-weight: 700; pointer-events: none; text-anchor: middle;
+      paint-order: stroke; stroke: #050a14; stroke-width: 2.5px; stroke-linejoin: round;
+    }
+    .part-hotspot:hover .part-label,
+    .part-hotspot.has-damage .part-label,
+    .part-hotspot.has-done .part-label { fill: #ffffff; }
+    .part-count { fill: #fff; font-size: 9.5px; font-weight: 800; pointer-events: none; text-anchor: middle; }
 
     .part-summary-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .part-pill {
@@ -171,9 +217,7 @@
       padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
       text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
-    .toggle-btn.on {
-      background: rgba(34, 211, 238, 0.16); border-color: var(--cyan); color: #fff;
-    }
+    .toggle-btn.on { background: rgba(34, 211, 238, 0.16); border-color: var(--cyan); color: #fff; }
     .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
     .photo-slot {
       border: 1px dashed var(--surface-2); border-radius: 8px; padding: 8px; text-align: center;
@@ -205,7 +249,7 @@
 
 <header>
   <div class="brand">
-    AUTO SCAN OS <small>V2 — Desenho Técnico 5 Lados</small>
+    AUTO SCAN OS <small>V3 — 6 Carrocerias + Modo Retrô</small>
   </div>
   <div class="storage-pill" onclick="switchTab('backup')" title="Espaço livre">
     <span id="pillText">💾 --% livre</span>
@@ -332,9 +376,21 @@
       <div><label>Nome do Cliente *</label><input id="fNome" placeholder="Ex: João Silva" /></div>
       <div><label>WhatsApp</label><input id="fWhats" placeholder="(48) 99999-9999" /></div>
       <div><label>Placa *</label><input id="fPlaca" placeholder="ABC1D23" style="text-transform:uppercase" /></div>
-      <div><label>Modelo / Marca *</label><input id="fModelo" placeholder="Ex: Fiat Toro / Corolla" /></div>
+      <div><label>Modelo / Marca *</label><input id="fModelo" placeholder="Ex: Opala / Corolla" /></div>
       <div><label>Cor</label><input id="fCor" placeholder="Ex: Branco" /></div>
       <div><label>Data do Orçamento</label><input type="date" id="fData" /></div>
+    </div>
+
+    <!-- MODO RETRÔ (LATARIA ANTIGA) -->
+    <div class="retro-box">
+      <button type="button" class="retro-toggle" id="btnRetro" onclick="toggleRetro()">
+        <span id="retroIcon">⬜</span> Retrô (Lataria Antiga / Espessa)
+      </button>
+      <div class="retro-pct-wrap" id="retroPctWrap">
+        <span style="font-size:12px; color:#fde68a; font-weight:600;">Acréscimo (%):</span>
+        <input type="number" id="fRetroPct" min="0" max="300" step="1" value="30" oninput="recalcTotalFromParts()" />
+        <span style="font-size:12px; color:#fde68a; font-weight:700;">%</span>
+      </div>
     </div>
 
     <div class="section-title">2. Mapa Interativo — Toque na Peça para Avaliar</div>
@@ -342,6 +398,7 @@
     <div class="chips" id="bodyTypeChips">
       <div class="chip active" onclick="setBodyType('sedan', this)">Sedan</div>
       <div class="chip" onclick="setBodyType('hatch', this)">Hatch</div>
+      <div class="chip" onclick="setBodyType('perua', this)">Perua</div>
       <div class="chip" onclick="setBodyType('suv', this)">SUV</div>
       <div class="chip" onclick="setBodyType('pickup', this)">Pickup</div>
       <div class="chip" onclick="setBodyType('cupe', this)">Cupê</div>
@@ -359,7 +416,7 @@
     <div class="car-stage">
       <div class="car-svg-wrap" id="carSvgContainer"></div>
       <div class="card-sub" style="text-align:center; margin-top:6px;">
-        Toque diretamente em qualquer peça acima para lançar reparos, desmontagens, pintura e fotos.
+        Toque diretamente em qualquer painel do carro acima para lançar reparos, desmontagens, pintura e fotos.
       </div>
       <div class="part-summary-list" id="partSummaryList"></div>
     </div>
@@ -368,7 +425,8 @@
     <div class="form-grid">
       <div>
         <label>Valor Orçado Total (R$)</label>
-        <input type="number" step="0.01" id="fValorOrcado" readonly style="opacity:0.85; font-weight:700;" />
+        <input type="number" step="0.01" id="fValorOrcado" readonly style="opacity:0.9; font-weight:700;" />
+        <small id="retroBreakdownText" style="font-size:11px; color:#fbbf24; display:block; margin-top:4px;"></small>
       </div>
       <div id="wrapValorFinal" style="display:none;">
         <label>Valor Final Cobrado (R$) — Editável</label>
@@ -437,6 +495,7 @@
   let db, allRecords = [];
   let orcFilter = 'orcamento', srvFilter = 'todos', adminMode = 'mensal';
   let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
+  let isRetro = false;
   let modalPecas = {};
   let activePartId = null;
 
@@ -486,206 +545,233 @@
     });
   }
 
-  // ===== MAPA INTERATIVO SVG (5 CARROCERIAS × 5 LADOS - DESENHO TÉCNICO) =====
-  function getCarBlueprintSVG(body, side) {
-    const stroke = 'rgba(34,211,238,0.55)';
-    const glass = 'rgba(34,211,238,0.12)';
-    const detail = 'rgba(148,163,184,0.4)';
-
-    if (side === 'superior') {
-      const shapes = {
-        sedan: `
-          <path d="M55,34 C25,40 18,65 18,105 C18,145 25,170 55,176 L395,176 C428,172 440,148 440,105 C440,62 428,38 395,34 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M148,46 L186,52 L186,158 L148,164 C138,135 138,75 148,46 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <path d="M312,52 L346,48 C354,75 354,135 346,162 L312,158 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <rect x="186" y="52" width="126" height="106" rx="10" fill="none" stroke="${detail}" stroke-width="1.2"/>
-          <path d="M142,34 L152,18 L164,20 L158,34 M142,176 L152,192 L164,190 L158,176" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-        `,
-        hatch: `
-          <path d="M68,36 C38,42 30,66 30,105 C30,144 38,168 68,174 L375,174 C402,170 412,148 412,105 C412,62 402,40 375,36 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M150,48 L188,54 L188,156 L150,162 C142,135 142,75 150,48 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <path d="M336,52 L374,48 C382,75 382,135 374,162 L336,158 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <rect x="188" y="54" width="148" height="102" rx="10" fill="none" stroke="${detail}" stroke-width="1.2"/>
-          <path d="M144,36 L154,20 L166,22 L160,36 M144,174 L154,190 L166,188 L160,174" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-        `,
-        suv: `
-          <path d="M48,30 C24,36 18,62 18,105 C18,148 24,174 48,180 L414,180 C432,176 438,154 438,105 C438,56 432,34 414,30 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M142,44 L178,48 L178,162 L142,166 C134,135 134,75 142,44 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <path d="M378,48 L408,46 C414,75 414,135 408,164 L378,162 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <rect x="178" y="48" width="200" height="114" rx="8" fill="none" stroke="${detail}" stroke-width="1.2"/>
-          <line x1="184" y1="54" x2="372" y2="54" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="6 4"/>
-          <line x1="184" y1="156" x2="372" y2="156" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="6 4"/>
-          <path d="M136,30 L146,14 L160,16 L154,30 M136,180 L146,196 L160,194 L154,180" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-        `,
-        pickup: `
-          <path d="M40,32 C20,38 14,62 14,105 C14,148 20,172 40,178 L434,178 C442,174 446,154 446,105 C446,56 442,36 434,32 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M136,44 L168,48 L168,162 L136,166 C128,135 128,75 136,44 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <rect x="168" y="48" width="110" height="114" rx="6" fill="none" stroke="${detail}" stroke-width="1.3"/>
-          <rect x="292" y="44" width="142" height="122" rx="4" fill="rgba(15,23,42,0.8)" stroke="${stroke}" stroke-width="1.5"/>
-          <line x1="300" y1="68" x2="426" y2="68" stroke="${detail}" stroke-width="1"/>
-          <line x1="300" y1="105" x2="426" y2="105" stroke="${detail}" stroke-width="1"/>
-          <line x1="300" y1="142" x2="426" y2="142" stroke="${detail}" stroke-width="1"/>
-          <path d="M130,32 L140,14 L156,16 L148,32 M130,178 L140,196 L156,194 L148,178" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-        `,
-        cupe: `
-          <path d="M58,36 C26,42 18,68 18,105 C18,142 26,168 58,174 L392,174 C424,168 438,144 438,105 C438,66 424,42 392,36 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M162,48 L208,56 L208,154 L162,162 C152,135 152,75 162,48 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <path d="M300,56 L362,48 C372,75 372,135 362,162 L300,154 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <rect x="208" y="56" width="92" height="98" rx="14" fill="none" stroke="${detail}" stroke-width="1.2"/>
-          <path d="M154,36 L164,22 L176,24 L170,36 M154,174 L164,188 L176,186 L170,174" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-        `
-      };
-      return shapes[body] || shapes.sedan;
-    }
-
-    if (side === 'lat_esq' || side === 'lat_dir') {
-      const mirror = side === 'lat_dir' ? 'transform="translate(460,0) scale(-1,1)"' : '';
-      const wheels = (y, r) => `
-        <circle cx="105" cy="${y}" r="${r}" fill="#020617" stroke="${stroke}" stroke-width="2.2"/>
-        <circle cx="105" cy="${y}" r="${r * 0.52}" fill="none" stroke="${detail}" stroke-width="1.4"/>
-        <circle cx="355" cy="${y}" r="${r}" fill="#020617" stroke="${stroke}" stroke-width="2.2"/>
-        <circle cx="355" cy="${y}" r="${r * 0.52}" fill="none" stroke="${detail}" stroke-width="1.4"/>
-      `;
-      const profiles = {
-        sedan: `
-          <path d="M26,154 L26,120 C28,104 42,98 118,92 L174,56 L296,56 L352,92 L422,98 C434,104 436,122 436,154 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M134,92 L178,62 L292,62 L338,92 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <line x1="234" y1="62" x2="234" y2="152" stroke="${detail}" stroke-width="1.2"/>
-          ${wheels(156, 26)}
-        `,
-        hatch: `
-          <path d="M40,154 L40,120 C42,104 56,98 128,92 L178,56 L342,56 L396,98 C406,112 408,132 408,154 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M142,92 L182,62 L336,62 L374,92 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <line x1="242" y1="62" x2="242" y2="152" stroke="${detail}" stroke-width="1.2"/>
-          ${wheels(156, 25)}
-        `,
-        suv: `
-          <path d="M24,148 L24,108 C26,90 42,84 118,80 L166,40 L388,40 L424,84 C434,96 436,120 436,148 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M134,80 L172,48 L382,48 L408,80 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <line x1="236" y1="48" x2="236" y2="146" stroke="${detail}" stroke-width="1.2"/>
-          <line x1="322" y1="48" x2="322" y2="80" stroke="${detail}" stroke-width="1.2"/>
-          ${wheels(154, 30)}
-        `,
-        pickup: `
-          <path d="M20,148 L20,108 C22,90 38,84 118,82 L162,42 L288,42 L292,86 L438,86 L438,148 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M134,82 L168,50 L280,50 L282,82 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <line x1="214" y1="50" x2="214" y2="146" stroke="${detail}" stroke-width="1.2"/>
-          <line x1="292" y1="86" x2="292" y2="146" stroke="${stroke}" stroke-width="1.5"/>
-          ${wheels(154, 30)}
-        `,
-        cupe: `
-          <path d="M24,158 L24,126 C28,108 46,100 132,94 L196,60 L294,60 L376,94 L428,102 C438,110 438,130 438,158 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-          <path d="M150,94 L200,66 L292,66 L352,94 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-          <line x1="286" y1="66" x2="276" y2="156" stroke="${detail}" stroke-width="1.2"/>
-          ${wheels(158, 26)}
-        `
-      };
-      return `<g ${mirror}>${profiles[body] || profiles.sedan}</g>`;
-    }
-
-    const isTall = body === 'suv' || body === 'pickup';
-    const isLow = body === 'cupe';
-    const topY = isTall ? 24 : isLow ? 42 : 34;
-    const roofW = isTall ? 236 : isLow ? 200 : 216;
-    const roofX = (460 - roofW) / 2;
-    const wheelY = isTall ? 176 : 172;
-
-    return `
-      <rect x="58" y="${wheelY - 26}" width="34" height="36" rx="6" fill="#020617" stroke="${stroke}" stroke-width="1.8"/>
-      <rect x="368" y="${wheelY - 26}" width="34" height="36" rx="6" fill="#020617" stroke="${stroke}" stroke-width="1.8"/>
-      <path d="M${roofX},${topY} L${roofX + roofW},${topY} L386,86 C404,92 412,110 412,158 C412,168 402,174 390,174 L70,174 C58,174 48,168 48,158 C48,110 56,92 74,86 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
-      <path d="M${roofX + 12},${topY + 8} L${roofX + roofW - 12},${topY + 8} L364,84 L96,84 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
-      <rect x="40" y="72" width="26" height="14" rx="5" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-      <rect x="394" y="72" width="26" height="14" rx="5" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
-      ${body === 'pickup' && side === 'traseira' ? `<line x1="106" y1="84" x2="354" y2="84" stroke="${stroke}" stroke-width="2"/>` : ''}
-    `;
+  // ===== MODO RETRÔ =====
+  function toggleRetro(forceState = null) {
+    isRetro = forceState !== null ? forceState : !isRetro;
+    document.getElementById('btnRetro').classList.toggle('on', isRetro);
+    document.getElementById('retroIcon').textContent = isRetro ? '✅' : '⬜';
+    document.getElementById('retroPctWrap').classList.toggle('show', isRetro);
+    recalcTotalFromParts();
   }
 
-  function getPartsForView(body, side) {
-    const isCupe = body === 'cupe';
-    const isPickup = body === 'pickup';
-    const isHatchOrSuv = body === 'hatch' || body === 'suv';
+  // ===== DESENHO TÉCNICO + PAINÉIS ORGÂNICOS (6 CARROCERIAS × 5 LADOS) =====
+  function getCarScene(body, side) {
+    const glass = 'rgba(34,211,238,0.13)';
+    const line = 'rgba(34,211,238,0.5)';
+    const dim = 'rgba(148,163,184,0.35)';
 
+    // --- 1. VISTA SUPERIOR ---
     if (side === 'superior') {
-      return [
-        { id: 'capo', nome: 'Capô', x: 34, y: 54, w: 102, h: 102, rx: 12 },
-        { id: 'teto', nome: 'Teto', x: isCupe ? 204 : 182, y: 54, w: isPickup ? 96 : isCupe ? 98 : 132, h: 102, rx: 10 },
-        { id: isPickup ? 'cacamba_sup' : 'porta_malas', nome: isPickup ? 'Caçamba' : (isHatchOrSuv ? 'Tampa Tras.' : 'Porta-Malas'), x: isPickup ? 294 : 344, y: 54, w: isPickup ? 136 : 80, h: 102, rx: 10 },
-        { id: 'paralama_de', nome: 'P-Lama D.E.', x: 34, y: 24, w: 102, h: 24, rx: 7 },
-        { id: 'paralama_dd', nome: 'P-Lama D.D.', x: 34, y: 162, w: 102, h: 24, rx: 7 },
-        { id: 'lateral_te', nome: 'Lat. Tras. E.', x: 318, y: 24, w: 104, h: 24, rx: 7 },
-        { id: 'lateral_td', nome: 'Lat. Tras. D.', x: 318, y: 162, w: 104, h: 24, rx: 7 }
+      const isPickup = body === 'pickup';
+      const isPerua = body === 'perua';
+      const isSuv = body === 'suv';
+      const isHatch = body === 'hatch';
+      const isCupe = body === 'cupe';
+
+      const xRear = isHatch ? 412 : isPickup ? 444 : (isPerua || isSuv) ? 436 : 434;
+      const roofEnd = isPickup ? 276 : (isPerua || isSuv) ? 380 : isHatch ? 346 : isCupe ? 302 : 316;
+      const roofStart = isCupe ? 202 : isPickup ? 166 : 182;
+
+      const bg = `
+        <!-- Retrovisores -->
+        <path d="M142,36 C144,20 156,16 164,22 L158,38 Z M142,174 C144,190 156,194 164,188 L158,172 Z" fill="#071224" stroke="${line}" stroke-width="1.4"/>
+        <!-- Para-brisa -->
+        <path d="M144,48 L${roofStart},56 L${roofStart},154 L144,162 C134,132 134,78 144,48 Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>
+        <!-- Vidro traseiro -->
+        ${!isPickup ? `<path d="M${roofEnd},56 L${roofEnd + 32},50 C${roofEnd + 40},78 ${roofEnd + 40},132 ${roofEnd + 32},160 L${roofEnd},154 Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>` : ''}
+      `;
+
+      const parts = [
+        // Capô orgânico
+        { id: 'capo', nome: 'Capô', lx: 84, ly: 108, bx: 126, by: 62,
+          d: `M28,60 C20,82 20,128 28,150 L142,158 C134,130 134,80 142,52 Z` },
+        // Teto
+        { id: 'teto', nome: 'Teto', lx: (roofStart + roofEnd) / 2, ly: 108, bx: roofEnd - 12, by: 66,
+          d: `M${roofStart},56 L${roofEnd},56 L${roofEnd},154 L${roofStart},154 Z` },
+        // Porta-malas / Caçamba / Tampa
+        { id: isPickup ? 'cacamba_sup' : 'porta_malas',
+          nome: isPickup ? 'Caçamba' : (isHatch || isSuv || isPerua) ? 'Tampa' : 'P-Malas',
+          lx: isPickup ? 360 : (roofEnd + 34 + xRear) / 2, ly: 108, bx: xRear - 16, by: 66,
+          d: isPickup
+            ? `M284,48 L${xRear - 6},48 C${xRear},72 ${xRear},138 ${xRear - 6},162 L284,162 Z`
+            : `M${roofEnd + 34},50 L${xRear - 8},54 C${xRear},78 ${xRear},132 ${xRear - 8},156 L${roofEnd + 34},160 Z` },
+        // Para-lamas dianteiros
+        { id: 'paralama_de', nome: 'P-Lama D.E.', lx: 88, ly: 39, bx: 132, by: 36,
+          d: `M34,54 C40,32 66,28 144,32 L144,50 Z` },
+        { id: 'paralama_dd', nome: 'P-Lama D.D.', lx: 88, ly: 175, bx: 132, by: 172,
+          d: `M34,156 C40,178 66,182 144,178 L144,160 Z` },
+        // Laterais superiores / portas (borda)
+        { id: 'porta_de', nome: 'Lat. Esq.', lx: 220, ly: 38, bx: 280, by: 36,
+          d: `M146,32 L308,32 L308,52 L146,50 Z` },
+        { id: 'porta_dd', nome: 'Lat. Dir.', lx: 220, ly: 176, bx: 280, by: 174,
+          d: `M146,178 L308,178 L308,158 L146,160 Z` },
+        // Laterais traseiras
+        { id: 'lateral_te', nome: 'Lat. T.E.', lx: 364, ly: 39, bx: xRear - 18, by: 38,
+          d: `M310,32 L${xRear - 14},34 C${xRear - 4},38 ${xRear - 4},46 ${xRear - 8},52 L310,52 Z` },
+        { id: 'lateral_td', nome: 'Lat. T.D.', lx: 364, ly: 175, bx: xRear - 18, by: 172,
+          d: `M310,178 L${xRear - 14},176 C${xRear - 4},172 ${xRear - 4},164 ${xRear - 8},158 L310,158 Z` }
       ];
+      return { bg, parts, mirror: false };
     }
 
+    // --- 2. LATERAIS (ESQUERDA E DIREITA) ---
     if (side === 'lat_esq' || side === 'lat_dir') {
       const s = side === 'lat_esq' ? 'Esq.' : 'Dir.';
       const pfx = side === 'lat_esq' ? 'e' : 'd';
+      const isCupe = body === 'cupe';
+      const isPickup = body === 'pickup';
+      const isSuv = body === 'suv';
+      const isPerua = body === 'perua';
+      const isHatch = body === 'hatch';
+
+      const wR = (isSuv || isPickup) ? 28 : 24;
+      const wY = (isSuv || isPickup) ? 158 : 160;
+      const topY = (isSuv || isPickup) ? 44 : isCupe ? 64 : 58;
+      const beltY = (isSuv || isPickup) ? 88 : 96;
+      const roofBackX = isPickup ? 286 : (isSuv || isPerua) ? 392 : isHatch ? 350 : isCupe ? 296 : 304;
+      const rearX = isHatch ? 406 : isPickup ? 440 : 434;
+
+      const bg = `
+        <!-- Vidros laterais -->
+        <path d="M138,${beltY} L178,${topY + 6} L${roofBackX - 8},${topY + 6} L${isPickup ? 284 : roofBackX + 30},${beltY} Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>
+        <!-- Rodas -->
+        <circle cx="102" cy="${wY}" r="${wR}" fill="#020617" stroke="${line}" stroke-width="2.2"/>
+        <circle cx="102" cy="${wY}" r="${wR * 0.52}" fill="none" stroke="${dim}" stroke-width="1.4"/>
+        <circle cx="358" cy="${wY}" r="${wR}" fill="#020617" stroke="${line}" stroke-width="2.2"/>
+        <circle cx="358" cy="${wY}" r="${wR * 0.52}" fill="none" stroke="${dim}" stroke-width="1.4"/>
+      `;
+
       const parts = [
-        { id: `paralama_d${pfx}`, nome: `P-Lama D. ${s}`, x: 36, y: 92, w: 94, h: 52, rx: 10 },
-        { id: `porta_d${pfx}`, nome: `Porta D. ${s}`, x: 136, y: 84, w: isCupe ? 142 : 94, h: 62, rx: 8 }
+        // Para-lama dianteiro com recorte de roda
+        { id: `paralama_d${pfx}`, nome: `P-Lama D.`, lx: 78, ly: beltY + 26, bx: 118, by: beltY + 12,
+          d: `M24,${wY - 4} L24,${beltY + 18} C28,${beltY + 4} 52,${beltY - 2} 138,${beltY} L138,${wY - 4} L130,${wY - 4} A30,30 0 0,0 74,${wY - 4} Z` },
+        // Porta dianteira
+        { id: `porta_d${pfx}`, nome: isCupe ? `Porta ${s}` : `Porta D.`, lx: isCupe ? 204 : 184, ly: beltY + 30, bx: isCupe ? 258 : 220, by: beltY + 12,
+          d: `M138,${beltY} L${isCupe ? 272 : 230},${beltY} L${isCupe ? 272 : 230},${wY - 8} L138,${wY - 8} Z` },
+        // Coluna / Arco superior
+        { id: `coluna_${pfx}`, nome: `Coluna / Arco`, lx: (168 + roofBackX) / 2, ly: topY + 2, bx: roofBackX - 16, by: topY + 2,
+          d: `M134,${beltY} L174,${topY} L${roofBackX},${topY} L${isPickup ? 290 : roofBackX + 38},${beltY} L${isPickup ? 284 : roofBackX + 26},${beltY} L${roofBackX - 8},${topY + 8} L178,${topY + 8} L144,${beltY} Z` },
+        // Caixa de ar
+        { id: `caixa_ar_${pfx}`, nome: `Caixa de Ar`, lx: 230, ly: wY + 5, bx: 310, by: wY,
+          d: `M134,${wY - 8} L326,${wY - 8} L326,${wY + 8} L134,${wY + 8} Z` }
       ];
+
       if (!isCupe) {
-        parts.push({ id: `porta_t${pfx}`, nome: `Porta T. ${s}`, x: 236, y: 84, w: isPickup ? 56 : 90, h: 62, rx: 8 });
+        const p2End = isPickup ? 290 : 322;
+        parts.push({
+          id: `porta_t${pfx}`, nome: `Porta T.`, lx: (230 + p2End) / 2, ly: beltY + 30, bx: p2End - 10, by: beltY + 12,
+          d: `M230,${beltY} L${p2End},${beltY} L${p2End},${wY - 8} L230,${wY - 8} Z`
+        });
       }
-      parts.push(
-        { id: `lateral_t${pfx}`, nome: isPickup ? `Caçamba ${s}` : `Lat. Tras. ${s}`, x: isPickup ? 298 : isCupe ? 284 : 332, y: 88, w: isPickup ? 134 : isCupe ? 138 : 94, h: 56, rx: 10 },
-        { id: `coluna_${pfx}`, nome: `Coluna / Arco ${s}`, x: 162, y: 42, w: isPickup ? 124 : 168, h: 24, rx: 7 },
-        { id: `caixa_ar_${pfx}`, nome: `Caixa de Ar ${s}`, x: 136, y: 150, w: 186, h: 18, rx: 6 }
-      );
-      if (side === 'lat_dir') {
-        return parts.map((p) => ({ ...p, x: 460 - (p.x + p.w) }));
-      }
-      return parts;
+
+      const rearStart = isPickup ? 290 : isCupe ? 272 : 322;
+      parts.push({
+        id: `lateral_t${pfx}`, nome: isPickup ? `Caçamba` : `Lat. Tras.`, lx: (rearStart + rearX) / 2, ly: beltY + 26, bx: rearX - 18, by: beltY + 12,
+        d: `M${rearStart},${beltY} L${rearX - 10},${beltY + 4} C${rearX},${beltY + 12} ${rearX},${beltY + 30} ${rearX},${wY - 4} L386,${wY - 4} A30,30 0 0,0 330,${wY - 4} L${rearStart},${wY - 4} Z`
+      });
+
+      return { bg, parts, mirror: side === 'lat_dir' };
     }
 
+    // --- 3. FRENTE ---
     if (side === 'frente') {
-      return [
-        { id: 'capo', nome: 'Capô', x: 120, y: 82, w: 220, h: 28, rx: 8 },
-        { id: 'farol_e', nome: 'Farol Esq.', x: 60, y: 114, w: 68, h: 26, rx: 8 },
-        { id: 'grade_diant', nome: 'Grade Frontal', x: 136, y: 114, w: 188, h: 26, rx: 8 },
-        { id: 'farol_d', nome: 'Farol Dir.', x: 332, y: 114, w: 68, h: 26, rx: 8 },
-        { id: 'parachoque_diant', nome: 'Para-choque Dianteiro', x: 60, y: 144, w: 340, h: 28, rx: 10 }
+      const isTall = body === 'suv' || body === 'pickup';
+      const isLow = body === 'cupe';
+      const topY = isTall ? 26 : isLow ? 46 : 36;
+      const roofW = isTall ? 228 : isLow ? 196 : 212;
+      const rX = (460 - roofW) / 2;
+
+      const bg = `
+        <rect x="64" y="152" width="32" height="34" rx="6" fill="#020617" stroke="${line}" stroke-width="1.8"/>
+        <rect x="364" y="152" width="32" height="34" rx="6" fill="#020617" stroke="${line}" stroke-width="1.8"/>
+        <!-- Teto e Para-brisa -->
+        <path d="M${rX},${topY} L${rX + roofW},${topY} L374,84 L86,84 Z" fill="${glass}" stroke="${line}" stroke-width="1.6"/>
+        <!-- Retrovisores -->
+        <path d="M44,74 L74,76 L72,88 L46,88 C42,84 42,78 44,74 Z M416,74 L386,76 L388,88 L414,88 C418,84 418,78 416,74 Z" fill="#071224" stroke="${line}" stroke-width="1.4"/>
+      `;
+
+      const parts = [
+        { id: 'capo', nome: 'Capô', lx: 230, ly: 100, bx: 350, by: 94,
+          d: `M82,84 L378,84 L394,112 L66,112 Z` },
+        { id: 'farol_e', nome: 'Farol E.', lx: 96, ly: 127, bx: 120, by: 120,
+          d: `M62,114 L132,116 L128,136 L58,134 Z` },
+        { id: 'grade_diant', nome: 'Grade Frontal', lx: 230, ly: 128, bx: 314, by: 120,
+          d: `M136,116 L324,116 L318,138 L142,138 Z` },
+        { id: 'farol_d', nome: 'Farol D.', lx: 364, ly: 127, bx: 388, by: 120,
+          d: `M328,116 L398,114 L402,134 L332,136 Z` },
+        { id: 'parachoque_diant', nome: 'Para-choque Dianteiro', lx: 230, ly: 158, bx: 386, by: 150,
+          d: `M56,138 L404,138 L408,164 C408,172 398,176 384,176 L76,176 C62,176 52,172 52,164 Z` }
       ];
+      return { bg, parts, mirror: false };
     }
 
-    return [
-      { id: isPickup ? 'tampa_cacamba' : 'porta_malas', nome: isPickup ? 'Tampa Caçamba' : 'Tampa Traseira', x: 128, y: 86, w: 204, h: 50, rx: 8 },
-      { id: 'lanterna_e', nome: 'Lanterna E.', x: 60, y: 98, w: 62, h: 36, rx: 8 },
-      { id: 'lanterna_d', nome: 'Lanterna D.', x: 338, y: 98, w: 62, h: 36, rx: 8 },
-      { id: 'parachoque_tras', nome: 'Para-choque Traseiro', x: 60, y: 142, w: 340, h: 30, rx: 10 }
+    // --- 4. TRASEIRA ---
+    const isTall = body === 'suv' || body === 'pickup';
+    const isPickup = body === 'pickup';
+    const isLow = body === 'cupe';
+    const topY = isTall ? 26 : isLow ? 46 : 36;
+    const roofW = isTall ? 232 : isLow ? 196 : 212;
+    const rX = (460 - roofW) / 2;
+
+    const bg = `
+      <rect x="64" y="152" width="32" height="34" rx="6" fill="#020617" stroke="${line}" stroke-width="1.8"/>
+      <rect x="364" y="152" width="32" height="34" rx="6" fill="#020617" stroke="${line}" stroke-width="1.8"/>
+      <path d="M${rX},${topY} L${rX + roofW},${topY} L374,84 L86,84 Z" fill="${glass}" stroke="${line}" stroke-width="1.6"/>
+      <path d="M44,74 L74,76 L72,88 L46,88 Z M416,74 L386,76 L388,88 L414,88 Z" fill="#071224" stroke="${line}" stroke-width="1.4"/>
+    `;
+
+    const parts = [
+      { id: isPickup ? 'tampa_cacamba' : 'porta_malas', nome: isPickup ? 'Tampa Caçamba' : 'Tampa Traseira', lx: 230, ly: 116, bx: 318, by: 96,
+        d: `M126,86 L334,86 L342,138 L118,138 Z` },
+      { id: 'lanterna_e', nome: 'Lanterna E.', lx: 88, ly: 116, bx: 112, by: 100,
+        d: `M66,92 L124,90 L118,136 L58,134 Z` },
+      { id: 'lanterna_d', nome: 'Lanterna D.', lx: 372, ly: 116, bx: 394, by: 100,
+        d: `M336,90 L394,92 L402,134 L342,136 Z` },
+      { id: 'parachoque_tras', nome: 'Para-choque Traseiro', lx: 230, ly: 158, bx: 386, by: 150,
+        d: `M56,140 L404,140 L408,164 C408,172 398,176 384,176 L76,176 C62,176 52,172 52,164 Z` }
     ];
+    return { bg, parts, mirror: false };
   }
 
   function renderCarSVG() {
-    const parts = getPartsForView(currentBodyType, currentViewSide);
-    const bodyLabel = { sedan: 'SEDAN', hatch: 'HATCH', suv: 'SUV', pickup: 'PICKUP', cupe: 'CUPÊ' }[currentBodyType];
+    const scene = getCarScene(currentBodyType, currentViewSide);
+    const bodyLabel = { sedan: 'SEDAN', hatch: 'HATCH', perua: 'PERUA', suv: 'SUV', pickup: 'PICKUP', cupe: 'CUPÊ' }[currentBodyType];
     const sideLabel = { superior: 'VISTA SUPERIOR', lat_esq: 'LATERAL ESQUERDA', lat_dir: 'LATERAL DIREITA', frente: 'FRENTE', traseira: 'TRASEIRA' }[currentViewSide];
 
-    const hotspots = parts.map((p) => {
+    const hotspots = scene.parts.map((p) => {
       const data = modalPecas[p.id];
       const count = data ? data.reparos.length : 0;
       const allDone = count > 0 && data.reparos.every((r) => !!r.fotoDepois);
       const cls = allDone ? 'part-hotspot has-done' : count > 0 ? 'part-hotspot has-damage' : 'part-hotspot';
-      const lx = p.x + p.w / 2;
-      const ly = p.y + p.h / 2 + 3.5;
+      const lx = scene.mirror ? 460 - p.lx : p.lx;
+      const bx = scene.mirror ? 460 - p.bx : p.bx;
+
+      const shapeEl = scene.mirror
+        ? `<g transform="translate(460,0) scale(-1,1)"><path class="part-shape" d="${p.d}" /></g>`
+        : `<path class="part-shape" d="${p.d}" />`;
+
       const badge = count > 0 ? `
-        <circle cx="${p.x + p.w - 9}" cy="${p.y + 9}" r="8.5" fill="${allDone ? '#16a34a' : '#d97706'}" />
-        <text x="${p.x + p.w - 9}" y="${p.y + 12.5}" class="part-count">${count}</text>
+        <circle cx="${bx}" cy="${p.by}" r="8.5" fill="${allDone ? '#16a34a' : '#d97706'}" />
+        <text x="${bx}" y="${p.by + 3.5}" class="part-count">${count}</text>
       ` : '';
+
       return `
         <g class="${cls}" onclick="openPartModal('${p.id}', '${p.nome}')">
-          <rect class="part-shape" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.rx}" />
-          <text x="${lx}" y="${ly}" class="part-label">${p.nome}</text>
+          ${shapeEl}
+          <text x="${lx}" y="${p.ly}" class="part-label">${p.nome}</text>
           ${badge}
         </g>
       `;
     }).join('');
 
+    const bgGroup = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)">${scene.bg}</g>` : scene.bg;
+
     document.getElementById('carSvgContainer').innerHTML = `
-      <svg viewBox="0 0 460 210">
-        <text x="230" y="14" fill="rgba(148,163,184,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">${bodyLabel} • ${sideLabel}</text>
-        ${getCarBlueprintSVG(currentBodyType, currentViewSide)}
+      <svg viewBox="0 0 460 205">
+        <text x="230" y="14" fill="rgba(148,163,184,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">
+          ${bodyLabel}${isRetro ? ' (RETRÔ)' : ''} • ${sideLabel}
+        </text>
+        ${bgGroup}
         ${hotspots}
       </svg>
     `;
@@ -715,15 +801,11 @@
     renderCarSVG();
   }
 
-  // ===== SUB-MODAL DA PEÇA (REPAROS + CHECKBOXES + CÂMERA + VALOR) =====
+  // ===== SUB-MODAL DA PEÇA =====
   function openPartModal(partId, partNome) {
     activePartId = partId;
-    if (!modalPecas[partId]) {
-      modalPecas[partId] = { id: partId, nome: partNome, reparos: [] };
-    }
-    if (modalPecas[partId].reparos.length === 0) {
-      addReparoToPart(false);
-    }
+    if (!modalPecas[partId]) modalPecas[partId] = { id: partId, nome: partNome, reparos: [] };
+    if (modalPecas[partId].reparos.length === 0) addReparoToPart(false);
     document.getElementById('partModalTitle').textContent = partNome;
     renderPartReparos();
     document.getElementById('partModal').classList.add('open');
@@ -741,22 +823,15 @@
   function addReparoToPart(shouldRender = true) {
     modalPecas[activePartId].reparos.push({
       id: 'rep_' + Date.now() + Math.random().toString(16).slice(2, 5),
-      desc: '',
-      qtd: 1,
-      valor: '',
-      tirarPeca: false,
-      tirarPainel: false,
-      abrirOutra: false,
-      pintar: false,
-      fotoAntes: null,
-      fotoDepois: null
+      desc: '', qtd: 1, valor: '',
+      tirarPeca: false, tirarPainel: false, abrirOutra: false, pintar: false,
+      fotoAntes: null, fotoDepois: null
     });
     if (shouldRender) renderPartReparos();
   }
 
   function toggleReparoFlag(idx, field) {
-    const r = modalPecas[activePartId].reparos[idx];
-    r[field] = !r[field];
+    modalPecas[activePartId].reparos[idx][field] = !modalPecas[activePartId].reparos[idx][field];
     renderPartReparos();
   }
 
@@ -780,10 +855,7 @@
     document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(totalPeca)}`;
 
     const cont = document.getElementById('partReparosContainer');
-    if (!list.length) {
-      cont.innerHTML = `<div class="empty">Nenhum reparo nesta peça.</div>`;
-      return;
-    }
+    if (!list.length) { cont.innerHTML = `<div class="empty">Nenhum reparo nesta peça.</div>`; return; }
 
     cont.innerHTML = list.map((r, idx) => `
       <div class="reparo-card">
@@ -857,17 +929,28 @@
   }
 
   function recalcTotalFromParts() {
-    let sum = 0;
+    let baseSum = 0;
     Object.values(modalPecas).forEach((p) => {
-      (p.reparos || []).forEach((r) => { sum += parseFloat(r.valor) || 0; });
+      (p.reparos || []).forEach((r) => { baseSum += parseFloat(r.valor) || 0; });
     });
+
+    const pct = isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0;
+    const acrescimo = baseSum * (pct / 100);
+    const totalComRetro = baseSum + acrescimo;
+
+    const breakdownEl = document.getElementById('retroBreakdownText');
+    breakdownEl.textContent = isRetro
+      ? `Base: ${fmtMoney(baseSum)} + Retrô (${pct}%): ${fmtMoney(acrescimo)}`
+      : '';
+
     const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
     if (!isService) {
-      document.getElementById('fValorOrcado').value = sum.toFixed(2);
+      document.getElementById('fValorOrcado').value = totalComRetro.toFixed(2);
     } else {
-      document.getElementById('fValorFinal').value = sum.toFixed(2);
+      document.getElementById('fValorFinal').value = totalComRetro.toFixed(2);
       updateLiveDiff();
     }
+    renderCarSVG();
   }
 
   function updateLiveDiff() {
@@ -910,11 +993,12 @@
     const elOrc = document.getElementById('listOrcamentos');
     elOrc.innerHTML = !orcs.length ? `<div class="empty">Nenhum orçamento encontrado.</div>` : orcs.map((r) => {
       const c = countPecasReparos(r);
+      const retroTag = r.veiculo.retro ? `<span class="badge badge-retro">RETRÔ +${r.veiculo.retro_pct || 0}%</span>` : '';
       return `
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo}</div>
+              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${retroTag}</div>
               <div class="card-sub">${r.cliente.nome} ${r.cliente.whatsapp ? '• ' + r.cliente.whatsapp : ''} • ${fmtDate(r.criado_em)}</div>
             </div>
             <span class="badge ${r.status === 'orcamento' ? 'badge-orc' : 'badge-per'}">${r.status === 'orcamento' ? 'Orçamento' : 'Perdido'}</span>
@@ -940,11 +1024,12 @@
     const elSrv = document.getElementById('listServicos');
     elSrv.innerHTML = !srvs.length ? `<div class="empty">Nenhum serviço efetivado ainda.</div>` : srvs.map((r) => {
       const d = calcDiffInfo(r.valor_orcado, r.valor_final);
+      const retroTag = r.veiculo.retro ? `<span class="badge badge-retro">RETRÔ +${r.veiculo.retro_pct || 0}%</span>` : '';
       return `
         <div class="card">
           <div class="card-header">
             <div>
-              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo}</div>
+              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${retroTag}</div>
               <div class="card-sub">${r.cliente.nome} • Orç: ${fmtDate(r.criado_em)} • Fech: ${fmtDate(r.data_fechamento)}</div>
             </div>
             <span class="badge ${r.status === 'finalizado' ? 'badge-fin' : 'badge-srv'}">${r.status === 'finalizado' ? 'Finalizado' : 'Em Serviço'}</span>
@@ -1012,7 +1097,8 @@
     document.querySelectorAll('#viewSideChips .chip').forEach((c, i) => c.classList.toggle('active', i === 0));
 
     modalPecas = rec && rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
-    renderCarSVG();
+    document.getElementById('fRetroPct').value = (rec && rec.veiculo && rec.veiculo.retro_pct != null) ? rec.veiculo.retro_pct : 30;
+    toggleRetro(Boolean(rec && rec.veiculo && rec.veiculo.retro));
 
     document.getElementById('fValorOrcado').value = rec ? Number(rec.valor_orcado).toFixed(2) : '0.00';
     document.getElementById('wrapValorFinal').style.display = isService ? 'block' : 'none';
@@ -1053,6 +1139,7 @@
 
     const valorOrcado = isService ? existing.valor_orcado : (parseFloat(document.getElementById('fValorOrcado').value) || 0);
     const valorFinal = isService ? (parseFloat(document.getElementById('fValorFinal').value) || 0) : valorOrcado;
+    const retroPct = isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0;
 
     const record = {
       id: existing ? existing.id : 'OS-' + Date.now(),
@@ -1062,7 +1149,13 @@
       data_finalizacao: existing ? existing.data_finalizacao : null,
       status: existing ? existing.status : 'orcamento',
       cliente: { nome, whatsapp: document.getElementById('fWhats').value.trim() },
-      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType },
+      veiculo: {
+        placa, modelo,
+        cor: document.getElementById('fCor').value.trim(),
+        carroceria: currentBodyType,
+        retro: isRetro,
+        retro_pct: retroPct
+      },
       pecas: modalPecas,
       valor_orcado: valorOrcado,
       valor_final: valorFinal,
@@ -1137,7 +1230,8 @@
     doc.setTextColor(255, 255, 255); doc.setFontSize(15);
     doc.text(tipo === 'orcamento' ? 'ORÇAMENTO TÉCNICO DE REPARO' : 'RELATÓRIO DE ENTREGA DE SERVIÇO', 14, 12);
     doc.setFontSize(9);
-    doc.text(`Ref: ${rec.id}  |  Emissão: ${fmtDate(todayISO())}  |  Carroceria: ${(rec.veiculo.carroceria || 'Sedan').toUpperCase()}`, 14, 19);
+    const retroInfo = rec.veiculo.retro ? `  |  VEÍCULO RETRÔ (+${rec.veiculo.retro_pct || 0}%)` : '';
+    doc.text(`Ref: ${rec.id}  |  Emissão: ${fmtDate(todayISO())}  |  Carroceria: ${(rec.veiculo.carroceria || 'Sedan').toUpperCase()}${retroInfo}`, 14, 19);
 
     y = 34; doc.setTextColor(20, 20, 20); doc.setFontSize(11); doc.setFont(undefined, 'bold');
     doc.text('DADOS DO CLIENTE E VEÍCULO', 14, y); y += 6;
@@ -1148,10 +1242,12 @@
     doc.setFont(undefined, 'bold'); doc.text('AVALIAÇÃO POR PEÇA', 14, y); y += 6;
     const pecasList = Object.values(rec.pecas || {});
     const fotosParaImprimir = [];
+    let baseSum = 0;
 
     pecasList.forEach((p) => {
       (p.reparos || []).forEach((rep, idx) => {
         if (y > 265) { doc.addPage(); y = 18; }
+        baseSum += parseFloat(rep.valor) || 0;
         const tags = [];
         if (rep.tirarPeca) tags.push('Desmontar peça');
         if (rep.tirarPainel) tags.push('Retirar painel/forro');
@@ -1172,6 +1268,14 @@
         }
       });
     });
+
+    if (rec.veiculo.retro && rec.veiculo.retro_pct > 0) {
+      y += 2;
+      doc.setFont(undefined, 'normal'); doc.setFontSize(9.5);
+      doc.text(`• Acréscimo Lataria Retrô (+${rec.veiculo.retro_pct}%)`, 14, y);
+      doc.text(fmtMoney(baseSum * (rec.veiculo.retro_pct / 100)), 196, y, { align: 'right' });
+      y += 5;
+    }
 
     y += 3; doc.setDrawColor(180); doc.line(14, y, 196, y); y += 7;
     doc.setFont(undefined, 'bold'); doc.setFontSize(12);
@@ -1239,7 +1343,7 @@
   }
 
   function exportBackup() {
-    const blob = new Blob([JSON.stringify({ versao: 2, exportado_em: new Date().toISOString(), atendimentos: allRecords })], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ versao: 3, exportado_em: new Date().toISOString(), atendimentos: allRecords })], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_oficina_${todayISO()}.json`; a.click();
   }
   async function importBackup(e) {
