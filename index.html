@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Sistema Oficina — V1</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+
+    /* Pílula de Espaço no Topo */
+    .storage-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; cursor: pointer; font-size: 11px;
+    }
+    .mini-bar-wrap { width: 44px; height: 6px; background: #0f172a; border-radius: 4px; overflow: hidden; }
+    .mini-bar-fill { height: 100%; width: 100%; background: var(--green); transition: width 0.3s; }
+
+    /* Alerta Urgente 20% */
+    .alert-banner {
+      display: none; background: #7f1d1d; color: #fecaca;
+      padding: 10px 16px; font-size: 13px; border-bottom: 1px solid var(--red);
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .alert-banner.show { display: flex; }
+
+    main { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Controles e Cards */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .search-input { flex: 1; min-width: 180px; }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      color: #fff; background: var(--surface-2); transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--primary-dark); }
+    .btn-green { background: #15803d; }
+    .btn-red { background: #b91c1c; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .badge-orc { background: rgba(56, 189, 248, 0.15); color: var(--primary); }
+    .badge-srv { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+    .badge-fin { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-per { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .price-row {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      background: rgba(15, 23, 42, 0.5); padding: 8px 10px; border-radius: 8px; margin: 10px 0;
+      font-size: 13px;
+    }
+    .diff-pos { color: var(--green); font-weight: 700; }
+    .diff-neg { color: var(--red); font-weight: 700; }
+    .diff-neu { color: var(--muted); font-weight: 600; }
+
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* Filtros de Status */
+    .chips { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+
+    /* Painel Admin */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.78); overflow-y: auto; padding: 16px;
+    }
+    .modal-overlay.open { display: block; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; max-width: 720px; margin: 0 auto 40px; padding: 16px;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .section-title {
+      font-size: 13px; font-weight: 700; color: var(--primary);
+      margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Itens e Fotos */
+    .item-row { display: grid; grid-template-columns: 1fr 110px 36px; gap: 6px; margin-bottom: 6px; }
+    .avaria-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    }
+    .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .photo-slot {
+      border: 1px dashed var(--border); border-radius: 8px; padding: 8px; text-align: center;
+      background: rgba(30, 41, 59, 0.4); position: relative; min-height: 120px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .photo-slot img { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; }
+    .photo-slot input[type="file"] { display: none; }
+
+    /* Assinatura */
+    #sigCanvas {
+      width: 100%; height: 150px; background: #fff; border-radius: 8px;
+      touch-action: none; cursor: crosshair; display: block;
+    }
+
+    /* Barra Inferior */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); height: 64px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 18px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; }
+    .big-bar-wrap { width: 100%; height: 12px; background: var(--bg); border-radius: 8px; overflow: hidden; margin: 10px 0; }
+    .big-bar-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    Oficina App <small>Versão 1 (Motor Limpo)</small>
+  </div>
+  <div class="storage-pill" onclick="switchTab('backup')" title="Espaço livre de armazenamento">
+    <span id="pillText">💾 --% livre</span>
+    <div class="mini-bar-wrap"><div class="mini-bar-fill" id="pillBar"></div></div>
+  </div>
+</header>
+
+<div class="alert-banner" id="lowSpaceBanner">
+  <span>⚠️ <strong>Espaço crítico (≤ 20% livre)!</strong> Faça uma limpeza de fotos antigas ou no Google Drive antes de perder dados.</span>
+  <button class="btn btn-sm btn-red" onclick="switchTab('backup')">Limpar</button>
+</div>
+
+<main>
+  <!-- ABA 1: ORÇAMENTOS -->
+  <section id="tab-orcamentos" class="tab-view active">
+    <div class="toolbar">
+      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar placa ou cliente..." oninput="renderLists()" />
+      <button class="btn btn-primary" onclick="openModal()">+ Novo Orçamento</button>
+    </div>
+    <div class="chips">
+      <div class="chip active" data-filter-orc="orcamento" onclick="setOrcFilter('orcamento', this)">Em Aberto</div>
+      <div class="chip" data-filter-orc="perdido" onclick="setOrcFilter('perdido', this)">Perdidos / Recusados</div>
+    </div>
+    <div id="listOrcamentos"></div>
+  </section>
+
+  <!-- ABA 2: SERVIÇOS -->
+  <section id="tab-servicos" class="tab-view">
+    <div class="toolbar">
+      <input type="text" class="search-input" id="searchSrv" placeholder="Buscar placa ou cliente..." oninput="renderLists()" />
+    </div>
+    <div class="chips">
+      <div class="chip active" data-filter-srv="todos" onclick="setSrvFilter('todos', this)">Todos</div>
+      <div class="chip" data-filter-srv="em_servico" onclick="setSrvFilter('em_servico', this)">Em Andamento</div>
+      <div class="chip" data-filter-srv="finalizado" onclick="setSrvFilter('finalizado', this)">Finalizados</div>
+    </div>
+    <div id="listServicos"></div>
+  </section>
+
+  <!-- ABA 3: PAINEL ADMIN -->
+  <section id="tab-admin" class="tab-view">
+    <div class="chips">
+      <div class="chip active" onclick="setAdminMode('mensal', this)">Mensal</div>
+      <div class="chip" onclick="setAdminMode('semestral', this)">Semestral (6M)</div>
+      <div class="chip" onclick="setAdminMode('anual', this)">Anual (12M)</div>
+    </div>
+
+    <div class="card">
+      <label for="adminPeriodSelect">Selecionar Período</label>
+      <select id="adminPeriodSelect" onchange="renderAdmin()"></select>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">Taxa de Efetivação</div>
+        <div class="kpi-val" id="kpiTaxa" style="color: var(--primary);">0%</div>
+        <div class="kpi-sub" id="kpiContagem">0 fechados de 0 orçados</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Faturamento Final</div>
+        <div class="kpi-val" id="kpiFaturamento" style="color: var(--green);">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiOrcadoBase">Orçado base: R$ 0,00</div>
+      </div>
+      <div class="kpi-box" style="grid-column: span 2;">
+        <div class="kpi-label">Comparativo Orçado vs. Final (Serviços Fechados)</div>
+        <div class="kpi-val" id="kpiDiferenca">R$ 0,00 (0%)</div>
+        <div class="kpi-sub">Diferença líquida entre o orçamento aprovado e o valor final cobrado</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom: 6px;">Histórico Consolidado</div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Período</th>
+              <th>Orç.</th>
+              <th>Fech.</th>
+              <th>Efetiv.</th>
+              <th>Final (R$)</th>
+              <th>Dif.</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 4: BACKUP & MANUTENÇÃO -->
+  <section id="tab-backup" class="tab-view">
+    <div class="card">
+      <div class="card-title">Capacidade & Manutenção Preventiva</div>
+      <div class="card-sub" id="storageDetailText">Calculando armazenamento...</div>
+      <div class="big-bar-wrap"><div class="big-bar-fill" id="bigBar"></div></div>
+      <div class="card-sub">
+        * Na Etapa 4, esta barra será ligada diretamente ao espaço real da sua conta do Google Drive (com alerta automático aos 20% livres).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Backup Universal (.json)</div>
+      <div class="card-sub" style="margin-bottom: 12px;">
+        Salve uma cópia completa no celular, iPhone, PC ou Google Drive para nunca perder seus dados.
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary" onclick="exportBackup()">⬇️ Baixar Backup (.json)</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Limpeza Segura de Fotos Antigas</div>
+      <div class="card-sub" style="margin-bottom: 10px;">
+        Apaga apenas as fotos de serviços <strong>finalizados</strong> antigos para liberar espaço, mantendo 100% intactos os clientes, valores e o histórico de efetivação mensal/semestral/anual.
+      </div>
+      <div class="toolbar">
+        <select id="cleanMonths" style="max-width: 220px;">
+          <option value="3">Mais de 3 meses</option>
+          <option value="6" selected>Mais de 6 meses</option>
+          <option value="12">Mais de 12 meses</option>
+        </select>
+        <button class="btn btn-red" onclick="cleanOldPhotos()">🧹 Limpar Fotos Antigas</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL DE CADASTRO / EDIÇÃO -->
+<div class="modal-overlay" id="osModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 id="modalTitle">Novo Orçamento</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeModal()">Fechar ✕</button>
+    </div>
+
+    <input type="hidden" id="editId" />
+
+    <div class="section-title">1. Dados do Cliente e Veículo</div>
+    <div class="form-grid">
+      <div><label>Nome do Cliente *</label><input id="fNome" placeholder="Ex: João Silva" /></div>
+      <div><label>WhatsApp</label><input id="fWhats" placeholder="(48) 99999-9999" /></div>
+      <div><label>Placa *</label><input id="fPlaca" placeholder="ABC1D23" style="text-transform:uppercase" /></div>
+      <div><label>Modelo / Marca *</label><input id="fModelo" placeholder="Ex: Corolla Prata" /></div>
+      <div><label>Cor</label><input id="fCor" placeholder="Ex: Prata" /></div>
+      <div><label>Data do Orçamento</label><input type="date" id="fData" /></div>
+    </div>
+
+    <div class="section-title">
+      <span>2. Itens e Valores</span>
+      <button class="btn btn-sm btn-primary" type="button" onclick="addItemRow()">+ Item</button>
+    </div>
+    <div id="itemsContainer"></div>
+
+    <div class="form-grid" style="margin-top: 10px;">
+      <div>
+        <label>Valor Orçado (R$)</label>
+        <input type="number" step="0.01" id="fValorOrcado" readonly style="opacity:0.85; font-weight:700;" />
+      </div>
+      <div id="wrapValorFinal" style="display:none;">
+        <label>Valor Final Cobrado (R$) — Editável</label>
+        <input type="number" step="0.01" id="fValorFinal" oninput="updateLiveDiff()" />
+        <small id="liveDiffText" style="font-size:11px; display:block; margin-top:4px;"></small>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Observações</label>
+      <textarea id="fObs" rows="2" placeholder="Detalhes da avaria, prazo, condições..."></textarea>
+    </div>
+
+    <div class="section-title">
+      <span>3. Fotos Antes & Depois (por peça)</span>
+      <button class="btn btn-sm btn-primary" type="button" onclick="addAvariaCard()">+ Peça / Avaria</button>
+    </div>
+    <div id="avariasContainer"></div>
+
+    <div id="wrapAssinatura" style="display:none;">
+      <div class="section-title">
+        <span>4. Assinatura do Cliente (Entrega)</span>
+        <button class="btn btn-sm btn-outline" type="button" onclick="clearSignature()">Limpar</button>
+      </div>
+      <canvas id="sigCanvas" width="600" height="150"></canvas>
+    </div>
+
+    <div class="card-actions" style="margin-top: 18px; justify-content: flex-end;">
+      <button class="btn btn-outline" type="button" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-green" type="button" onclick="saveRecord()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAVEGAÇÃO INFERIOR -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-orcamentos" onclick="switchTab('orcamentos')">
+    <span class="nav-icon">📋</span><span>Orçamentos</span>
+  </button>
+  <button class="nav-btn" id="nav-servicos" onclick="switchTab('servicos')">
+    <span class="nav-icon">🔧</span><span>Serviços</span>
+  </button>
+  <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
+    <span class="nav-icon">📊</span><span>Painel Admin</span>
+  </button>
+  <button class="nav-btn" id="nav-backup" onclick="switchTab('backup')">
+    <span class="nav-icon">☁️</span><span>Backup</span>
+  </button>
+</nav>
+
+<script>
+  // ===== SERVICE WORKER =====
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // ===== INDEXEDDB =====
+  const DB_NAME = 'OficinaMartelinhoDB';
+  const STORE = 'atendimentos';
+  let db;
+  let allRecords = [];
+  let orcFilter = 'orcamento';
+  let srvFilter = 'todos';
+  let adminMode = 'mensal';
+  let modalAvarias = [];
+  let modalStatus = 'orcamento';
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE)) {
+          d.createObjectStore(STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  function dbGetAll() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbPut(record) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function dbDelete(id) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  // ===== UTILITÁRIOS =====
+  const fmtMoney = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmtDate = (iso) => {
+    if (!iso) return '-';
+    const p = iso.slice(0, 10).split('-');
+    return `${p[2]}/${p[1]}/${p[0]}`;
+  };
+  const todayISO = () => {
+    const d = new Date();
+    const off = d.getTimezoneOffset() * 60000;
+    return new Date(d - off).toISOString().slice(0, 10);
+  };
+
+  function calcDiffInfo(orcado, finalVal) {
+    const diff = Number(finalVal) - Number(orcado);
+    const pct = orcado > 0 ? (diff / orcado) * 100 : 0;
+    const cls = diff > 0.009 ? 'diff-pos' : diff < -0.009 ? 'diff-neg' : 'diff-neu';
+    const sign = diff > 0 ? '+' : '';
+    return { diff, pct, cls, text: `${sign}${fmtMoney(diff)} (${sign}${pct.toFixed(1)}%)` };
+  }
+
+  // ===== NAVEGAÇÃO =====
+  function switchTab(name) {
+    document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    if (name === 'admin') populateAdminPeriods();
+    if (name === 'backup') updateStorageIndicator();
+  }
+
+  function setOrcFilter(val, el) {
+    orcFilter = val;
+    document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+    renderLists();
+  }
+
+  function setSrvFilter(val, el) {
+    srvFilter = val;
+    document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+    renderLists();
+  }
+
+  // ===== COMPRESSÃO DE IMAGEM =====
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1000;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
+          else if (h >= w && h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ===== RENDERIZAÇÃO DAS LISTAS =====
+  async function refreshData() {
+    allRecords = (await dbGetAll()).sort((a, b) => (b.criado_em || '').localeCompare(a.criado_em || ''));
+    renderLists();
+    populateAdminPeriods();
+    updateStorageIndicator();
+  }
+
+  function renderLists() {
+    // Orçamentos
+    const qOrc = (document.getElementById('searchOrc').value || '').toLowerCase();
+    const orcs = allRecords.filter((r) => {
+      if (r.status !== orcFilter) return false;
+      const hay = `${r.cliente.nome} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase();
+      return hay.includes(qOrc);
+    });
+
+    const elOrc = document.getElementById('listOrcamentos');
+    if (!orcs.length) {
+      elOrc.innerHTML = `<div class="empty">Nenhum orçamento encontrado nesta aba.</div>`;
+    } else {
+      elOrc.innerHTML = orcs.map((r) => `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo}</div>
+              <div class="card-sub">${r.cliente.nome} ${r.cliente.whatsapp ? '• ' + r.cliente.whatsapp : ''} • ${fmtDate(r.criado_em)}</div>
+            </div>
+            <span class="badge ${r.status === 'orcamento' ? 'badge-orc' : 'badge-per'}">
+              ${r.status === 'orcamento' ? 'Orçamento' : 'Perdido'}
+            </span>
+          </div>
+          <div class="price-row">
+            <span><strong>Orçado:</strong> ${fmtMoney(r.valor_orcado)}</span>
+            <span>📷 ${(r.avarias || []).length} peça(s)</span>
+          </div>
+          <div class="card-actions">
+            ${r.status === 'orcamento' ? `<button class="btn btn-sm btn-green" onclick="efetivarServico('${r.id}')">✅ Fechar / Efetivar Serviço</button>` : ''}
+            <button class="btn btn-sm btn-primary" onclick="generatePDF('${r.id}', 'orcamento')">📄 PDF Orçamento</button>
+            <button class="btn btn-sm btn-outline" onclick="openModal('${r.id}')">✏️ Editar</button>
+            ${r.status === 'orcamento'
+              ? `<button class="btn btn-sm btn-outline" onclick="setStatus('${r.id}', 'perdido')">✖ Perdido</button>`
+              : `<button class="btn btn-sm btn-outline" onclick="setStatus('${r.id}', 'orcamento')">↩ Reabrir</button>`}
+            <button class="btn btn-sm btn-red" onclick="deleteRecord('${r.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Serviços
+    const qSrv = (document.getElementById('searchSrv').value || '').toLowerCase();
+    const srvs = allRecords.filter((r) => {
+      if (r.status !== 'em_servico' && r.status !== 'finalizado') return false;
+      if (srvFilter !== 'todos' && r.status !== srvFilter) return false;
+      const hay = `${r.cliente.nome} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase();
+      return hay.includes(qSrv);
+    });
+
+    const elSrv = document.getElementById('listServicos');
+    if (!srvs.length) {
+      elSrv.innerHTML = `<div class="empty">Nenhum serviço efetivado ainda.</div>`;
+    } else {
+      elSrv.innerHTML = srvs.map((r) => {
+        const d = calcDiffInfo(r.valor_orcado, r.valor_final);
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo}</div>
+                <div class="card-sub">${r.cliente.nome} • Orç: ${fmtDate(r.criado_em)} • Fech: ${fmtDate(r.data_fechamento)}</div>
+              </div>
+              <span class="badge ${r.status === 'finalizado' ? 'badge-fin' : 'badge-srv'}">
+                ${r.status === 'finalizado' ? 'Finalizado' : 'Em Serviço'}
+              </span>
+            </div>
+            <div class="price-row">
+              <span>Orçado: <strong>${fmtMoney(r.valor_orcado)}</strong></span>
+              <span>Final: <strong>${fmtMoney(r.valor_final)}</strong></span>
+              <span class="${d.cls}">${d.text}</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-outline" onclick="openModal('${r.id}')">✏️ Fotos Depois / Valores</button>
+              <button class="btn btn-sm btn-primary" onclick="generatePDF('${r.id}', 'entrega')">📄 PDF Entrega</button>
+              ${r.status === 'em_servico'
+                ? `<button class="btn btn-sm btn-green" onclick="finalizarServico('${r.id}')">🏁 Finalizar</button>`
+                : ''}
+              <button class="btn btn-sm btn-red" onclick="deleteRecord('${r.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // ===== TRANSIÇÕES DE STATUS =====
+  async function efetivarServico(id) {
+    const rec = allRecords.find((r) => r.id === id);
+    if (!rec) return;
+    if (!confirm(`Efetivar o serviço de ${rec.cliente.nome} (${rec.veiculo.placa})?\n\nEle sairá de Orçamentos e irá para Serviços com o valor orçado (${fmtMoney(rec.valor_orcado)}) travado para comparação.`)) return;
+    rec.status = 'em_servico';
+    rec.data_fechamento = todayISO();
+    rec.valor_final = rec.valor_orcado;
+    await dbPut(rec);
+    await refreshData();
+    switchTab('servicos');
+  }
+
+  async function finalizarServico(id) {
+    const rec = allRecords.find((r) => r.id === id);
+    if (!rec) return;
+    rec.status = 'finalizado';
+    rec.data_finalizacao = todayISO();
+    await dbPut(rec);
+    await refreshData();
+  }
+
+  async function setStatus(id, status) {
+    const rec = allRecords.find((r) => r.id === id);
+    if (!rec) return;
+    rec.status = status;
+    await dbPut(rec);
+    await refreshData();
+  }
+
+  async function deleteRecord(id) {
+    if (!confirm('Apagar este registro permanentemente?')) return;
+    await dbDelete(id);
+    await refreshData();
+  }
+
+  // ===== MODAL DE CADASTRO / EDIÇÃO =====
+  function openModal(id = null) {
+    const rec = id ? allRecords.find((r) => r.id === id) : null;
+    document.getElementById('editId').value = rec ? rec.id : '';
+    modalStatus = rec ? rec.status : 'orcamento';
+    const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
+
+    document.getElementById('modalTitle').textContent = rec
+      ? (isService ? 'Editar Serviço & Fotos Depois' : 'Editar Orçamento')
+      : 'Novo Orçamento';
+
+    document.getElementById('fNome').value = rec ? rec.cliente.nome : '';
+    document.getElementById('fWhats').value = rec ? rec.cliente.whatsapp : '';
+    document.getElementById('fPlaca').value = rec ? rec.veiculo.placa : '';
+    document.getElementById('fModelo').value = rec ? rec.veiculo.modelo : '';
+    document.getElementById('fCor').value = rec ? rec.veiculo.cor : '';
+    document.getElementById('fData').value = rec ? rec.criado_em.slice(0, 10) : todayISO();
+    document.getElementById('fObs').value = rec ? (rec.observacoes || '') : '';
+
+    // Itens
+    const ic = document.getElementById('itemsContainer');
+    ic.innerHTML = '';
+    const itens = rec && rec.itens && rec.itens.length ? rec.itens : [{ desc: '', valor: '' }];
+    itens.forEach((it) => addItemRow(it.desc, it.valor, isService));
+
+    // Valores
+    document.getElementById('fValorOrcado').value = rec ? Number(rec.valor_orcado).toFixed(2) : '0.00';
+    document.getElementById('wrapValorFinal').style.display = isService ? 'block' : 'none';
+    if (isService) {
+      document.getElementById('fValorFinal').value = Number(rec.valor_final).toFixed(2);
+      updateLiveDiff();
+    } else {
+      recalcOrcado();
+    }
+
+    // Avarias / Fotos
+    modalAvarias = rec && rec.avarias ? JSON.parse(JSON.stringify(rec.avarias)) : [];
+    renderAvarias(isService);
+
+    // Assinatura
+    document.getElementById('wrapAssinatura').style.display = isService ? 'block' : 'none';
+    clearSignature();
+    if (isService && rec && rec.assinatura) {
+      const img = new Image();
+      img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+      img.src = rec.assinatura;
+    }
+
+    document.getElementById('osModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('osModal').classList.remove('open');
+  }
+
+  function addItemRow(desc = '', valor = '', lockOrcado = false) {
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    div.innerHTML = `
+      <input type="text" class="it-desc" placeholder="Ex: Porta esq. - Martelinho" value="${desc}" />
+      <input type="number" step="0.01" class="it-val" placeholder="R$" value="${valor}" oninput="recalcOrcado()" />
+      <button type="button" class="btn btn-sm btn-red" onclick="this.parentElement.remove(); recalcOrcado();">✕</button>
+    `;
+    document.getElementById('itemsContainer').appendChild(div);
+  }
+
+  function recalcOrcado() {
+    const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
+    const vals = [...document.querySelectorAll('.it-val')].map((i) => parseFloat(i.value) || 0);
+    const sum = vals.reduce((a, b) => a + b, 0);
+    // Se já virou serviço, mantém o valor_orcado travado e atualiza o valor_final se o usuário quiser
+    if (!isService) {
+      document.getElementById('fValorOrcado').value = sum.toFixed(2);
+    } else {
+      document.getElementById('fValorFinal').value = sum.toFixed(2);
+      updateLiveDiff();
+    }
+  }
+
+  function updateLiveDiff() {
+    const orc = parseFloat(document.getElementById('fValorOrcado').value) || 0;
+    const fin = parseFloat(document.getElementById('fValorFinal').value) || 0;
+    const d = calcDiffInfo(orc, fin);
+    const el = document.getElementById('liveDiffText');
+    el.className = d.cls;
+    el.textContent = `Diferença sobre o orçado: ${d.text}`;
+  }
+
+  // ===== AVARIAS E FOTOS ANTES / DEPOIS =====
+  function addAvariaCard() {
+    modalAvarias.push({ id: 'av_' + Date.now() + Math.random(), peca: '', fotoAntes: null, fotoDepois: null });
+    const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
+    renderAvarias(isService);
+  }
+
+  function renderAvarias(isService) {
+    const cont = document.getElementById('avariasContainer');
+    if (!modalAvarias.length) {
+      cont.innerHTML = `<div class="card-sub" style="padding:8px 0;">Nenhuma peça/foto adicionada. Clique em "+ Peça / Avaria" acima.</div>`;
+      return;
+    }
+    cont.innerHTML = modalAvarias.map((av, idx) => `
+      <div class="avaria-card">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" placeholder="Nome da peça (Ex: Para-lama dianteiro dir.)" value="${av.peca}"
+            oninput="modalAvarias[${idx}].peca = this.value" />
+          <button type="button" class="btn btn-sm btn-red" onclick="modalAvarias.splice(${idx},1); renderAvarias(${isService});">🗑️</button>
+        </div>
+        <div class="photo-pair">
+          <div class="photo-slot">
+            <small style="color:var(--muted)">ANTES</small>
+            ${av.fotoAntes ? `<img src="${av.fotoAntes}" />` : ''}
+            <label class="btn btn-sm btn-outline" style="margin:0; cursor:pointer;">
+              📷 ${av.fotoAntes ? 'Trocar' : 'Foto Antes'}
+              <input type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, ${idx}, 'fotoAntes', ${isService})" />
+            </label>
+          </div>
+          <div class="photo-slot" style="${!isService ? 'opacity:0.45' : ''}">
+            <small style="color:var(--muted)">DEPOIS</small>
+            ${av.fotoDepois ? `<img src="${av.fotoDepois}" />` : ''}
+            ${isService
+              ? `<label class="btn btn-sm btn-primary" style="margin:0; cursor:pointer;">
+                   📷 ${av.fotoDepois ? 'Trocar' : 'Foto Depois'}
+                   <input type="file" accept="image/*" capture="environment" onchange="handlePhoto(event, ${idx}, 'fotoDepois', ${isService})" />
+                 </label>`
+              : `<small style="font-size:11px; color:var(--muted)">Libera após efetivar</small>`}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function handlePhoto(e, idx, field, isService) {
+    const file = e.target.files[0];
+    if (!file) return;
+    modalAvarias[idx][field] = await compressImage(file);
+    renderAvarias(isService);
+  }
+
+  // ===== ASSINATURA NA TELA =====
+  const sigCanvas = document.getElementById('sigCanvas');
+  const sigCtx = sigCanvas.getContext('2d');
+  let drawing = false;
+  let hasSignature = false;
+
+  function getPos(e) {
+    const r = sigCanvas.getBoundingClientRect();
+    const scaleX = sigCanvas.width / r.width;
+    const scaleY = sigCanvas.height / r.height;
+    return { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+  }
+  sigCanvas.addEventListener('pointerdown', (e) => {
+    drawing = true; hasSignature = true;
+    const p = getPos(e);
+    sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y);
+    sigCtx.lineWidth = 2.5; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0f172a';
+  });
+  sigCanvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = getPos(e);
+    sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+  });
+  window.addEventListener('pointerup', () => { drawing = false; });
+
+  function clearSignature() {
+    sigCtx.fillStyle = '#ffffff';
+    sigCtx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+    hasSignature = false;
+  }
+
+  // ===== SALVAR REGISTRO =====
+  async function saveRecord() {
+    const nome = document.getElementById('fNome').value.trim();
+    const placa = document.getElementById('fPlaca').value.trim().toUpperCase();
+    const modelo = document.getElementById('fModelo').value.trim();
+    if (!nome || !placa || !modelo) {
+      alert('Preencha pelo menos Nome do Cliente, Placa e Modelo.');
+      return;
+    }
+
+    const editId = document.getElementById('editId').value;
+    const existing = editId ? allRecords.find((r) => r.id === editId) : null;
+    const dataInput = document.getElementById('fData').value || todayISO();
+
+    const itens = [...document.querySelectorAll('.item-row')].map((row) => ({
+      desc: row.querySelector('.it-desc').value.trim(),
+      valor: parseFloat(row.querySelector('.it-val').value) || 0
+    })).filter((i) => i.desc || i.valor > 0);
+
+    const isService = existing && (existing.status === 'em_servico' || existing.status === 'finalizado');
+    const valorOrcado = isService ? existing.valor_orcado : (parseFloat(document.getElementById('fValorOrcado').value) || 0);
+    const valorFinal = isService ? (parseFloat(document.getElementById('fValorFinal').value) || 0) : valorOrcado;
+
+    const record = {
+      id: existing ? existing.id : 'OS-' + Date.now(),
+      criado_em: dataInput + 'T12:00:00.000Z',
+      mes_referencia: dataInput.slice(0, 7),
+      data_fechamento: existing ? existing.data_fechamento : null,
+      data_finalizacao: existing ? existing.data_finalizacao : null,
+      status: existing ? existing.status : 'orcamento',
+      cliente: { nome, whatsapp: document.getElementById('fWhats').value.trim() },
+      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim() },
+      itens,
+      valor_orcado: valorOrcado,
+      valor_final: valorFinal,
+      observacoes: document.getElementById('fObs').value.trim(),
+      avarias: modalAvarias,
+      assinatura: isService ? (hasSignature ? sigCanvas.toDataURL('image/png') : existing.assinatura) : null
+    };
+
+    await dbPut(record);
+    closeModal();
+    await refreshData();
+  }
+
+  // ===== PAINEL ADMIN (MENSAL / SEMESTRAL / ANUAL) =====
+  function setAdminMode(mode, el) {
+    adminMode = mode;
+    el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+    populateAdminPeriods();
+  }
+
+  function getPeriodKey(mesRef, mode) {
+    const [ano, mes] = mesRef.split('-');
+    if (mode === 'mensal') return mesRef;
+    if (mode === 'semestral') return `${ano}-S${Number(mes) <= 6 ? '1' : '2'}`;
+    return ano;
+  }
+
+  function formatPeriodLabel(key, mode) {
+    if (mode === 'mensal') {
+      const [a, m] = key.split('-');
+      const nomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+      return `${nomes[Number(m) - 1]}/${a}`;
+    }
+    if (mode === 'semestral') {
+      const [a, s] = key.split('-');
+      return s === 'S1' ? `1º Sem/${a} (Jan–Jun)` : `2º Sem/${a} (Jul–Dez)`;
+    }
+    return `Ano ${key}`;
+  }
+
+  function buildGroups(mode) {
+    const map = {};
+    allRecords.forEach((r) => {
+      const ref = r.mes_referencia || todayISO().slice(0, 7);
+      const key = getPeriodKey(ref, mode);
+      if (!map[key]) map[key] = [];
+      map[key].push(r);
+    });
+    const keys = Object.keys(map).sort().reverse();
+    return keys.map((key) => {
+      const list = map[key];
+      const totalOrc = list.length;
+      const fechados = list.filter((r) => r.status === 'em_servico' || r.status === 'finalizado');
+      const taxa = totalOrc > 0 ? (fechados.length / totalOrc) * 100 : 0;
+      const sumOrc = fechados.reduce((s, r) => s + Number(r.valor_orcado || 0), 0);
+      const sumFin = fechados.reduce((s, r) => s + Number(r.valor_final || 0), 0);
+      return { key, label: formatPeriodLabel(key, mode), totalOrc, fechados: fechados.length, taxa, sumOrc, sumFin };
+    });
+  }
+
+  function populateAdminPeriods() {
+    const groups = buildGroups(adminMode);
+    const sel = document.getElementById('adminPeriodSelect');
+    if (!groups.length) {
+      sel.innerHTML = `<option value="">Sem dados cadastrados</option>`;
+    } else {
+      sel.innerHTML = groups.map((g) => `<option value="${g.key}">${g.label}</option>`).join('');
+    }
+    renderAdmin(groups);
+  }
+
+  function renderAdmin(groupsParam) {
+    const groups = groupsParam || buildGroups(adminMode);
+    const selKey = document.getElementById('adminPeriodSelect').value;
+    const cur = groups.find((g) => g.key === selKey) || { totalOrc: 0, fechados: 0, taxa: 0, sumOrc: 0, sumFin: 0 };
+
+    document.getElementById('kpiTaxa').textContent = `${cur.taxa.toFixed(1)}%`;
+    document.getElementById('kpiContagem').textContent = `${cur.fechados} fechados de ${cur.totalOrc} orçados`;
+    document.getElementById('kpiFaturamento').textContent = fmtMoney(cur.sumFin);
+    document.getElementById('kpiOrcadoBase').textContent = `Orçado base: ${fmtMoney(cur.sumOrc)}`;
+
+    const diff = calcDiffInfo(cur.sumOrc, cur.sumFin);
+    const kpiDiff = document.getElementById('kpiDiferenca');
+    kpiDiff.className = 'kpi-val ' + diff.cls;
+    kpiDiff.textContent = diff.text;
+
+    const tbody = document.getElementById('adminTableBody');
+    if (!groups.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Sem registros ainda.</td></tr>`;
+    } else {
+      tbody.innerHTML = groups.map((g) => {
+        const d = calcDiffInfo(g.sumOrc, g.sumFin);
+        return `
+          <tr>
+            <td><strong>${g.label}</strong></td>
+            <td>${g.totalOrc}</td>
+            <td>${g.fechados}</td>
+            <td><strong>${g.taxa.toFixed(1)}%</strong></td>
+            <td>${fmtMoney(g.sumFin)}</td>
+            <td class="${d.cls}">${d.text}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  // ===== GERADOR DE PDF A4 =====
+  function getImgDims(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve({ w: img.width, h: img.height });
+      img.onerror = () => resolve({ w: 4, h: 3 });
+      img.src = dataUrl;
+    });
+  }
+
+  async function addImgFit(doc, dataUrl, x, y, boxW, boxH) {
+    const { w, h } = await getImgDims(dataUrl);
+    const ratio = Math.min(boxW / w, boxH / h);
+    const drawW = w * ratio;
+    const drawH = h * ratio;
+    const dx = x + (boxW - drawW) / 2;
+    const dy = y + (boxH - drawH) / 2;
+    doc.setDrawColor(210);
+    doc.rect(x, y, boxW, boxH);
+    doc.addImage(dataUrl, 'JPEG', dx, dy, drawW, drawH);
+  }
+
+  async function generatePDF(id, tipo) {
+    const rec = allRecords.find((r) => r.id === id);
+    if (!rec) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    let y = 16;
+
+    // Cabeçalho neutro (será personalizado na Etapa 5)
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(15);
+    doc.text(tipo === 'orcamento' ? 'ORÇAMENTO DE SERVIÇOS' : 'RELATÓRIO DE ENTREGA DE SERVIÇO', 14, 12);
+    doc.setFontSize(9);
+    doc.text(`Ref: ${rec.id}  |  Emissão: ${fmtDate(todayISO())}`, 14, 19);
+
+    y = 34;
+    doc.setTextColor(20, 20, 20);
+    doc.setFontSize(11);
+    doc.setFont(undefined, 'bold');
+    doc.text('DADOS DO CLIENTE E VEÍCULO', 14, y);
+    y += 6;
+    doc.setFont(undefined, 'normal');
+    doc.setFontSize(10);
+    doc.text(`Cliente: ${rec.cliente.nome}   |   WhatsApp: ${rec.cliente.whatsapp || '-'}`, 14, y);
+    y += 6;
+    doc.text(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor || '-'}`, 14, y);
+    y += 10;
+
+    // Itens
+    doc.setFont(undefined, 'bold');
+    doc.text('SERVIÇOS / PEÇAS', 14, y);
+    y += 6;
+    doc.setFont(undefined, 'normal');
+    (rec.itens || []).forEach((it) => {
+      if (y > 265) { doc.addPage(); y = 18; }
+      doc.text(`• ${it.desc || 'Serviço'}`, 16, y);
+      doc.text(fmtMoney(it.valor), 196, y, { align: 'right' });
+      y += 6;
+    });
+
+    y += 3;
+    doc.setDrawColor(180);
+    doc.line(14, y, 196, y);
+    y += 7;
+    doc.setFont(undefined, 'bold');
+    doc.setFontSize(12);
+    const totalShow = tipo === 'orcamento' ? rec.valor_orcado : rec.valor_final;
+    doc.text(`VALOR TOTAL: ${fmtMoney(totalShow)}`, 196, y, { align: 'right' });
+    y += 8;
+
+    if (rec.observacoes) {
+      doc.setFont(undefined, 'normal');
+      doc.setFontSize(9);
+      const lines = doc.splitTextToSize(`Obs.: ${rec.observacoes}`, 182);
+      doc.text(lines, 14, y);
+      y += lines.length * 4.5 + 4;
+    }
+
+    // Fotos
+    const avs = (rec.avarias || []).filter((a) => a.fotoAntes || a.fotoDepois);
+    if (avs.length) {
+      if (y > 220) { doc.addPage(); y = 18; }
+      doc.setFont(undefined, 'bold');
+      doc.setFontSize(11);
+      doc.text(tipo === 'orcamento' ? 'REGISTRO FOTOGRÁFICO (ANTES)' : 'COMPARATIVO ANTES × DEPOIS', 14, y);
+      y += 7;
+
+      for (const av of avs) {
+        if (y > 215) { doc.addPage(); y = 18; }
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'bold');
+        doc.text(av.peca || 'Peça / Avaria', 14, y);
+        y += 4;
+
+        if (tipo === 'orcamento') {
+          if (av.fotoAntes) await addImgFit(doc, av.fotoAntes, 14, y, 86, 62);
+          y += 68;
+        } else {
+          doc.setFontSize(8);
+          doc.setFont(undefined, 'normal');
+          doc.text('ANTES', 14, y + 3);
+          doc.text('DEPOIS', 108, y + 3);
+          y += 5;
+          if (av.fotoAntes) await addImgFit(doc, av.fotoAntes, 14, y, 88, 60);
+          if (av.fotoDepois) await addImgFit(doc, av.fotoDepois, 108, y, 88, 60);
+          y += 66;
+        }
+      }
+    }
+
+    // Assinatura no relatório de entrega
+    if (tipo === 'entrega') {
+      if (y > 235) { doc.addPage(); y = 20; }
+      y += 4;
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      doc.text('Declaro ter recebido o veículo revisado e de acordo com os serviços descritos acima.', 14, y);
+      y += 6;
+      if (rec.assinatura) {
+        doc.addImage(rec.assinatura, 'PNG', 14, y, 75, 22);
+      }
+      y += 24;
+      doc.line(14, y, 95, y);
+      doc.text(`Assinatura do Cliente: ${rec.cliente.nome}`, 14, y + 5);
+    }
+
+    const fileName = `${tipo}_${rec.veiculo.placa}_${todayISO()}.pdf`;
+    const blob = doc.output('blob');
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: fileName });
+        return;
+      } catch (e) {}
+    }
+    doc.save(fileName);
+  }
+
+  // ===== ARMAZENAMENTO & BACKUP =====
+  async function updateStorageIndicator() {
+    let freePct = 100;
+    let detail = 'Armazenamento local ativo.';
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      const quota = est.quota || 1;
+      const usage = est.usage || 0;
+      const usedPct = Math.min(100, (usage / quota) * 100);
+      freePct = Math.max(0, 100 - usedPct);
+      const mbUsed = (usage / (1024 * 1024)).toFixed(1);
+      const gbQuota = (quota / (1024 * 1024 * 1024)).toFixed(1);
+      detail = `Local no aparelho: ${mbUsed} MB usados de ${gbQuota} GB (${freePct.toFixed(0)}% livre)`;
+    }
+
+    const color = freePct <= 20 ? 'var(--red)' : freePct <= 40 ? 'var(--yellow)' : 'var(--green)';
+    document.getElementById('pillText').textContent = `💾 ${freePct.toFixed(0)}% livre`;
+    const pillBar = document.getElementById('pillBar');
+    pillBar.style.width = `${freePct}%`;
+    pillBar.style.background = color;
+
+    const bigBar = document.getElementById('bigBar');
+    bigBar.style.width = `${freePct}%`;
+    bigBar.style.background = color;
+    document.getElementById('storageDetailText').textContent = detail;
+
+    document.getElementById('lowSpaceBanner').classList.toggle('show', freePct <= 20);
+  }
+
+  async function exportBackup() {
+    const data = { versao: 1, exportado_em: new Date().toISOString(), atendimentos: allRecords };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_oficina_${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const json = JSON.parse(await file.text());
+      const list = json.atendimentos || [];
+      if (!Array.isArray(list)) throw new Error('Formato inválido');
+      for (const item of list) await dbPut(item);
+      alert(`Backup restaurado com sucesso! (${list.length} registros importados)`);
+      await refreshData();
+    } catch (err) {
+      alert('Erro ao ler o arquivo de backup.');
+    }
+    e.target.value = '';
+  }
+
+  async function cleanOldPhotos() {
+    const months = Number(document.getElementById('cleanMonths').value);
+    const limitDate = new Date();
+    limitDate.setMonth(limitDate.getMonth() - months);
+    const limitISO = limitDate.toISOString().slice(0, 10);
+
+    let count = 0;
+    for (const r of allRecords) {
+      if (r.status === 'finalizado' && (r.data_finalizacao || r.criado_em).slice(0, 10) < limitISO) {
+        if (r.avarias && r.avarias.some((a) => a.fotoAntes || a.fotoDepois)) {
+          r.avarias = r.avarias.map((a) => ({ ...a, fotoAntes: null, fotoDepois: null }));
+          await dbPut(r);
+          count++;
+        }
+      }
+    }
+    alert(`Limpeza concluída! Fotos removidas de ${count} serviço(s) finalizado(s). Todo o histórico financeiro foi mantido.`);
+    await refreshData();
+  }
+
+  // ===== INICIALIZAÇÃO =====
+  openDB().then(refreshData);
+</script>
+</body>
+</html>
