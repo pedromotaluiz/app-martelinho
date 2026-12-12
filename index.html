@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <title>Martelinho de Ouro — Vinicius Langer</title>
+  <title>Sistema Oficina — Martelinho de Ouro</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
@@ -27,7 +27,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 50;
       background: rgba(11, 11, 13, 0.96); backdrop-filter: blur(10px);
@@ -35,9 +34,8 @@
       padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
-    .brand-title { font-size: 13px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.15; white-space: nowrap; }
-    .brand-title span { color: var(--gold-light); display: block; font-size: 14px; }
-    .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+    .brand-title { font-size: 13px; font-weight: 900; letter-spacing: 0.4px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; color: var(--gold-light); }
+    .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
 
     .storage-pill {
       display: flex; align-items: center; gap: 6px; flex-shrink: 0;
@@ -58,15 +56,14 @@
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
-    /* PAINEL INICIAL COM 4 BOTÕES GRANDES */
+    /* PAINEL INICIAL */
     .home-hero {
       text-align: center; padding: 18px 14px 20px; margin-bottom: 16px;
       background: radial-gradient(circle at top, rgba(212, 175, 55, 0.14), rgba(20, 20, 24, 0.92) 72%);
       border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 16px;
     }
-    .home-hero h1 { font-size: 20px; font-weight: 900; letter-spacing: 1px; margin-top: 4px; }
-    .home-hero h1 span { color: var(--gold-light); }
-    .home-hero p { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1.4px; }
+    .home-hero h1 { font-size: 19px; font-weight: 900; letter-spacing: 0.8px; margin-top: 4px; color: var(--gold-light); }
+    .home-hero p { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1.2px; text-transform: uppercase; }
     .gold-divider { width: 96px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 10px auto 0; }
 
     .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -77,10 +74,8 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
       color: var(--text); cursor: pointer; text-align: center;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
-      min-height: 150px;
+      transition: transform 0.15s, border-color 0.2s; min-height: 150px;
     }
-    .big-menu-btn:hover { border-color: var(--gold-light); box-shadow: 0 0 18px rgba(212, 175, 55, 0.18); }
     .big-menu-btn:active { transform: scale(0.97); }
     .big-menu-btn.featured {
       background: linear-gradient(145deg, #f3d06b 0%, #c9a22e 52%, #8e6c14 100%);
@@ -96,7 +91,7 @@
       font-size: 12px; color: var(--muted);
     }
 
-    /* Controles e Cards */
+    /* Controles */
     .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     input, select, textarea {
       width: 100%; background: #09090b; color: var(--text);
@@ -148,10 +143,8 @@
     }
     .chip.active { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #0b0b0d; border-color: var(--gold-light); }
 
-    /* Caixa Retrô */
     .retro-box {
-      background: rgba(212, 175, 55, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
@@ -165,7 +158,6 @@
     .retro-pct-wrap.show { display: flex; }
     .retro-pct-wrap input { max-width: 96px; text-align: center; font-weight: 700; border-color: var(--gold); }
 
-    /* Painel Admin */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
@@ -178,10 +170,11 @@
     /* Modais */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 100;
-      background: rgba(0, 0, 0, 0.88); overflow-y: auto; padding: 12px;
+      background: rgba(0, 0, 0, 0.9); overflow-y: auto; padding: 12px;
     }
     .modal-overlay.open { display: block; }
     .modal-overlay.top-layer { z-index: 150; background: rgba(0, 0, 0, 0.94); }
+    .modal-overlay.setup-layer { z-index: 200; background: #070709; }
     .modal-box {
       background: var(--surface); border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 14px; max-width: 760px; margin: 0 auto 40px; padding: 16px;
@@ -196,19 +189,18 @@
       display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Diagrama Interativo do Carro (Preto & Ouro) */
+    /* Diagrama Interativo */
     .car-stage {
       background: radial-gradient(circle at center, #1d1a10 0%, #09090b 100%);
       border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 14px; padding: 12px; margin-bottom: 12px;
-      box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.08);
     }
     .car-svg-wrap { width: 100%; max-width: 560px; margin: 0 auto; }
     .car-svg-wrap svg { width: 100%; height: auto; display: block; }
     .part-hotspot { cursor: pointer; }
     .part-shape {
       fill: rgba(212, 175, 55, 0.05); stroke: rgba(212, 175, 55, 0.42);
-      stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
+      stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.18s, stroke 0.18s;
     }
     .part-hotspot:hover .part-shape { fill: rgba(212, 175, 55, 0.24); stroke: #f3d06b; stroke-width: 2; }
     .part-hotspot.has-damage .part-shape { fill: rgba(245, 158, 11, 0.36); stroke: #fbbf24; stroke-width: 2; }
@@ -218,7 +210,6 @@
       paint-order: stroke; stroke: #09090b; stroke-width: 2.5px; stroke-linejoin: round;
     }
     .part-count { fill: #0b0b0d; font-size: 9.5px; font-weight: 900; pointer-events: none; text-anchor: middle; }
-
     .part-summary-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .part-pill {
       background: rgba(212, 175, 55, 0.15); border: 1px solid rgba(212, 175, 55, 0.5);
@@ -226,7 +217,6 @@
     }
     .part-pill.done { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.5); color: #bbf7d0; }
 
-    /* Cards de Reparo dentro da Peça */
     .reparo-card { background: #09090b; border: 1px solid var(--surface-2); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
     @media (max-width: 480px) { .toggle-grid { grid-template-columns: 1fr; } }
@@ -277,7 +267,7 @@
 
 <header>
   <div class="brand-wrap" onclick="switchTab('inicio')">
-    <svg width="56" height="28" viewBox="0 0 180 76" style="flex-shrink:0">
+    <svg width="52" height="26" viewBox="0 0 180 76" style="flex-shrink:0">
       <path d="M8,62 C26,55 44,48 62,44 C82,31 104,28 124,33 C140,37 154,44 172,52 C154,48 138,43 120,41 C100,39 82,42 64,49 C46,55 28,59 8,62 Z" fill="url(#goldGrad)" />
       <path d="M44,58 C76,49 114,47 158,56 C116,52 78,54 44,58 Z" fill="url(#goldGrad)" opacity="0.85" />
       <g transform="translate(96, 6) rotate(26)">
@@ -287,8 +277,8 @@
       </g>
     </svg>
     <div>
-      <div class="brand-title">MARTELINHO <span>DE OURO</span></div>
-      <div class="brand-sub">Vinicius Langer</div>
+      <div class="brand-title" id="hdrShopName">OFICINA</div>
+      <div class="brand-sub" id="hdrOwnerName">Configurar dados</div>
     </div>
   </div>
   <div class="storage-pill" onclick="switchTab('backup')" title="Espaço livre">
@@ -298,15 +288,15 @@
 </header>
 
 <div class="alert-banner" id="lowSpaceBanner">
-  <span>⚠️ <strong>Espaço crítico (≤ 20% livre)!</strong> Faça limpeza de fotos antigas ou no Google Drive.</span>
+  <span>⚠️ <strong>Espaço crítico (≤ 20% livre)!</strong> Faça limpeza de fotos antigas.</span>
   <button class="btn btn-sm btn-red" onclick="switchTab('backup')">Limpar</button>
 </div>
 
 <main>
-  <!-- ABA 0: PAINEL INICIAL (4 BOTÕES GRANDES) -->
+  <!-- ABA 0: INÍCIO -->
   <section id="tab-inicio" class="tab-view active">
     <div class="home-hero">
-      <svg width="146" height="62" viewBox="0 0 180 76">
+      <svg width="142" height="60" viewBox="0 0 180 76">
         <path d="M8,62 C26,55 44,48 62,44 C82,31 104,28 124,33 C140,37 154,44 172,52 C154,48 138,43 120,41 C100,39 82,42 64,49 C46,55 28,59 8,62 Z" fill="url(#goldGrad)" />
         <path d="M44,58 C76,49 114,47 158,56 C116,52 78,54 44,58 Z" fill="url(#goldGrad)" opacity="0.85" />
         <g transform="translate(96, 6) rotate(26)">
@@ -315,8 +305,8 @@
           <rect x="15" y="9" width="38" height="6" rx="3" fill="url(#goldGrad)"/>
         </g>
       </svg>
-      <h1>MARTELINHO <span>DE OURO</span></h1>
-      <p>VINICIUS LANGER • TORRES / RS</p>
+      <h1 id="homeShopName">MARTELINHO DE OURO</h1>
+      <p id="homeShopSub">Configure os dados da oficina</p>
       <div class="gold-divider"></div>
     </div>
 
@@ -355,8 +345,8 @@
     </div>
 
     <div class="home-footer-bar">
-      <span>📍 Av. do Riacho, 688 • Centro • Torres/RS</span>
-      <button class="btn btn-sm btn-outline" onclick="switchTab('backup')">☁️ Backup</button>
+      <span id="homeAddressText">📍 Endereço não cadastrado</span>
+      <button class="btn btn-sm btn-outline" onclick="switchTab('backup')">⚙️ Config</button>
     </div>
   </section>
 
@@ -427,13 +417,20 @@
     </div>
   </section>
 
-  <!-- ABA 4: BACKUP -->
+  <!-- ABA 4: BACKUP & CONFIGURAÇÕES -->
   <section id="tab-backup" class="tab-view">
+    <div class="card">
+      <div class="card-title">Dados da Oficina (Impressos no PDF)</div>
+      <div class="card-sub" id="configSummaryText" style="margin: 6px 0 12px; line-height: 1.5;"></div>
+      <button class="btn btn-primary" onclick="openSetupModal(false)">✏️ Editar Dados da Oficina</button>
+    </div>
+
     <div class="card">
       <div class="card-title">Capacidade & Manutenção Preventiva</div>
       <div class="card-sub" id="storageDetailText">Calculando armazenamento...</div>
       <div class="big-bar-wrap"><div class="big-bar-fill" id="bigBar"></div></div>
     </div>
+
     <div class="card">
       <div class="card-title">Backup Universal (.json)</div>
       <div class="card-sub" style="margin-bottom: 12px;">Salve ou restaure no celular, iPhone, PC ou Google Drive.</div>
@@ -443,20 +440,52 @@
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
       </div>
     </div>
+
     <div class="card">
-      <div class="card-title">Limpeza Segura de Fotos Antigas</div>
-      <div class="card-sub" style="margin-bottom: 10px;">Remove apenas fotos de serviços finalizados antigos, mantendo intacto todo o histórico financeiro.</div>
+      <div class="card-title">Limpeza & Reset do Aplicativo</div>
+      <div class="card-sub" style="margin-bottom: 10px;">Limpe apenas fotos antigas ou zere completamente o app para entrega ao proprietário.</div>
       <div class="toolbar">
-        <select id="cleanMonths" style="max-width: 220px;">
-          <option value="3">Mais de 3 meses</option>
-          <option value="6" selected>Mais de 6 meses</option>
-          <option value="12">Mais de 12 meses</option>
+        <select id="cleanMonths" style="max-width: 190px;">
+          <option value="3">Fotos +3 meses</option>
+          <option value="6" selected>Fotos +6 meses</option>
+          <option value="12">Fotos +12 meses</option>
         </select>
-        <button class="btn btn-red" onclick="cleanOldPhotos()">🧹 Limpar Fotos Antigas</button>
+        <button class="btn btn-outline" onclick="cleanOldPhotos()">🧹 Limpar Fotos</button>
+        <button class="btn btn-red" onclick="resetAllData()">⚠️ Zerar Todos os Dados</button>
       </div>
     </div>
   </section>
 </main>
+
+<!-- MODAL DE CADASTRO INICIAL DA OFICINA -->
+<div class="modal-overlay setup-layer" id="setupModal">
+  <div class="modal-box" style="margin-top: 12px;">
+    <div class="modal-top">
+      <div>
+        <h3 style="color:var(--gold-light);">Cadastro Inicial da Oficina</h3>
+        <small style="color:var(--muted);">Estes dados sairão impressos no cabeçalho e rodapé de todos os orçamentos em PDF.</small>
+      </div>
+      <button class="btn btn-sm btn-outline" id="btnCloseSetup" onclick="closeSetupModal()" style="display:none;">Fechar ✕</button>
+    </div>
+
+    <div class="form-grid">
+      <div><label>Nome da Oficina *</label><input id="cNomeOficina" placeholder="Ex: Martelinho de Ouro" /></div>
+      <div><label>Nome do Proprietário / Responsável *</label><input id="cResponsavel" placeholder="Ex: Vinicius Langer" /></div>
+      <div><label>CNPJ ou CPF *</label><input id="cCnpj" placeholder="00.000.000/0001-00" /></div>
+      <div><label>Contato WhatsApp *</label><input id="cWhatsapp" placeholder="(51) 99682-5301" /></div>
+      <div><label>Endereço (Rua e Número) *</label><input id="cEndereco" placeholder="Ex: Av. do Riacho, 688" /></div>
+      <div><label>Bairro</label><input id="cBairro" placeholder="Ex: Centro" /></div>
+      <div><label>Cidade / UF *</label><input id="cCidade" placeholder="Ex: Torres/RS" /></div>
+      <div><label>CEP *</label><input id="cCep" placeholder="95560-000" /></div>
+      <div><label>Instagram (opcional)</label><input id="cInstagram" placeholder="Ex: @viniciusvica" /></div>
+      <div><label>Facebook / Site (opcional)</label><input id="cFacebook" placeholder="Ex: vinicius.vica.3" /></div>
+    </div>
+
+    <div class="card-actions" style="justify-content: flex-end; margin-top: 16px;">
+      <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="saveShopConfig()">✅ Salvar Cadastro e Abrir Aplicativo</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL PRINCIPAL DA OS -->
 <div class="modal-overlay" id="osModal">
@@ -550,7 +579,7 @@
   </div>
 </div>
 
-<!-- SUB-MODAL DA PEÇA SELECIONADA -->
+<!-- SUB-MODAL DA PEÇA -->
 <div class="modal-overlay top-layer" id="partModal">
   <div class="modal-box">
     <div class="modal-top">
@@ -560,14 +589,11 @@
       </div>
       <button class="btn btn-sm btn-outline" onclick="closePartModal()">Concluir ✕</button>
     </div>
-
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <span id="partTotalBadge" style="font-size:13px; font-weight:700;">Total da peça: R$ 0,00</span>
       <button class="btn btn-sm btn-primary" type="button" onclick="addReparoToPart()">+ Adicionar Reparo</button>
     </div>
-
     <div id="partReparosContainer"></div>
-
     <div class="card-actions" style="justify-content:flex-end; margin-top:14px;">
       <button class="btn btn-primary" type="button" onclick="closePartModal()">✅ Salvar Peça e Voltar</button>
     </div>
@@ -579,28 +605,87 @@
   <button class="nav-btn" id="nav-orcamentos" onclick="switchTab('orcamentos')"><span class="nav-icon">📋</span><span>Orçamentos</span></button>
   <button class="nav-btn" id="nav-servicos" onclick="switchTab('servicos')"><span class="nav-icon">🔧</span><span>Serviços</span></button>
   <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')"><span class="nav-icon">📊</span><span>Admin</span></button>
-  <button class="nav-btn" id="nav-backup" onclick="switchTab('backup')"><span class="nav-icon">☁️</span><span>Backup</span></button>
+  <button class="nav-btn" id="nav-backup" onclick="switchTab('backup')"><span class="nav-icon">⚙️</span><span>Config</span></button>
 </nav>
 
 <script>
-  const BRAND = {
-    titulo: 'MARTELINHO DE OURO',
-    responsavel: 'VINICIUS LANGER',
-    whatsapp: '(51) 99682-5301',
-    endereco: 'Av. do Riacho, 688 • Centro • Torres/RS',
-    instagram: '@viniciusvica',
-    facebook: 'vinicius.vica.3'
-  };
-
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
-  const DB_NAME = 'OficinaMartelinhoDB';
+  // ===== CONFIGURAÇÃO DA OFICINA (CADASTRO INICIAL) =====
+  const CONFIG_KEY = 'oficina_shop_config_v1';
+  let shopConfig = null;
+
+  function loadShopConfig() {
+    try {
+      const raw = localStorage.getItem(CONFIG_KEY);
+      shopConfig = raw ? JSON.parse(raw) : null;
+    } catch { shopConfig = null; }
+  }
+
+  function applyShopConfigUI() {
+    if (!shopConfig) return;
+    document.title = `${shopConfig.nomeOficina} — Sistema OS`;
+    document.getElementById('hdrShopName').textContent = shopConfig.nomeOficina.toUpperCase();
+    document.getElementById('hdrOwnerName').textContent = shopConfig.responsavel;
+    document.getElementById('homeShopName').textContent = shopConfig.nomeOficina.toUpperCase();
+    document.getElementById('homeShopSub').textContent = `${shopConfig.responsavel} •${shopConfig.cidade}`;
+    const endFull = `${shopConfig.endereco}${shopConfig.bairro ? ' • ' + shopConfig.bairro : ''} • ${shopConfig.cidade}`; document.getElementById('homeAddressText').textContent = `📍 ${endFull}`;
+    document.getElementById('configSummaryText').innerHTML = `
+      <strong>${shopConfig.nomeOficina}</strong> (${shopConfig.responsavel})<br/>
+      CNPJ/CPF: ${shopConfig.cnpj} • WhatsApp: ${shopConfig.whatsapp}<br/>${endFull} • CEP: ${shopConfig.cep}${(shopConfig.instagram || shopConfig.facebook) ? `<br/>Redes: ${[shopConfig.instagram, shopConfig.facebook].filter(Boolean).join(' • ')}` : ''}
+    `;
+  }
+
+  function openSetupModal(mandatory = false) {
+    document.getElementById('btnCloseSetup').style.display = mandatory ? 'none' : 'inline-flex';
+    const c = shopConfig || {};
+    document.getElementById('cNomeOficina').value = c.nomeOficina || '';
+    document.getElementById('cResponsavel').value = c.responsavel || '';
+    document.getElementById('cCnpj').value = c.cnpj || '';
+    document.getElementById('cWhatsapp').value = c.whatsapp || '';
+    document.getElementById('cEndereco').value = c.endereco || '';
+    document.getElementById('cBairro').value = c.bairro || '';
+    document.getElementById('cCidade').value = c.cidade || '';
+    document.getElementById('cCep').value = c.cep || '';
+    document.getElementById('cInstagram').value = c.instagram || '';
+    document.getElementById('cFacebook').value = c.facebook || '';
+    document.getElementById('setupModal').classList.add('open');
+  }
+
+  function closeSetupModal() {
+    document.getElementById('setupModal').classList.remove('open');
+  }
+
+  function saveShopConfig() {
+    const cfg = {
+      nomeOficina: document.getElementById('cNomeOficina').value.trim(),
+      responsavel: document.getElementById('cResponsavel').value.trim(),
+      cnpj: document.getElementById('cCnpj').value.trim(),
+      whatsapp: document.getElementById('cWhatsapp').value.trim(),
+      endereco: document.getElementById('cEndereco').value.trim(),
+      bairro: document.getElementById('cBairro').value.trim(),
+      cidade: document.getElementById('cCidade').value.trim(),
+      cep: document.getElementById('cCep').value.trim(),
+      instagram: document.getElementById('cInstagram').value.trim(),
+      facebook: document.getElementById('cFacebook').value.trim()
+    };
+    if (!cfg.nomeOficina || !cfg.responsavel || !cfg.cnpj || !cfg.whatsapp || !cfg.endereco || !cfg.cidade || !cfg.cep) {
+      alert('Preencha todos os campos obrigatórios (*) para que saiam completos no orçamento em PDF.');
+      return;
+    }
+    shopConfig = cfg;
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    applyShopConfigUI();
+    closeSetupModal();
+  }
+
+  // ===== INDEXEDDB =====
+  const DB_NAME = 'OficinaMartelinhoDB_v2'; // Banco novo zerado para entrega limpa
   const STORE = 'atendimentos';
   let db, allRecords = [];
   let orcFilter = 'orcamento', srvFilter = 'todos', adminMode = 'mensal';
   let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
-  let isRetro = false, modalPecas = {}, activePartId = null;
-  let lastPartsTotal = 0; // Controla a diferença para não sobrescrever desconto/acréscimo manual
+  let isRetro = false, modalPecas = {}, activePartId = null, lastPartsTotal = 0;
 
   function openDB() {
     return new Promise((res, rej) => {
@@ -613,6 +698,7 @@
   const dbGetAll = () => new Promise((res, rej) => { const r = db.transaction(STORE, 'readonly').objectStore(STORE).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
   const dbPut = (rec) => new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   const dbDelete = (id) => new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  const dbClear = () => new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).clear(); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
 
   const fmtMoney = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const fmtDate = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '-';
@@ -664,13 +750,11 @@
 
   function getCarScene(body, side) {
     const glass = 'rgba(212,175,55,0.12)', line = 'rgba(212,175,55,0.55)', dim = 'rgba(161,161,170,0.35)';
-
     if (side === 'superior') {
       const isPickup = body === 'pickup', isPerua = body === 'perua', isSuv = body === 'suv', isHatch = body === 'hatch', isCupe = body === 'cupe';
       const xRear = isHatch ? 412 : isPickup ? 444 : (isPerua || isSuv) ? 436 : 434;
       const roofEnd = isPickup ? 276 : (isPerua || isSuv) ? 380 : isHatch ? 346 : isCupe ? 302 : 316;
       const roofStart = isCupe ? 202 : isPickup ? 166 : 182;
-
       const bg = `
         <path d="M142,36 C144,20 156,16 164,22 L158,38 Z M142,174 C144,190 156,194 164,188 L158,172 Z" fill="#141418" stroke="${line}" stroke-width="1.4"/>
         <path d="M144,48 L${roofStart},56 L${roofStart},154 L144,162 C134,132 134,78 144,48 Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>
@@ -690,7 +774,6 @@
       ];
       return { bg, parts, mirror: false };
     }
-
     if (side === 'lat_esq' || side === 'lat_dir') {
       const s = side === 'lat_esq' ? 'Esq.' : 'Dir.', pfx = side === 'lat_esq' ? 'e' : 'd';
       const isCupe = body === 'cupe', isPickup = body === 'pickup', isSuv = body === 'suv', isPerua = body === 'perua', isHatch = body === 'hatch';
@@ -698,588 +781,5 @@
       const topY = (isSuv || isPickup) ? 44 : isCupe ? 64 : 58, beltY = (isSuv || isPickup) ? 88 : 96;
       const roofBackX = isPickup ? 286 : (isSuv || isPerua) ? 392 : isHatch ? 350 : isCupe ? 296 : 304;
       const rearX = isHatch ? 406 : isPickup ? 440 : 434;
-
       const bg = `
-        <path d="M138,${beltY} L178,${topY + 6} L${roofBackX - 8},${topY + 6} L${isPickup ? 284 : roofBackX + 30},${beltY} Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>
-        <circle cx="102" cy="${wY}" r="${wR}" fill="#09090b" stroke="${line}" stroke-width="2.2"/>
-        <circle cx="102" cy="${wY}" r="${wR * 0.52}" fill="none" stroke="${dim}" stroke-width="1.4"/>
-        <circle cx="358" cy="${wY}" r="${wR}" fill="#09090b" stroke="${line}" stroke-width="2.2"/>
-        <circle cx="358" cy="${wY}" r="${wR * 0.52}" fill="none" stroke="${dim}" stroke-width="1.4"/>
-      `;
-      const parts = [
-        { id: `paralama_d${pfx}`, nome: `P-Lama D.`, lx: 78, ly: beltY + 26, bx: 118, by: beltY + 12, d: `M24,${wY - 4} L24,${beltY + 18} C28,${beltY + 4} 52,${beltY - 2} 138,${beltY} L138,${wY - 4} L130,${wY - 4} A30,30 0 0,0 74,${wY - 4} Z` },
-        { id: `porta_d${pfx}`, nome: isCupe ? `Porta ${s}` : `Porta D.`, lx: isCupe ? 204 : 184, ly: beltY + 30, bx: isCupe ? 258 : 220, by: beltY + 12, d: `M138,${beltY} L${isCupe ? 272 : 230},${beltY} L${isCupe ? 272 : 230},${wY - 8} L138,${wY - 8} Z` },
-        { id: `coluna_${pfx}`, nome: `Coluna / Arco`, lx: (168 + roofBackX) / 2, ly: topY + 2, bx: roofBackX - 16, by: topY + 2, d: `M134,${beltY} L174,${topY} L${roofBackX},${topY} L${isPickup ? 290 : roofBackX + 38},${beltY} L${isPickup ? 284 : roofBackX + 26},${beltY} L${roofBackX - 8},${topY + 8} L178,${topY + 8} L144,${beltY} Z` },
-        { id: `caixa_ar_${pfx}`, nome: `Caixa de Ar`, lx: 230, ly: wY + 5, bx: 310, by: wY, d: `M134,${wY - 8} L326,${wY - 8} L326,${wY + 8} L134,${wY + 8} Z` }
-      ];
-      if (!isCupe) {
-        const p2End = isPickup ? 290 : 322;
-        parts.push({ id: `porta_t${pfx}`, nome: `Porta T.`, lx: (230 + p2End) / 2, ly: beltY + 30, bx: p2End - 10, by: beltY + 12, d: `M230,${beltY} L${p2End},${beltY} L${p2End},${wY - 8} L230,${wY - 8} Z` });
-      }
-      const rearStart = isPickup ? 290 : isCupe ? 272 : 322;
-      parts.push({ id: `lateral_t${pfx}`, nome: isPickup ? `Caçamba` : `Lat. Tras.`, lx: (rearStart + rearX) / 2, ly: beltY + 26, bx: rearX - 18, by: beltY + 12, d: `M${rearStart},${beltY} L${rearX - 10},${beltY + 4} C${rearX},${beltY + 12} ${rearX},${beltY + 30} ${rearX},${wY - 4} L386,${wY - 4} A30,30 0 0,0 330,${wY - 4} L${rearStart},${wY - 4} Z` });
-      return { bg, parts, mirror: side === 'lat_dir' };
-    }
-
-    const isTall = body === 'suv' || body === 'pickup', isLow = body === 'cupe', isPickup = body === 'pickup';
-    const topY = isTall ? 26 : isLow ? 46 : 36, roofW = isTall ? 230 : isLow ? 196 : 212, rX = (460 - roofW) / 2;
-    const bg = `
-      <rect x="64" y="152" width="32" height="34" rx="6" fill="#09090b" stroke="${line}" stroke-width="1.8"/>
-      <rect x="364" y="152" width="32" height="34" rx="6" fill="#09090b" stroke="${line}" stroke-width="1.8"/>
-      <path d="M${rX},${topY} L${rX + roofW},${topY} L374,84 L86,84 Z" fill="${glass}" stroke="${line}" stroke-width="1.6"/>
-      <path d="M44,74 L74,76 L72,88 L46,88 Z M416,74 L386,76 L388,88 L414,88 Z" fill="#141418" stroke="${line}" stroke-width="1.4"/>
-    `;
-
-    if (side === 'frente') {
-      return {
-        bg, mirror: false,
-        parts: [
-          { id: 'capo', nome: 'Capô', lx: 230, ly: 100, bx: 350, by: 94, d: `M82,84 L378,84 L394,112 L66,112 Z` },
-          { id: 'farol_e', nome: 'Farol E.', lx: 96, ly: 127, bx: 120, by: 120, d: `M62,114 L132,116 L128,136 L58,134 Z` },
-          { id: 'grade_diant', nome: 'Grade Frontal', lx: 230, ly: 128, bx: 314, by: 120, d: `M136,116 L324,116 L318,138 L142,138 Z` },
-          { id: 'farol_d', nome: 'Farol D.', lx: 364, ly: 127, bx: 388, by: 120, d: `M328,116 L398,114 L402,134 L332,136 Z` },
-          { id: 'parachoque_diant', nome: 'Para-choque Dianteiro', lx: 230, ly: 158, bx: 386, by: 150, d: `M56,138 L404,138 L408,164 C408,172 398,176 384,176 L76,176 C62,176 52,172 52,164 Z` }
-        ]
-      };
-    }
-
-    return {
-      bg, mirror: false,
-      parts: [
-        { id: isPickup ? 'tampa_cacamba' : 'porta_malas', nome: isPickup ? 'Tampa Caçamba' : 'Tampa Traseira', lx: 230, ly: 116, bx: 318, by: 96, d: `M126,86 L334,86 L342,138 L118,138 Z` },
-        { id: 'lanterna_e', nome: 'Lanterna E.', lx: 88, ly: 116, bx: 112, by: 100, d: `M66,92 L124,90 L118,136 L58,134 Z` },
-        { id: 'lanterna_d', nome: 'Lanterna D.', lx: 372, ly: 116, bx: 394, by: 100, d: `M336,90 L394,92 L402,134 L342,136 Z` },
-        { id: 'parachoque_tras', nome: 'Para-choque Traseiro', lx: 230, ly: 158, bx: 386, by: 150, d: `M56,140 L404,140 L408,164 C408,172 398,176 384,176 L76,176 C62,176 52,172 52,164 Z` }
-      ]
-    };
-  }
-
-  function renderCarSVG() {
-    const scene = getCarScene(currentBodyType, currentViewSide);
-    const bodyLabel = { sedan: 'SEDAN', hatch: 'HATCH', perua: 'PERUA', suv: 'SUV', pickup: 'PICKUP', cupe: 'CUPÊ' }[currentBodyType];
-    const sideLabel = { superior: 'VISTA SUPERIOR', lat_esq: 'LATERAL ESQUERDA', lat_dir: 'LATERAL DIREITA', frente: 'FRENTE', traseira: 'TRASEIRA' }[currentViewSide];
-
-    const hotspots = scene.parts.map((p) => {
-      const data = modalPecas[p.id];
-      const count = data ? data.reparos.length : 0;
-      const allDone = count > 0 && data.reparos.every((r) => !!r.fotoDepois);
-      const cls = allDone ? 'part-hotspot has-done' : count > 0 ? 'part-hotspot has-damage' : 'part-hotspot';
-      const lx = scene.mirror ? 460 - p.lx : p.lx;
-      const bx = scene.mirror ? 460 - p.bx : p.bx;
-      const shapeEl = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)"><path class="part-shape" d="${p.d}" /></g>` : `<path class="part-shape" d="${p.d}" />`;
-      const badge = count > 0 ? `<circle cx="${bx}" cy="${p.by}" r="8.5" fill="${allDone ? '#22c55e' : '#f3d06b'}" /><text x="${bx}" y="${p.by + 3.5}" class="part-count">${count}</text>` : '';
-      return `<g class="${cls}" onclick="openPartModal('${p.id}', '${p.nome}')">${shapeEl}<text x="${lx}" y="${p.ly}" class="part-label">${p.nome}</text>${badge}</g>`;
-    }).join('');
-
-    const bgGroup = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)">${scene.bg}</g>` : scene.bg;
-    document.getElementById('carSvgContainer').innerHTML = `
-      <svg viewBox="0 0 460 205">
-        <text x="230" y="14" fill="rgba(212,175,55,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">
-          ${bodyLabel}${isRetro ? ' (RETRÔ)' : ''} • ${sideLabel}
-        </text>
-        ${bgGroup}${hotspots}
-      </svg>
-    `;
-
-    const entries = Object.values(modalPecas).filter((p) => p.reparos && p.reparos.length > 0);
-    document.getElementById('partSummaryList').innerHTML = !entries.length ? '' : entries.map((p) => {
-      const total = p.reparos.reduce((s, r) => s + Number(r.valor || 0), 0);
-      const done = p.reparos.every((r) => !!r.fotoDepois);
-      return `<div class="part-pill ${done ? 'done' : ''}" onclick="openPartModal('${p.id}', '${p.nome}')">${p.nome}: ${p.reparos.length} rep. (${fmtMoney(total)})</div>`;
-    }).join('');
-  }
-
-  function setBodyType(type, el) { currentBodyType = type; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
-  function setViewSide(side, el) { currentViewSide = side; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
-
-  function openPartModal(partId, partNome) {
-    activePartId = partId;
-    if (!modalPecas[partId]) modalPecas[partId] = { id: partId, nome: partNome, reparos: [] };
-    if (modalPecas[partId].reparos.length === 0) addReparoToPart(false);
-    document.getElementById('partModalTitle').textContent = partNome;
-    renderPartReparos();
-    document.getElementById('partModal').classList.add('open');
-  }
-  function closePartModal() {
-    if (activePartId && modalPecas[activePartId] && modalPecas[activePartId].reparos.length === 0) delete modalPecas[activePartId];
-    document.getElementById('partModal').classList.remove('open');
-    recalcTotalFromParts();
-    renderCarSVG();
-  }
-  function addReparoToPart(shouldRender = true) {
-    modalPecas[activePartId].reparos.push({ id: 'rep_' + Date.now() + Math.random().toString(16).slice(2, 5), desc: '', qtd: 1, valor: '', tirarPeca: false, tirarPainel: false, abrirOutra: false, pintar: false, fotoAntes: null, fotoDepois: null });
-    if (shouldRender) renderPartReparos();
-  }
-  function toggleReparoFlag(idx, field) { modalPecas[activePartId].reparos[idx][field] = !modalPecas[activePartId].reparos[idx][field]; renderPartReparos(); }
-  function changeReparoQtd(idx, delta) { const r = modalPecas[activePartId].reparos[idx]; r.qtd = Math.max(1, (Number(r.qtd) || 1) + delta); renderPartReparos(); }
-  async function handleReparoPhoto(e, idx, field) { const file = e.target.files[0]; if (!file) return; modalPecas[activePartId].reparos[idx][field] = await compressImage(file); renderPartReparos(); }
-
-  function renderPartReparos() {
-    const list = modalPecas[activePartId].reparos;
-    const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
-    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(list.reduce((s, r) => s + (parseFloat(r.valor) || 0), 0))}`;
-    const cont = document.getElementById('partReparosContainer');
-    if (!list.length) { cont.innerHTML = `<div class="empty">Nenhum reparo nesta peça.</div>`; return; }
-
-    cont.innerHTML = list.map((r, idx) => `
-      <div class="reparo-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:13px; color:var(--gold-light);">Defeito / Reparo #${idx + 1}</strong>
-          <button type="button" class="btn btn-sm btn-red" onclick="modalPecas[activePartId].reparos.splice(${idx},1); renderPartReparos();">🗑️ Remover</button>
-        </div>
-        <div class="form-grid" style="margin-bottom:8px;">
-          <div><label>Descrição do defeito</label><input type="text" placeholder="Ex: Amassado no vinco" value="${r.desc}" oninput="modalPecas[activePartId].reparos[${idx}].desc = this.value" /></div>
-          <div><label>Valor deste reparo (R$)</label><input type="number" step="0.01" placeholder="0,00" value="${r.valor}" oninput="modalPecas[activePartId].reparos[${idx}].valor = this.value; updatePartTotalHeader();" /></div>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-          <span style="font-size:12px; color:var(--muted);">Qtd. de pontos/amassados:</span>
-          <button type="button" class="btn btn-sm btn-outline" onclick="changeReparoQtd(${idx}, -1)">−</button>
-          <strong style="min-width:20px; text-align:center;">${r.qtd || 1}</strong>
-          <button type="button" class="btn btn-sm btn-outline" onclick="changeReparoQtd(${idx}, 1)">+</button>
-        </div>
-        <div class="toggle-grid">
-          <button type="button" class="toggle-btn ${r.tirarPeca ? 'on' : ''}" onclick="toggleReparoFlag(${idx}, 'tirarPeca')">${r.tirarPeca ? '✅' : '⬜'} Tirar peça do lugar</button>
-          <button type="button" class="toggle-btn ${r.tirarPainel ? 'on' : ''}" onclick="toggleReparoFlag(${idx}, 'tirarPainel')">${r.tirarPainel ? '✅' : '⬜'} Tirar painel / forro</button>
-          <button type="button" class="toggle-btn ${r.abrirOutra ? 'on' : ''}" onclick="toggleReparoFlag(${idx}, 'abrirOutra')">${r.abrirOutra ? '✅' : '⬜'} Abrir outra peça p/ acesso</button>
-          <button type="button" class="toggle-btn ${r.pintar ? 'on' : ''}" onclick="toggleReparoFlag(${idx}, 'pintar')">${r.pintar ? '✅' : '⬜'} Precisa pintar</button>
-        </div>
-        <div class="photo-pair">
-          <div class="photo-slot">
-            <small style="color:var(--muted)">FOTO ANTES</small>
-            ${r.fotoAntes ? `<img src="${r.fotoAntes}" />` : ''}
-            <label class="btn btn-sm btn-primary" style="margin:0; cursor:pointer;">📷 ${r.fotoAntes ? 'Trocar Antes' : 'Câmera (Antes)'}<input type="file" accept="image/*" capture="environment" onchange="handleReparoPhoto(event, ${idx}, 'fotoAntes')" /></label>
-          </div>
-          <div class="photo-slot" style="${!isService ? 'opacity:0.45' : ''}">
-            <small style="color:var(--muted)">FOTO DEPOIS</small>
-            ${r.fotoDepois ? `<img src="${r.fotoDepois}" />` : ''}
-            ${isService
-              ? `<label class="btn btn-sm btn-green" style="margin:0; cursor:pointer;">📷 ${r.fotoDepois ? 'Trocar Depois' : 'Câmera (Depois)'}<input type="file" accept="image/*" capture="environment" onchange="handleReparoPhoto(event, ${idx}, 'fotoDepois')" /></label>`
-              : `<small style="font-size:11px; color:var(--muted)">Libera após efetivar</small>`}
-          </div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function updatePartTotalHeader() {
-    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(modalPecas[activePartId].reparos.reduce((s, r) => s + (parseFloat(r.valor) || 0), 0))}`;
-  }
-
-  function recalcTotalFromParts() {
-    const t = getPartsTotals();
-    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
-    const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
-
-    if (!isService) {
-      document.getElementById('fValorOrcado').value = t.total.toFixed(2);
-    } else {
-      // Só altera o Valor Final se houve mudança real nos valores das peças/retrô (preserva desconto manual!)
-      const delta = t.total - lastPartsTotal;
-      if (Math.abs(delta) > 0.009) {
-        const curFinal = parseFloat(document.getElementById('fValorFinal').value) || 0;
-        document.getElementById('fValorFinal').value = Math.max(0, curFinal + delta).toFixed(2);
-        updateLiveDiff();
-      }
-    }
-    lastPartsTotal = t.total;
-    renderCarSVG();
-  }
-
-  function updateLiveDiff() {
-    const d = calcDiffInfo(parseFloat(document.getElementById('fValorOrcado').value) || 0, parseFloat(document.getElementById('fValorFinal').value) || 0);
-    const el = document.getElementById('liveDiffText');
-    el.className = d.cls; el.textContent = `Diferença sobre o orçado: ${d.text}`;
-  }
-
-  function switchTab(name) {
-    document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
-    const navBtn = document.getElementById('nav-' + name);
-    if (navBtn) navBtn.classList.add('active');
-    if (name === 'admin') populateAdminPeriods();
-    if (name === 'backup') updateStorageIndicator();
-  }
-  function setOrcFilter(val, el) { orcFilter = val; document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
-  function setSrvFilter(val, el) { srvFilter = val; document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
-
-  async function refreshData() {
-    allRecords = (await dbGetAll()).sort((a, b) => (b.criado_em || '').localeCompare(a.criado_em || ''));
-    document.getElementById('homeCountOrc').textContent = `${allRecords.filter((r) => r.status === 'orcamento').length} em aberto`;
-    document.getElementById('homeCountSrv').textContent = `${allRecords.filter((r) => r.status === 'em_servico').length} em andamento`;
-    renderLists();
-    populateAdminPeriods();
-    updateStorageIndicator();
-  }
-
-  function countPecasReparos(rec) {
-    const pecas = Object.values(rec.pecas || {});
-    return { pecas: pecas.length, reparos: pecas.reduce((s, p) => s + (p.reparos ? p.reparos.length : 0), 0) };
-  }
-
-  function renderLists() {
-    const qOrc = (document.getElementById('searchOrc').value || '').toLowerCase();
-    const orcs = allRecords.filter((r) => r.status === orcFilter && `${r.cliente.nome} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase().includes(qOrc));
-    document.getElementById('listOrcamentos').innerHTML = !orcs.length ? `<div class="empty">Nenhum orçamento encontrado.</div>` : orcs.map((r) => {
-      const c = countPecasReparos(r);
-      const retroTag = r.veiculo.retro ? `<span class="badge badge-retro">RETRÔ +${r.veiculo.retro_pct || 0}%</span>` : '';
-      return `
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${retroTag}</div>
-              <div class="card-sub">${r.cliente.nome} ${r.cliente.whatsapp ? '• ' + r.cliente.whatsapp : ''} • ${fmtDate(r.criado_em)}</div>
-            </div>
-            <span class="badge ${r.status === 'orcamento' ? 'badge-orc' : 'badge-per'}">${r.status === 'orcamento' ? 'Orçamento' : 'Perdido'}</span>
-          </div>
-          <div class="price-row">
-            <span><strong>Orçado:</strong> ${fmtMoney(r.valor_orcado)}</span>
-            <span>🚗 ${c.pecas} peça(s) • ${c.reparos} reparo(s)</span>
-          </div>
-          <div class="card-actions">
-            ${r.status === 'orcamento' ? `<button class="btn btn-sm btn-green" onclick="efetivarServico('${r.id}')">✅ Efetivar</button>` : ''}
-            <button class="btn btn-sm btn-primary" onclick="generatePDF('${r.id}', 'orcamento')">📄 PDF Orçamento</button>
-            <button class="btn btn-sm btn-outline" onclick="openModal('${r.id}')">✏️ Mapa / Editar</button>
-            ${r.status === 'orcamento'
-              ? `<button class="btn btn-sm btn-outline" onclick="setStatus('${r.id}', 'perdido')">✖ Perdido</button>`
-              : `<button class="btn btn-sm btn-outline" onclick="setStatus('${r.id}', 'orcamento')">↩ Reabrir</button>`}
-            <button class="btn btn-sm btn-red" onclick="deleteRecord('${r.id}')">🗑️</button>
-          </div>
-        </div>`;
-    }).join('');
-
-    const qSrv = (document.getElementById('searchSrv').value || '').toLowerCase();
-    const srvs = allRecords.filter((r) => (r.status === 'em_servico' || r.status === 'finalizado') && (srvFilter === 'todos' || r.status === srvFilter) && `${r.cliente.nome} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase().includes(qSrv));
-    document.getElementById('listServicos').innerHTML = !srvs.length ? `<div class="empty">Nenhum serviço efetivado ainda.</div>` : srvs.map((r) => {
-      const d = calcDiffInfo(r.valor_orcado, r.valor_final);
-      const retroTag = r.veiculo.retro ? `<span class="badge badge-retro">RETRÔ +${r.veiculo.retro_pct || 0}%</span>` : '';
-      return `
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${retroTag}</div>
-              <div class="card-sub">${r.cliente.nome} • Orç: ${fmtDate(r.criado_em)} • Fech: ${fmtDate(r.data_fechamento)}</div>
-            </div>
-            <span class="badge ${r.status === 'finalizado' ? 'badge-fin' : 'badge-srv'}">${r.status === 'finalizado' ? 'Finalizado' : 'Em Serviço'}</span>
-          </div>
-          <div class="price-row">
-            <span>Orçado: <strong>${fmtMoney(r.valor_orcado)}</strong></span>
-            <span>Final: <strong>${fmtMoney(r.valor_final)}</strong></span>
-            <span class="${d.cls}">${d.text}</span>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-sm btn-outline" onclick="openModal('${r.id}')">✏️ Mapa / Fotos Depois</button>
-            <button class="btn btn-sm btn-primary" onclick="generatePDF('${r.id}', 'entrega')">📄 PDF Entrega</button>
-            ${r.status === 'em_servico' ? `<button class="btn btn-sm btn-green" onclick="finalizarServico('${r.id}')">🏁 Finalizar</button>` : ''}
-            <button class="btn btn-sm btn-red" onclick="deleteRecord('${r.id}')">🗑️</button>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  async function efetivarServico(id) {
-    const rec = allRecords.find((r) => r.id === id);
-    if (!rec || !confirm(`Efetivar o serviço de ${rec.cliente.nome} (${rec.veiculo.placa})?\nValor orçado travado: ${fmtMoney(rec.valor_orcado)}`)) return;
-    rec.status = 'em_servico'; rec.data_fechamento = todayISO(); rec.valor_final = rec.valor_orcado;
-    await dbPut(rec); await refreshData(); switchTab('servicos');
-  }
-  async function finalizarServico(id) { const rec = allRecords.find((r) => r.id === id); if (!rec) return; rec.status = 'finalizado'; rec.data_finalizacao = todayISO(); await dbPut(rec); await refreshData(); }
-  async function setStatus(id, status) { const rec = allRecords.find((r) => r.id === id); if (!rec) return; rec.status = status; await dbPut(rec); await refreshData(); }
-  async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(id); await refreshData(); }
-
-  function openModal(id = null) {
-    const rec = id ? allRecords.find((r) => r.id === id) : null;
-    document.getElementById('editId').value = rec ? rec.id : '';
-    modalStatus = rec ? rec.status : 'orcamento';
-    const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
-
-    document.getElementById('modalTitle').textContent = rec ? (isService ? 'Serviço & Fotos Depois' : 'Editar Orçamento') : 'Novo Orçamento';
-    document.getElementById('fNome').value = rec ? rec.cliente.nome : '';
-    document.getElementById('fWhats').value = rec ? rec.cliente.whatsapp : '';
-    document.getElementById('fPlaca').value = rec ? rec.veiculo.placa : '';
-    document.getElementById('fModelo').value = rec ? rec.veiculo.modelo : '';
-    document.getElementById('fCor').value = rec ? rec.veiculo.cor : '';
-    document.getElementById('fData').value = rec ? rec.criado_em.slice(0, 10) : todayISO();
-    document.getElementById('fObs').value = rec ? (rec.observacoes || '') : '';
-
-    currentBodyType = (rec && rec.veiculo && rec.veiculo.carroceria) || 'sedan';
-    currentViewSide = 'superior';
-    document.querySelectorAll('#bodyTypeChips .chip').forEach((c) => c.classList.toggle('active', c.getAttribute('onclick').includes(`'${currentBodyType}'`)));
-    document.querySelectorAll('#viewSideChips .chip').forEach((c, i) => c.classList.toggle('active', i === 0));
-
-    modalPecas = rec && rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
-    document.getElementById('fRetroPct').value = (rec && rec.veiculo && rec.veiculo.retro_pct != null) ? rec.veiculo.retro_pct : 30;
-    toggleRetro(Boolean(rec && rec.veiculo && rec.veiculo.retro), true);
-
-    const t = getPartsTotals();
-    lastPartsTotal = t.total;
-    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
-
-    document.getElementById('fValorOrcado').value = rec ? Number(rec.valor_orcado).toFixed(2) : '0.00';
-    document.getElementById('wrapValorFinal').style.display = isService ? 'block' : 'none';
-    if (isService) { document.getElementById('fValorFinal').value = Number(rec.valor_final).toFixed(2); updateLiveDiff(); }
-
-    renderCarSVG();
-
-    document.getElementById('wrapAssinatura').style.display = isService ? 'block' : 'none';
-    clearSignature();
-    if (isService && rec && rec.assinatura) {
-      const img = new Image(); img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height); img.src = rec.assinatura;
-    }
-    document.getElementById('osModal').classList.add('open');
-  }
-  function closeModal() { document.getElementById('osModal').classList.remove('open'); }
-
-  const sigCanvas = document.getElementById('sigCanvas');
-  const sigCtx = sigCanvas.getContext('2d');
-  let drawing = false, hasSignature = false;
-  function getPos(e) { const r = sigCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height) }; }
-  sigCanvas.addEventListener('pointerdown', (e) => { drawing = true; hasSignature = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); sigCtx.lineWidth = 2.5; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0b0b0d'; });
-  sigCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
-  window.addEventListener('pointerup', () => { drawing = false; });
-  function clearSignature() { sigCtx.fillStyle = '#ffffff'; sigCtx.fillRect(0, 0, sigCanvas.width, sigCanvas.height); hasSignature = false; }
-
-  async function saveRecord() {
-    const nome = document.getElementById('fNome').value.trim();
-    const placa = document.getElementById('fPlaca').value.trim().toUpperCase();
-    const modelo = document.getElementById('fModelo').value.trim();
-    if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
-
-    const editId = document.getElementById('editId').value;
-    const existing = editId ? allRecords.find((r) => r.id === editId) : null;
-    const dataInput = document.getElementById('fData').value || todayISO();
-    const isService = existing && (existing.status === 'em_servico' || existing.status === 'finalizado');
-
-    const record = {
-      id: existing ? existing.id : 'OS-' + Date.now(),
-      criado_em: dataInput + 'T12:00:00.000Z',
-      mes_referencia: dataInput.slice(0, 7),
-      data_fechamento: existing ? existing.data_fechamento : null,
-      data_finalizacao: existing ? existing.data_finalizacao : null,
-      status: existing ? existing.status : 'orcamento',
-      cliente: { nome, whatsapp: document.getElementById('fWhats').value.trim() },
-      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0 },
-      pecas: modalPecas,
-      valor_orcado: isService ? existing.valor_orcado : (parseFloat(document.getElementById('fValorOrcado').value) || 0),
-      valor_final: isService ? (parseFloat(document.getElementById('fValorFinal').value) || 0) : (parseFloat(document.getElementById('fValorOrcado').value) || 0),
-      observacoes: document.getElementById('fObs').value.trim(),
-      assinatura: isService ? (hasSignature ? sigCanvas.toDataURL('image/png') : existing.assinatura) : null
-    };
-    await dbPut(record); closeModal(); await refreshData();
-  }
-
-  function setAdminMode(mode, el) { adminMode = mode; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
-  function getPeriodKey(mesRef, mode) { const [a, m] = mesRef.split('-'); return mode === 'mensal' ? mesRef : mode === 'semestral' ? `${a}-S${Number(m) <= 6 ? '1' : '2'}` : a; }
-  function formatPeriodLabel(key, mode) {
-    if (mode === 'mensal') { const [a, m] = key.split('-'); return `${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][Number(m)-1]}/${a}`; }
-    if (mode === 'semestral') { const [a, s] = key.split('-'); return s === 'S1' ? `1º Sem/${a} (Jan–Jun)` : `2º Sem/${a} (Jul–Dez)`; }
-    return `Ano ${key}`;
-  }
-  function buildGroups(mode) {
-    const map = {};
-    allRecords.forEach((r) => { const k = getPeriodKey(r.mes_referencia || todayISO().slice(0, 7), mode); if (!map[k]) map[k] = []; map[k].push(r); });
-    return Object.keys(map).sort().reverse().map((key) => {
-      const list = map[key], fechados = list.filter((r) => r.status === 'em_servico' || r.status === 'finalizado');
-      return { key, label: formatPeriodLabel(key, mode), totalOrc: list.length, fechados: fechados.length, taxa: list.length ? (fechados.length / list.length) * 100 : 0, sumOrc: fechados.reduce((s, r) => s + Number(r.valor_orcado || 0), 0), sumFin: fechados.reduce((s, r) => s + Number(r.valor_final || 0), 0) };
-    });
-  }
-  function populateAdminPeriods() {
-    const groups = buildGroups(adminMode);
-    document.getElementById('adminPeriodSelect').innerHTML = groups.length ? groups.map((g) => `<option value="${g.key}">${g.label}</option>`).join('') : `<option value="">Sem dados</option>`;
-    renderAdmin(groups);
-  }
-  function renderAdmin(groupsParam) {
-    const groups = groupsParam || buildGroups(adminMode);
-    const cur = groups.find((g) => g.key === document.getElementById('adminPeriodSelect').value) || { totalOrc: 0, fechados: 0, taxa: 0, sumOrc: 0, sumFin: 0 };
-    document.getElementById('kpiTaxa').textContent = `${cur.taxa.toFixed(1)}%`;
-    document.getElementById('kpiContagem').textContent = `${cur.fechados} fechados de ${cur.totalOrc} orçados`;
-    document.getElementById('kpiFaturamento').textContent = fmtMoney(cur.sumFin);
-    document.getElementById('kpiOrcadoBase').textContent = `Orçado base: ${fmtMoney(cur.sumOrc)}`;
-    const diff = calcDiffInfo(cur.sumOrc, cur.sumFin);
-    const k = document.getElementById('kpiDiferenca'); k.className = 'kpi-val ' + diff.cls; k.textContent = diff.text;
-    document.getElementById('adminTableBody').innerHTML = !groups.length ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Sem registros ainda.</td></tr>` : groups.map((g) => { const d = calcDiffInfo(g.sumOrc, g.sumFin); return `<tr><td><strong>${g.label}</strong></td><td>${g.totalOrc}</td><td>${g.fechados}</td><td><strong>${g.taxa.toFixed(1)}%</strong></td><td>${fmtMoney(g.sumFin)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
-  }
-
-  // ===== FOLHA TIMBRADA A4 =====
-  const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w: i.width, h: i.height }); i.onerror = () => res({ w: 4, h: 3 }); i.src = url; });
-  async function addImgFit(doc, url, x, y, bw, bh) {
-    const { w, h } = await getImgDims(url);
-    const r = Math.min(bw / w, bh / h);
-    doc.setDrawColor(212, 175, 55); doc.setLineWidth(0.3); doc.rect(x, y, bw, bh);
-    doc.addImage(url, 'JPEG', x + (bw - w * r) / 2, y + (bh - h * r) / 2, w * r, h * r);
-  }
-
-  function drawLetterheadPage(doc, tipo, rec, pageNum) {
-    doc.setFillColor(11, 11, 13); doc.rect(0, 0, 210, 32, 'F');
-    doc.setFillColor(212, 175, 55); doc.rect(0, 32, 210, 1.4, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFont(undefined, 'bold'); doc.setFontSize(17);
-    doc.text('MARTELINHO', 14, 14);
-    doc.setTextColor(212, 175, 55); doc.text('DE OURO', 57, 14);
-    doc.setTextColor(220, 220, 220); doc.setFont(undefined, 'normal'); doc.setFontSize(9.5);
-    doc.text(`${BRAND.responsavel}   •   WhatsApp: ${BRAND.whatsapp}`, 14, 21);
-    doc.setTextColor(170, 170, 175); doc.setFontSize(8.5);
-    doc.text(tipo === 'orcamento' ? 'ORÇAMENTO TÉCNICO DE REPARO' : 'RELATÓRIO DE ENTREGA DE SERVIÇO', 14, 27.5);
-    doc.setTextColor(243, 208, 107); doc.setFont(undefined, 'bold'); doc.setFontSize(9);
-    doc.text(`OS: ${rec.id}`, 196, 14, { align: 'right' });
-    doc.setTextColor(220, 220, 220); doc.setFont(undefined, 'normal'); doc.setFontSize(8.5);
-    doc.text(`Emissão: ${fmtDate(todayISO())}`, 196, 20, { align: 'right' });
-    doc.text(`Pág. ${pageNum}`, 196, 26, { align: 'right' });
-
-    doc.setDrawColor(212, 175, 55); doc.setLineWidth(0.5); doc.line(14, 281, 196, 281);
-    doc.setTextColor(60, 60, 65); doc.setFontSize(8.5); doc.setFont(undefined, 'bold');
-    doc.text(BRAND.endereco, 105, 286, { align: 'center' });
-    doc.setFont(undefined, 'normal');
-    doc.text(`Instagram: ${BRAND.instagram}   •   Facebook: ${BRAND.facebook}   •   WhatsApp: ${BRAND.whatsapp}`, 105, 291, { align: 'center' });
-  }
-
-  async function generatePDF(id, tipo) {
-    const rec = allRecords.find((r) => r.id === id);
-    if (!rec) return;
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    let pageNum = 1;
-    drawLetterheadPage(doc, tipo, rec, pageNum);
-    let y = 42;
-    const ensureSpace = (need) => { if (y + need > 274) { doc.addPage(); pageNum++; drawLetterheadPage(doc, tipo, rec, pageNum); y = 42; } };
-
-    doc.setFillColor(248, 248, 250); doc.setDrawColor(212, 175, 55); doc.setLineWidth(0.35);
-    doc.roundedRect(14, y - 4, 182, 23, 2, 2, 'FD');
-    doc.setTextColor(20, 20, 24); doc.setFont(undefined, 'bold'); doc.setFontSize(10);
-    doc.text('DADOS DO CLIENTE E VEÍCULO', 18, y + 1);
-    doc.setFont(undefined, 'normal'); doc.setFontSize(9.5);
-    doc.text(`Cliente: ${rec.cliente.nome}    |    WhatsApp: ${rec.cliente.whatsapp || '-'}`, 18, y + 8);
-    const retroTxt = rec.veiculo.retro ? `   |   RETRÔ (+${rec.veiculo.retro_pct || 0}%)` : '';
-    doc.text(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor || '-'}   |   ${(rec.veiculo.carroceria || 'Sedan').toUpperCase()}${retroTxt}`, 18, y + 14.5);
-    y += 27;
-
-    doc.setFont(undefined, 'bold'); doc.setFontSize(10.5); doc.setTextColor(20, 20, 24);
-    doc.text('DISCRIMINAÇÃO DOS SERVIÇOS POR PEÇA', 14, y); y += 2;
-    doc.setDrawColor(212, 175, 55); doc.line(14, y, 196, y); y += 6;
-
-    const pecasList = Object.values(rec.pecas || {});
-    const fotosParaImprimir = [];
-    let baseSum = 0;
-
-    pecasList.forEach((p) => {
-      (p.reparos || []).forEach((rep, idx) => {
-        ensureSpace(14);
-        baseSum += parseFloat(rep.valor) || 0;
-        const tags = [];
-        if (rep.tirarPeca) tags.push('Desmontar peça');
-        if (rep.tirarPainel) tags.push('Retirar painel/forro');
-        if (rep.abrirOutra) tags.push('Abrir outra peça p/ acesso');
-        if (rep.pintar) tags.push('Pintura');
-
-        doc.setFont(undefined, 'bold'); doc.setFontSize(9.5); doc.setTextColor(20, 20, 24);
-        doc.text(`• ${p.nome} (${rep.qtd || 1}x) — ${rep.desc || 'Reparo #' + (idx + 1)}`, 14, y);
-        doc.text(fmtMoney(rep.valor), 196, y, { align: 'right' }); y += 4.8;
-        if (tags.length) { doc.setFont(undefined, 'normal'); doc.setFontSize(8.2); doc.setTextColor(95, 95, 100); doc.text(`   Procedimentos: ${tags.join(' • ')}`, 14, y); y += 4.8; }
-        if (rep.fotoAntes || rep.fotoDepois) fotosParaImprimir.push({ titulo: `${p.nome} — ${rep.desc || 'Reparo #' + (idx + 1)}`, antes: rep.fotoAntes, depois: rep.fotoDepois });
-      });
-    });
-
-    if (rec.veiculo.retro && rec.veiculo.retro_pct > 0) {
-      ensureSpace(8);
-      doc.setFont(undefined, 'bold'); doc.setFontSize(9.2); doc.setTextColor(154, 119, 28);
-      doc.text(`• Acréscimo Lataria Retrô (+${rec.veiculo.retro_pct}%)`, 14, y);
-      doc.text(fmtMoney(baseSum * (rec.veiculo.retro_pct / 100)), 196, y, { align: 'right' }); y += 6;
-    }
-
-    ensureSpace(18); y += 2;
-    doc.setFillColor(11, 11, 13); doc.roundedRect(14, y, 182, 11, 2, 2, 'F');
-    doc.setTextColor(243, 208, 107); doc.setFont(undefined, 'bold'); doc.setFontSize(11.5);
-    doc.text(tipo === 'orcamento' ? 'VALOR TOTAL DO ORÇAMENTO' : 'VALOR FINAL DO SERVIÇO', 18, y + 7.2);
-    doc.setTextColor(255, 255, 255); doc.text(fmtMoney(tipo === 'orcamento' ? rec.valor_orcado : rec.valor_final), 192, y + 7.2, { align: 'right' });
-    y += 17;
-
-    if (rec.observacoes) {
-      ensureSpace(14); doc.setTextColor(40, 40, 45); doc.setFont(undefined, 'normal'); doc.setFontSize(9);
-      const lines = doc.splitTextToSize(`Observações: ${rec.observacoes}`, 182);
-      doc.text(lines, 14, y); y += lines.length * 4.5 + 5;
-    }
-
-    if (fotosParaImprimir.length) {
-      ensureSpace(78); doc.setFont(undefined, 'bold'); doc.setFontSize(10.5); doc.setTextColor(20, 20, 24);
-      doc.text(tipo === 'orcamento' ? 'REGISTRO FOTOGRÁFICO (ANTES)' : 'COMPARATIVO ANTES × DEPOIS', 14, y);
-      y += 2; doc.setDrawColor(212, 175, 55); doc.line(14, y, 196, y); y += 6;
-      for (const f of fotosParaImprimir) {
-        ensureSpace(70); doc.setFontSize(9.5); doc.setFont(undefined, 'bold'); doc.setTextColor(20, 20, 24); doc.text(f.titulo, 14, y); y += 4;
-        if (tipo === 'orcamento') { if (f.antes) await addImgFit(doc, f.antes, 14, y, 86, 58); y += 64; }
-        else {
-          doc.setFontSize(8); doc.setFont(undefined, 'bold'); doc.setTextColor(120, 95, 20);
-          doc.text('ANTES', 14, y + 3); doc.text('DEPOIS', 108, y + 3); y += 5;
-          if (f.antes) await addImgFit(doc, f.antes, 14, y, 88, 56);
-          if (f.depois) await addImgFit(doc, f.depois, 108, y, 88, 56);
-          y += 62;
-        }
-      }
-    }
-
-    if (tipo === 'entrega') {
-      ensureSpace(40); y += 4; doc.setFontSize(9); doc.setFont(undefined, 'normal'); doc.setTextColor(40, 40, 45);
-      doc.text('Declaro ter recebido o veículo revisado e de acordo com os serviços descritos acima.', 14, y); y += 6;
-      if (rec.assinatura) doc.addImage(rec.assinatura, 'PNG', 14, y, 75, 22);
-      y += 24; doc.setDrawColor(80); doc.line(14, y, 95, y);
-      doc.text(`Assinatura do Cliente: ${rec.cliente.nome}`, 14, y + 5);
-    }
-
-    const fileName = `${tipo}_${rec.veiculo.placa}_${todayISO()}.pdf`;
-    const file = new File([doc.output('blob')], fileName, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: fileName }); return; } catch (e) {}
-    }
-    doc.save(fileName);
-  }
-
-  async function updateStorageIndicator() {
-    let freePct = 100, detail = 'Armazenamento local ativo.';
-    if (navigator.storage && navigator.storage.estimate) {
-      const est = await navigator.storage.estimate();
-      const usedPct = Math.min(100, ((est.usage || 0) / (est.quota || 1)) * 100);
-      freePct = Math.max(0, 100 - usedPct);
-      detail = `Local no aparelho: ${((est.usage || 0) / 1048576).toFixed(1)} MB usados de ${((est.quota || 1) / 1073741824).toFixed(1)} GB (${freePct.toFixed(0)}% livre)`;
-    }
-    const color = freePct <= 20 ? 'var(--red)' : freePct <= 40 ? 'var(--yellow)' : 'var(--green)';
-    document.getElementById('pillText').textContent = `💾 ${freePct.toFixed(0)}%`;
-    document.getElementById('pillBar').style.width = `${freePct}%`; document.getElementById('pillBar').style.background = color;
-    document.getElementById('bigBar').style.width = `${freePct}%`; document.getElementById('bigBar').style.background = color;
-    document.getElementById('storageDetailText').textContent = detail;
-    document.getElementById('lowSpaceBanner').classList.toggle('show', freePct <= 20);
-  }
-
-  function exportBackup() {
-    const blob = new Blob([JSON.stringify({ versao: 4, exportado_em: new Date().toISOString(), atendimentos: allRecords })], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_martelinho_vinicius_${todayISO()}.json`; a.click();
-  }
-  async function importBackup(e) {
-    const file = e.target.files[0]; if (!file) return;
-    try {
-      const json = JSON.parse(await file.text());
-      for (const item of (json.atendimentos || [])) await dbPut(item);
-      alert(`Backup restaurado! (${(json.atendimentos || []).length} registros)`);
-      await refreshData();
-    } catch { alert('Erro ao ler backup.'); }
-    e.target.value = '';
-  }
-  async function cleanOldPhotos() {
-    const months = Number(document.getElementById('cleanMonths').value);
-    const limit = new Date(); limit.setMonth(limit.getMonth() - months);
-    const limitISO = limit.toISOString().slice(0, 10);
-    let count = 0;
-    for (const r of allRecords) {
-      if (r.status === 'finalizado' && (r.data_finalizacao || r.criado_em).slice(0, 10) < limitISO && r.pecas) {
-        let changed = false;
-        Object.values(r.pecas).forEach((p) => (p.reparos || []).forEach((rep) => {
-          if (rep.fotoAntes || rep.fotoDepois) { rep.fotoAntes = null; rep.fotoDepois = null; changed = true; }
-        }));
-        if (changed) { await dbPut(r); count++; }
-      }
-    }
-    alert(`Limpeza concluída! Fotos removidas de ${count} serviço(s). Histórico financeiro mantido.`);
-    await refreshData();
-  }
-
-  openDB().then(refreshData);
-</script>
-</body>
-</html>
+        <path d="M138,${beltY} L178,${topY + 6} L${roofBackX - 8},${topY + 6} L${isPickup ? 284 : roofBackX + 30},${beltY} Z" fill="${glass}" stroke="${line}" stroke
