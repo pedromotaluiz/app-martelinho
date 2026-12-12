@@ -205,7 +205,7 @@
 
 <header>
   <div class="brand">
-    AUTO SCAN OS <small>V2 — Mapa Interativo 5 Lados</small>
+    AUTO SCAN OS <small>V2 — Desenho Técnico 5 Lados</small>
   </div>
   <div class="storage-pill" onclick="switchTab('backup')" title="Espaço livre">
     <span id="pillText">💾 --% livre</span>
@@ -292,7 +292,7 @@
       <div class="card-title">Capacidade & Manutenção Preventiva</div>
       <div class="card-sub" id="storageDetailText">Calculando armazenamento...</div>
       <div class="big-bar-wrap"><div class="big-bar-fill" id="bigBar"></div></div>
-      <div class="card-sub">* Na Etapa 4, esta barra será ligada ao espaço real do Google Drive (alerta aos 20% livres).</div>
+      <div class="card-sub">* Na próxima etapa, esta barra será ligada ao espaço real do Google Drive (alerta aos 20% livres).</div>
     </div>
     <div class="card">
       <div class="card-title">Backup Universal (.json)</div>
@@ -437,7 +437,7 @@
   let db, allRecords = [];
   let orcFilter = 'orcamento', srvFilter = 'todos', adminMode = 'mensal';
   let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
-  let modalPecas = {}; // { partId: { id, nome, reparos: [ { id, desc, qtd, valor, tirarPeca, tirarPainel, abrirOutra, pintar, fotoAntes, fotoDepois } ] } }
+  let modalPecas = {};
   let activePartId = null;
 
   function openDB() {
@@ -486,7 +486,121 @@
     });
   }
 
-  // ===== MAPA INTERATIVO SVG (5 CARROCERIAS × 5 LADOS) =====
+  // ===== MAPA INTERATIVO SVG (5 CARROCERIAS × 5 LADOS - DESENHO TÉCNICO) =====
+  function getCarBlueprintSVG(body, side) {
+    const stroke = 'rgba(34,211,238,0.55)';
+    const glass = 'rgba(34,211,238,0.12)';
+    const detail = 'rgba(148,163,184,0.4)';
+
+    if (side === 'superior') {
+      const shapes = {
+        sedan: `
+          <path d="M55,34 C25,40 18,65 18,105 C18,145 25,170 55,176 L395,176 C428,172 440,148 440,105 C440,62 428,38 395,34 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M148,46 L186,52 L186,158 L148,164 C138,135 138,75 148,46 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M312,52 L346,48 C354,75 354,135 346,162 L312,158 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="186" y="52" width="126" height="106" rx="10" fill="none" stroke="${detail}" stroke-width="1.2"/>
+          <path d="M142,34 L152,18 L164,20 L158,34 M142,176 L152,192 L164,190 L158,176" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+        `,
+        hatch: `
+          <path d="M68,36 C38,42 30,66 30,105 C30,144 38,168 68,174 L375,174 C402,170 412,148 412,105 C412,62 402,40 375,36 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M150,48 L188,54 L188,156 L150,162 C142,135 142,75 150,48 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M336,52 L374,48 C382,75 382,135 374,162 L336,158 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="188" y="54" width="148" height="102" rx="10" fill="none" stroke="${detail}" stroke-width="1.2"/>
+          <path d="M144,36 L154,20 L166,22 L160,36 M144,174 L154,190 L166,188 L160,174" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+        `,
+        suv: `
+          <path d="M48,30 C24,36 18,62 18,105 C18,148 24,174 48,180 L414,180 C432,176 438,154 438,105 C438,56 432,34 414,30 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M142,44 L178,48 L178,162 L142,166 C134,135 134,75 142,44 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M378,48 L408,46 C414,75 414,135 408,164 L378,162 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="178" y="48" width="200" height="114" rx="8" fill="none" stroke="${detail}" stroke-width="1.2"/>
+          <line x1="184" y1="54" x2="372" y2="54" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <line x1="184" y1="156" x2="372" y2="156" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <path d="M136,30 L146,14 L160,16 L154,30 M136,180 L146,196 L160,194 L154,180" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+        `,
+        pickup: `
+          <path d="M40,32 C20,38 14,62 14,105 C14,148 20,172 40,178 L434,178 C442,174 446,154 446,105 C446,56 442,36 434,32 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M136,44 L168,48 L168,162 L136,166 C128,135 128,75 136,44 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="168" y="48" width="110" height="114" rx="6" fill="none" stroke="${detail}" stroke-width="1.3"/>
+          <rect x="292" y="44" width="142" height="122" rx="4" fill="rgba(15,23,42,0.8)" stroke="${stroke}" stroke-width="1.5"/>
+          <line x1="300" y1="68" x2="426" y2="68" stroke="${detail}" stroke-width="1"/>
+          <line x1="300" y1="105" x2="426" y2="105" stroke="${detail}" stroke-width="1"/>
+          <line x1="300" y1="142" x2="426" y2="142" stroke="${detail}" stroke-width="1"/>
+          <path d="M130,32 L140,14 L156,16 L148,32 M130,178 L140,196 L156,194 L148,178" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+        `,
+        cupe: `
+          <path d="M58,36 C26,42 18,68 18,105 C18,142 26,168 58,174 L392,174 C424,168 438,144 438,105 C438,66 424,42 392,36 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M162,48 L208,56 L208,154 L162,162 C152,135 152,75 162,48 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <path d="M300,56 L362,48 C372,75 372,135 362,162 L300,154 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <rect x="208" y="56" width="92" height="98" rx="14" fill="none" stroke="${detail}" stroke-width="1.2"/>
+          <path d="M154,36 L164,22 L176,24 L170,36 M154,174 L164,188 L176,186 L170,174" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+        `
+      };
+      return shapes[body] || shapes.sedan;
+    }
+
+    if (side === 'lat_esq' || side === 'lat_dir') {
+      const mirror = side === 'lat_dir' ? 'transform="translate(460,0) scale(-1,1)"' : '';
+      const wheels = (y, r) => `
+        <circle cx="105" cy="${y}" r="${r}" fill="#020617" stroke="${stroke}" stroke-width="2.2"/>
+        <circle cx="105" cy="${y}" r="${r * 0.52}" fill="none" stroke="${detail}" stroke-width="1.4"/>
+        <circle cx="355" cy="${y}" r="${r}" fill="#020617" stroke="${stroke}" stroke-width="2.2"/>
+        <circle cx="355" cy="${y}" r="${r * 0.52}" fill="none" stroke="${detail}" stroke-width="1.4"/>
+      `;
+      const profiles = {
+        sedan: `
+          <path d="M26,154 L26,120 C28,104 42,98 118,92 L174,56 L296,56 L352,92 L422,98 C434,104 436,122 436,154 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M134,92 L178,62 L292,62 L338,92 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="234" y1="62" x2="234" y2="152" stroke="${detail}" stroke-width="1.2"/>
+          ${wheels(156, 26)}
+        `,
+        hatch: `
+          <path d="M40,154 L40,120 C42,104 56,98 128,92 L178,56 L342,56 L396,98 C406,112 408,132 408,154 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M142,92 L182,62 L336,62 L374,92 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="242" y1="62" x2="242" y2="152" stroke="${detail}" stroke-width="1.2"/>
+          ${wheels(156, 25)}
+        `,
+        suv: `
+          <path d="M24,148 L24,108 C26,90 42,84 118,80 L166,40 L388,40 L424,84 C434,96 436,120 436,148 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M134,80 L172,48 L382,48 L408,80 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="236" y1="48" x2="236" y2="146" stroke="${detail}" stroke-width="1.2"/>
+          <line x1="322" y1="48" x2="322" y2="80" stroke="${detail}" stroke-width="1.2"/>
+          ${wheels(154, 30)}
+        `,
+        pickup: `
+          <path d="M20,148 L20,108 C22,90 38,84 118,82 L162,42 L288,42 L292,86 L438,86 L438,148 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M134,82 L168,50 L280,50 L282,82 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="214" y1="50" x2="214" y2="146" stroke="${detail}" stroke-width="1.2"/>
+          <line x1="292" y1="86" x2="292" y2="146" stroke="${stroke}" stroke-width="1.5"/>
+          ${wheels(154, 30)}
+        `,
+        cupe: `
+          <path d="M24,158 L24,126 C28,108 46,100 132,94 L196,60 L294,60 L376,94 L428,102 C438,110 438,130 438,158 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+          <path d="M150,94 L200,66 L292,66 L352,94 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+          <line x1="286" y1="66" x2="276" y2="156" stroke="${detail}" stroke-width="1.2"/>
+          ${wheels(158, 26)}
+        `
+      };
+      return `<g ${mirror}>${profiles[body] || profiles.sedan}</g>`;
+    }
+
+    const isTall = body === 'suv' || body === 'pickup';
+    const isLow = body === 'cupe';
+    const topY = isTall ? 24 : isLow ? 42 : 34;
+    const roofW = isTall ? 236 : isLow ? 200 : 216;
+    const roofX = (460 - roofW) / 2;
+    const wheelY = isTall ? 176 : 172;
+
+    return `
+      <rect x="58" y="${wheelY - 26}" width="34" height="36" rx="6" fill="#020617" stroke="${stroke}" stroke-width="1.8"/>
+      <rect x="368" y="${wheelY - 26}" width="34" height="36" rx="6" fill="#020617" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M${roofX},${topY} L${roofX + roofW},${topY} L386,86 C404,92 412,110 412,158 C412,168 402,174 390,174 L70,174 C58,174 48,168 48,158 C48,110 56,92 74,86 Z" fill="#071224" stroke="${stroke}" stroke-width="2"/>
+      <path d="M${roofX + 12},${topY + 8} L${roofX + roofW - 12},${topY + 8} L364,84 L96,84 Z" fill="${glass}" stroke="${stroke}" stroke-width="1.3"/>
+      <rect x="40" y="72" width="26" height="14" rx="5" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+      <rect x="394" y="72" width="26" height="14" rx="5" fill="#071224" stroke="${stroke}" stroke-width="1.5"/>
+      ${body === 'pickup' && side === 'traseira' ? `<line x1="106" y1="84" x2="354" y2="84" stroke="${stroke}" stroke-width="2"/>` : ''}
+    `;
+  }
+
   function getPartsForView(body, side) {
     const isCupe = body === 'cupe';
     const isPickup = body === 'pickup';
@@ -494,13 +608,13 @@
 
     if (side === 'superior') {
       return [
-        { id: 'capo', nome: 'Capô', shape: 'rect', x: 35, y: 45, w: 105, h: 110, rx: 14, lx: 88, ly: 104 },
-        { id: 'teto', nome: 'Teto', shape: 'rect', x: 185, y: 45, w: isPickup ? 95 : 135, h: 110, rx: 10, lx: isPickup ? 232 : 252, ly: 104 },
-        { id: isPickup ? 'cacamba_sup' : 'porta_malas', nome: isPickup ? 'Caçamba' : (isHatchOrSuv ? 'Tampa Tras.' : 'Porta-Malas'), shape: 'rect', x: isPickup ? 292 : 340, y: 45, w: isPickup ? 128 : 80, h: 110, rx: 12, lx: isPickup ? 356 : 380, ly: 104 },
-        { id: 'paralama_de', nome: 'P-Lama D.E.', shape: 'rect', x: 35, y: 12, w: 105, h: 28, rx: 8, lx: 88, ly: 30 },
-        { id: 'paralama_dd', nome: 'P-Lama D.D.', shape: 'rect', x: 35, y: 160, w: 105, h: 28, rx: 8, lx: 88, ly: 178 },
-        { id: 'lateral_te', nome: 'Lat. Tras. E.', shape: 'rect', x: 310, y: 12, w: 110, h: 28, rx: 8, lx: 365, ly: 30 },
-        { id: 'lateral_td', nome: 'Lat. Tras. D.', shape: 'rect', x: 310, y: 160, w: 110, h: 28, rx: 8, lx: 365, ly: 178 }
+        { id: 'capo', nome: 'Capô', x: 34, y: 54, w: 102, h: 102, rx: 12 },
+        { id: 'teto', nome: 'Teto', x: isCupe ? 204 : 182, y: 54, w: isPickup ? 96 : isCupe ? 98 : 132, h: 102, rx: 10 },
+        { id: isPickup ? 'cacamba_sup' : 'porta_malas', nome: isPickup ? 'Caçamba' : (isHatchOrSuv ? 'Tampa Tras.' : 'Porta-Malas'), x: isPickup ? 294 : 344, y: 54, w: isPickup ? 136 : 80, h: 102, rx: 10 },
+        { id: 'paralama_de', nome: 'P-Lama D.E.', x: 34, y: 24, w: 102, h: 24, rx: 7 },
+        { id: 'paralama_dd', nome: 'P-Lama D.D.', x: 34, y: 162, w: 102, h: 24, rx: 7 },
+        { id: 'lateral_te', nome: 'Lat. Tras. E.', x: 318, y: 24, w: 104, h: 24, rx: 7 },
+        { id: 'lateral_td', nome: 'Lat. Tras. D.', x: 318, y: 162, w: 104, h: 24, rx: 7 }
       ];
     }
 
@@ -508,36 +622,38 @@
       const s = side === 'lat_esq' ? 'Esq.' : 'Dir.';
       const pfx = side === 'lat_esq' ? 'e' : 'd';
       const parts = [
-        { id: `paralama_d${pfx}`, nome: `Para-lama Diant. ${s}`, shape: 'rect', x: 32, y: 78, w: 96, h: 68, rx: 12, lx: 80, ly: 116 },
-        { id: `porta_d${pfx}`, nome: `Porta Diant. ${s}`, shape: 'rect', x: 134, y: 66, w: isCupe ? 145 : 94, h: 80, rx: 8, lx: isCupe ? 206 : 181, ly: 110 }
+        { id: `paralama_d${pfx}`, nome: `P-Lama D. ${s}`, x: 36, y: 92, w: 94, h: 52, rx: 10 },
+        { id: `porta_d${pfx}`, nome: `Porta D. ${s}`, x: 136, y: 84, w: isCupe ? 142 : 94, h: 62, rx: 8 }
       ];
       if (!isCupe) {
-        parts.push({ id: `porta_t${pfx}`, nome: `Porta Tras. ${s}`, shape: 'rect', x: 234, y: 66, w: 88, h: 80, rx: 8, lx: 278, ly: 110 });
+        parts.push({ id: `porta_t${pfx}`, nome: `Porta T. ${s}`, x: 236, y: 84, w: isPickup ? 56 : 90, h: 62, rx: 8 });
       }
       parts.push(
-        { id: `lateral_t${pfx}`, nome: isPickup ? `Lateral Caçamba ${s}` : `Lateral Tras. ${s}`, shape: 'rect', x: isCupe ? 285 : 328, y: 74, w: isCupe ? 135 : 92, h: 72, rx: 12, lx: isCupe ? 352 : 374, ly: 114 },
-        { id: `coluna_${pfx}`, nome: `Coluna / Arco ${s}`, shape: 'rect', x: 145, y: 36, w: isPickup ? 140 : 190, h: 24, rx: 8, lx: isPickup ? 215 : 240, ly: 52 },
-        { id: `caixa_ar_${pfx}`, nome: `Caixa de Ar ${s}`, shape: 'rect', x: 134, y: 152, w: 188, h: 20, rx: 6, lx: 228, ly: 166 }
+        { id: `lateral_t${pfx}`, nome: isPickup ? `Caçamba ${s}` : `Lat. Tras. ${s}`, x: isPickup ? 298 : isCupe ? 284 : 332, y: 88, w: isPickup ? 134 : isCupe ? 138 : 94, h: 56, rx: 10 },
+        { id: `coluna_${pfx}`, nome: `Coluna / Arco ${s}`, x: 162, y: 42, w: isPickup ? 124 : 168, h: 24, rx: 7 },
+        { id: `caixa_ar_${pfx}`, nome: `Caixa de Ar ${s}`, x: 136, y: 150, w: 186, h: 18, rx: 6 }
       );
+      if (side === 'lat_dir') {
+        return parts.map((p) => ({ ...p, x: 460 - (p.x + p.w) }));
+      }
       return parts;
     }
 
     if (side === 'frente') {
       return [
-        { id: 'capo', nome: 'Capô', shape: 'rect', x: 115, y: 34, w: 230, h: 48, rx: 12, lx: 230, ly: 62 },
-        { id: 'farol_e', nome: 'Farol Esq.', shape: 'rect', x: 55, y: 88, w: 72, h: 36, rx: 10, lx: 91, ly: 110 },
-        { id: 'grade_diant', nome: 'Grade Frontal', shape: 'rect', x: 135, y: 88, w: 190, h: 36, rx: 8, lx: 230, ly: 110 },
-        { id: 'farol_d', nome: 'Farol Dir.', shape: 'rect', x: 333, y: 88, w: 72, h: 36, rx: 10, lx: 369, ly: 110 },
-        { id: 'parachoque_diant', nome: 'Para-choque Dianteiro', shape: 'rect', x: 55, y: 132, w: 350, h: 44, rx: 12, lx: 230, ly: 158 }
+        { id: 'capo', nome: 'Capô', x: 120, y: 82, w: 220, h: 28, rx: 8 },
+        { id: 'farol_e', nome: 'Farol Esq.', x: 60, y: 114, w: 68, h: 26, rx: 8 },
+        { id: 'grade_diant', nome: 'Grade Frontal', x: 136, y: 114, w: 188, h: 26, rx: 8 },
+        { id: 'farol_d', nome: 'Farol Dir.', x: 332, y: 114, w: 68, h: 26, rx: 8 },
+        { id: 'parachoque_diant', nome: 'Para-choque Dianteiro', x: 60, y: 144, w: 340, h: 28, rx: 10 }
       ];
     }
 
-    // Traseira
     return [
-      { id: isPickup ? 'tampa_cacamba' : 'porta_malas', nome: isPickup ? 'Tampa Caçamba' : 'Tampa Traseira', shape: 'rect', x: 125, y: 40, w: 210, h: 78, rx: 10, lx: 230, ly: 84 },
-      { id: 'lanterna_e', nome: 'Lanterna Esq.', shape: 'rect', x: 55, y: 66, w: 62, h: 46, rx: 10, lx: 86, ly: 93 },
-      { id: 'lanterna_d', nome: 'Lanterna Dir.', shape: 'rect', x: 343, y: 66, w: 62, h: 46, rx: 10, lx: 374, ly: 93 },
-      { id: 'parachoque_tras', nome: 'Para-choque Traseiro', shape: 'rect', x: 55, y: 128, w: 350, h: 46, rx: 12, lx: 230, ly: 155 }
+      { id: isPickup ? 'tampa_cacamba' : 'porta_malas', nome: isPickup ? 'Tampa Caçamba' : 'Tampa Traseira', x: 128, y: 86, w: 204, h: 50, rx: 8 },
+      { id: 'lanterna_e', nome: 'Lanterna E.', x: 60, y: 98, w: 62, h: 36, rx: 8 },
+      { id: 'lanterna_d', nome: 'Lanterna D.', x: 338, y: 98, w: 62, h: 36, rx: 8 },
+      { id: 'parachoque_tras', nome: 'Para-choque Traseiro', x: 60, y: 142, w: 340, h: 30, rx: 10 }
     ];
   }
 
@@ -546,59 +662,43 @@
     const bodyLabel = { sedan: 'SEDAN', hatch: 'HATCH', suv: 'SUV', pickup: 'PICKUP', cupe: 'CUPÊ' }[currentBodyType];
     const sideLabel = { superior: 'VISTA SUPERIOR', lat_esq: 'LATERAL ESQUERDA', lat_dir: 'LATERAL DIREITA', frente: 'FRENTE', traseira: 'TRASEIRA' }[currentViewSide];
 
-    let outline = '';
-    if (currentViewSide === 'superior') {
-      outline = `<rect x="20" y="6" width="420" height="188" rx="44" fill="none" stroke="rgba(34,211,238,0.22)" stroke-width="2" stroke-dasharray="6 4"/>`;
-    } else if (currentViewSide === 'lat_esq' || currentViewSide === 'lat_dir') {
-      outline = `
-        <rect x="22" y="28" width="416" height="150" rx="28" fill="none" stroke="rgba(34,211,238,0.2)" stroke-width="2" stroke-dasharray="6 4"/>
-        <circle cx="95" cy="174" r="22" fill="#020617" stroke="rgba(34,211,238,0.45)" stroke-width="2"/>
-        <circle cx="365" cy="174" r="22" fill="#020617" stroke="rgba(34,211,238,0.45)" stroke-width="2"/>
-      `;
-    } else {
-      outline = `<rect x="42" y="24" width="376" height="162" rx="28" fill="none" stroke="rgba(34,211,238,0.22)" stroke-width="2" stroke-dasharray="6 4"/>`;
-    }
-
     const hotspots = parts.map((p) => {
       const data = modalPecas[p.id];
       const count = data ? data.reparos.length : 0;
       const allDone = count > 0 && data.reparos.every((r) => !!r.fotoDepois);
       const cls = allDone ? 'part-hotspot has-done' : count > 0 ? 'part-hotspot has-damage' : 'part-hotspot';
+      const lx = p.x + p.w / 2;
+      const ly = p.y + p.h / 2 + 3.5;
       const badge = count > 0 ? `
-        <circle cx="${p.x + p.w - 10}" cy="${p.y + 10}" r="9" fill="${allDone ? '#16a34a' : '#d97706'}" />
-        <text x="${p.x + p.w - 10}" y="${p.y + 13.5}" class="part-count">${count}</text>
+        <circle cx="${p.x + p.w - 9}" cy="${p.y + 9}" r="8.5" fill="${allDone ? '#16a34a' : '#d97706'}" />
+        <text x="${p.x + p.w - 9}" y="${p.y + 12.5}" class="part-count">${count}</text>
       ` : '';
       return `
         <g class="${cls}" onclick="openPartModal('${p.id}', '${p.nome}')">
           <rect class="part-shape" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.rx}" />
-          <text x="${p.lx}" y="${p.ly}" class="part-label">${p.nome}</text>
+          <text x="${lx}" y="${ly}" class="part-label">${p.nome}</text>
           ${badge}
         </g>
       `;
     }).join('');
 
     document.getElementById('carSvgContainer').innerHTML = `
-      <svg viewBox="0 0 460 205">
-        <text x="230" y="14" fill="rgba(148,163,184,0.8)" font-size="9" font-weight="700" text-anchor="middle">${bodyLabel} • ${sideLabel}</text>
-        ${outline}
+      <svg viewBox="0 0 460 210">
+        <text x="230" y="14" fill="rgba(148,163,184,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">${bodyLabel} • ${sideLabel}</text>
+        ${getCarBlueprintSVG(currentBodyType, currentViewSide)}
         ${hotspots}
       </svg>
     `;
 
-    // Resumo em pílulas das peças com avaria
     const entries = Object.values(modalPecas).filter((p) => p.reparos && p.reparos.length > 0);
     const sumEl = document.getElementById('partSummaryList');
-    if (!entries.length) {
-      sumEl.innerHTML = '';
-    } else {
-      sumEl.innerHTML = entries.map((p) => {
-        const total = p.reparos.reduce((s, r) => s + Number(r.valor || 0), 0);
-        const done = p.reparos.every((r) => !!r.fotoDepois);
-        return `<div class="part-pill ${done ? 'done' : ''}" onclick="openPartModal('${p.id}', '${p.nome}')">
-          ${p.nome}: ${p.reparos.length} rep. (${fmtMoney(total)})
-        </div>`;
-      }).join('');
-    }
+    sumEl.innerHTML = !entries.length ? '' : entries.map((p) => {
+      const total = p.reparos.reduce((s, r) => s + Number(r.valor || 0), 0);
+      const done = p.reparos.every((r) => !!r.fotoDepois);
+      return `<div class="part-pill ${done ? 'done' : ''}" onclick="openPartModal('${p.id}', '${p.nome}')">
+        ${p.nome}: ${p.reparos.length} rep. (${fmtMoney(total)})
+      </div>`;
+    }).join('');
   }
 
   function setBodyType(type, el) {
@@ -765,7 +865,6 @@
     if (!isService) {
       document.getElementById('fValorOrcado').value = sum.toFixed(2);
     } else {
-      // No modo serviço, mantém valor_orcado travado e atualiza sugestão de valor final
       document.getElementById('fValorFinal').value = sum.toFixed(2);
       updateLiveDiff();
     }
@@ -1046,7 +1145,6 @@
     doc.text(`Cliente: ${rec.cliente.nome}   |   WhatsApp: ${rec.cliente.whatsapp || '-'}`, 14, y); y += 6;
     doc.text(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor || '-'}`, 14, y); y += 10;
 
-    // Peças e Reparos
     doc.setFont(undefined, 'bold'); doc.text('AVALIAÇÃO POR PEÇA', 14, y); y += 6;
     const pecasList = Object.values(rec.pecas || {});
     const fotosParaImprimir = [];
