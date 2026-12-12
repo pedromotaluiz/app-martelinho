@@ -265,7 +265,6 @@
 </head>
 <body>
 
-<!-- DEFINIÇÃO GLOBAL DO GRADIENTE OURO -->
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -278,7 +277,6 @@
 
 <header>
   <div class="brand-wrap" onclick="switchTab('inicio')">
-    <!-- LOGO CORRIGIDO (SILHUETA + MARTELINHO DE OURO) -->
     <svg width="56" height="28" viewBox="0 0 180 76" style="flex-shrink:0">
       <path d="M8,62 C26,55 44,48 62,44 C82,31 104,28 124,33 C140,37 154,44 172,52 C154,48 138,43 120,41 C100,39 82,42 64,49 C46,55 28,59 8,62 Z" fill="url(#goldGrad)" />
       <path d="M44,58 C76,49 114,47 158,56 C116,52 78,54 44,58 Z" fill="url(#goldGrad)" opacity="0.85" />
@@ -602,6 +600,7 @@
   let orcFilter = 'orcamento', srvFilter = 'todos', adminMode = 'mensal';
   let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
   let isRetro = false, modalPecas = {}, activePartId = null;
+  let lastPartsTotal = 0; // Controla a diferença para não sobrescrever desconto/acréscimo manual
 
   function openDB() {
     return new Promise((res, rej) => {
@@ -647,12 +646,20 @@
     });
   }
 
-  function toggleRetro(forceState = null) {
+  function getPartsTotals() {
+    let baseSum = 0;
+    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum += parseFloat(r.valor) || 0; }));
+    const pct = isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0;
+    const acrescimo = baseSum * (pct / 100);
+    return { baseSum, pct, acrescimo, total: baseSum + acrescimo };
+  }
+
+  function toggleRetro(forceState = null, silent = false) {
     isRetro = forceState !== null ? forceState : !isRetro;
     document.getElementById('btnRetro').classList.toggle('on', isRetro);
     document.getElementById('retroIcon').textContent = isRetro ? '✅' : '⬜';
     document.getElementById('retroPctWrap').classList.toggle('show', isRetro);
-    recalcTotalFromParts();
+    if (!silent) recalcTotalFromParts();
   }
 
   function getCarScene(body, side) {
@@ -859,19 +866,22 @@
   }
 
   function recalcTotalFromParts() {
-    let baseSum = 0;
-    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum += parseFloat(r.valor) || 0; }));
-    const pct = isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0;
-    const acrescimo = baseSum * (pct / 100);
-    const totalComRetro = baseSum + acrescimo;
-    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(baseSum)} + Retrô (${pct}%): ${fmtMoney(acrescimo)}` : '';
+    const t = getPartsTotals();
+    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
     const isService = modalStatus === 'em_servico' || modalStatus === 'finalizado';
+
     if (!isService) {
-      document.getElementById('fValorOrcado').value = totalComRetro.toFixed(2);
+      document.getElementById('fValorOrcado').value = t.total.toFixed(2);
     } else {
-      document.getElementById('fValorFinal').value = totalComRetro.toFixed(2);
-      updateLiveDiff();
+      // Só altera o Valor Final se houve mudança real nos valores das peças/retrô (preserva desconto manual!)
+      const delta = t.total - lastPartsTotal;
+      if (Math.abs(delta) > 0.009) {
+        const curFinal = parseFloat(document.getElementById('fValorFinal').value) || 0;
+        document.getElementById('fValorFinal').value = Math.max(0, curFinal + delta).toFixed(2);
+        updateLiveDiff();
+      }
     }
+    lastPartsTotal = t.total;
     renderCarSVG();
   }
 
@@ -999,11 +1009,17 @@
 
     modalPecas = rec && rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
     document.getElementById('fRetroPct').value = (rec && rec.veiculo && rec.veiculo.retro_pct != null) ? rec.veiculo.retro_pct : 30;
-    toggleRetro(Boolean(rec && rec.veiculo && rec.veiculo.retro));
+    toggleRetro(Boolean(rec && rec.veiculo && rec.veiculo.retro), true);
+
+    const t = getPartsTotals();
+    lastPartsTotal = t.total;
+    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
 
     document.getElementById('fValorOrcado').value = rec ? Number(rec.valor_orcado).toFixed(2) : '0.00';
     document.getElementById('wrapValorFinal').style.display = isService ? 'block' : 'none';
     if (isService) { document.getElementById('fValorFinal').value = Number(rec.valor_final).toFixed(2); updateLiveDiff(); }
+
+    renderCarSVG();
 
     document.getElementById('wrapAssinatura').style.display = isService ? 'block' : 'none';
     clearSignature();
