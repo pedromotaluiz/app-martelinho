@@ -10,8 +10,8 @@
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-512.png" />
   <title>Martelinho de Ouro — Sistema OS</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js](https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js)"></script>
+  <script src="[https://accounts.google.com/gsi/client](https://accounts.google.com/gsi/client)" async defer></script>
   <style>
     :root{
       --bg:#0b0b0d;--surface:#141418;--surface-2:#222228;--text:#ffffff;--muted:#a1a1aa;
@@ -542,9 +542,12 @@
 
 <script>
   const GOOGLE_CLIENT_ID = '21319606894-2juj6jod2icqa6b29f7qj5sahp32244c.apps.googleusercontent.com';
-  const FIREBASE_DB_URL = 'https://pedro-54801-default-rtdb.firebaseio.com';
+  const FIREBASE_DB_URL = '[https://pedro-54801-default-rtdb.firebaseio.com](https://pedro-54801-default-rtdb.firebaseio.com)';
   const DRIVE_BACKUP_NAME = 'backup_martelinho_ouro.json';
-  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const DRIVE_SCOPE = '[https://www.googleapis.com/auth/drive.file](https://www.googleapis.com/auth/drive.file)';
+  const ALLOWED_BACKUP_VERSIONS = new Set([1, 2, 3, 6, 9, 10, 11, 12, 13, 14, 15]);
+  const ALLOWED_STATUSES = new Set(['orcamento', 'em_servico', 'finalizado', 'perdido']);
+
   let gdriveAccessToken = null;
   let gdriveTokenClient = null;
   let isSavingRecord = false;
@@ -564,6 +567,21 @@
     const v = parseFloat(el.value);
     if (isNaN(v) || v < min) el.value = min;
     else if (v > max) el.value = max;
+  }
+
+  function parseStrictMoney(val) {
+    if (val === null || val === undefined || val === '') return 0;
+    if (typeof val === 'number') return Number.isFinite(val) && val >= 0 ? roundMoney(val) : NaN;
+    if (typeof val === 'string') {
+      const s = val.trim();
+      if (!s) return 0;
+      if (/^\d+([.,]\d{1,2})?$/.test(s)) {
+        const n = Number(s.replace(',', '.'));
+        return Number.isFinite(n) && n >= 0 ? roundMoney(n) : NaN;
+      }
+      return NaN;
+    }
+    return NaN;
   }
 
   const isRepeatedDigits = (d) => /^(\d)\1+$/.test(d);
@@ -604,7 +622,11 @@
   const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const addDaysISO = (days) => { const d = new Date(); d.setDate(d.getDate() + Number(days || 0)); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
-  // ===== IMPRESSÃO DIGITAL DO DOCUMENTO (PROTEÇÃO DE ASSINATURA E ACEITE) =====
+  // ===== IMPRESSÃO DIGITAL DO DOCUMENTO (INCLUI CARROCERIA, ENTREGA E FOTOS) =====
+  function photoSig(url) {
+    if (!url || typeof url !== 'string') return '';
+    return `${url.length}:${url.slice(0, 24)}:${url.slice(-24)}`;
+  }
   function getDocFingerprint(rec) {
     if (!rec) return '';
     const pecasNorm = Object.keys(rec.pecas || {}).sort().map((k) => {
@@ -618,7 +640,9 @@
           tirarPeca: !!rep.tirarPeca,
           tirarPainel: !!rep.tirarPainel,
           abrirOutra: !!rep.abrirOutra,
-          pintar: !!rep.pintar
+          pintar: !!rep.pintar,
+          fotoAntes: photoSig(rep.fotoAntes),
+          fotoDepois: photoSig(rep.fotoDepois)
         }))
       };
     });
@@ -628,8 +652,10 @@
       placa: String((rec.veiculo && rec.veiculo.placa) || '').trim().toUpperCase(),
       modelo: String((rec.veiculo && rec.veiculo.modelo) || '').trim(),
       cor: String((rec.veiculo && rec.veiculo.cor) || '').trim(),
+      carroceria: String((rec.veiculo && rec.veiculo.carroceria) || 'sedan'),
       retro: Boolean(rec.veiculo && rec.veiculo.retro),
       retro_pct: Number((rec.veiculo && rec.veiculo.retro_pct) || 0),
+      data_entrega: String(rec.data_entrega || ''),
       valor_orcado: clampNonNeg(rec.valor_orcado),
       valor_final: clampNonNeg(rec.valor_final),
       obs: String(rec.observacoes || '').trim(),
@@ -655,7 +681,7 @@
 
   // ===== LOGOTIPO OFICIAL =====
   function getOfficialLogoSVG(uid = 'm') {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" style="width:100%;height:auto;display:block;">
+    return `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" viewBox="0 0 600 350" style="width:100%;height:auto;display:block;">
       <defs>
         <linearGradient id="gOuro_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#fff4b8"/><stop offset="28%" stop-color="#f3c94b"/>
@@ -698,8 +724,8 @@
       const res = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(token)}.json`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Não foi possível carregar o orçamento.');
       const data = await res.json();
-      if (!data || !data.numero_os) {
-        box.innerHTML = `<div class="empty">⚠️ Orçamento não encontrado ou link expirado.</div>`;
+      if (!data || !data.numero_os || data.status === 'revogado') {
+        box.innerHTML = `<div class="empty">⚠️ Orçamento não encontrado, cancelado ou link expirado.</div>`;
         return;
       }
       document.getElementById('apShopName').textContent = data.oficina_nome || 'Martelinho de Ouro';
@@ -763,6 +789,12 @@
     if (!nome) { alert('Por favor, informe seu nome para confirmar.'); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'Confirmando...'; }
     try {
+      const checkRes = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(token)}.json`, { cache: 'no-store' });
+      if (!checkRes.ok) throw new Error('Falha ao verificar status atual.');
+      const cur = await checkRes.json();
+      if (!cur || cur.status === 'revogado') { initClientApprovalPage(token); return; }
+      if (cur.status === 'aprovado') { initClientApprovalPage(token); return; }
+
       const payload = { status: 'aprovado', aprovado_em: new Date().toISOString(), aprovado_por: nome };
       const res = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(token)}.json`, {
         method: 'PATCH',
@@ -781,14 +813,14 @@
     initClientApprovalPage(approvalTokenParam);
   }
 
-  // ===== ENVIO E SINCRONIZAÇÃO DE LINKS DE APROVAÇÃO (OFICINA) =====
+  // ===== ENVIO E SINCRONIZAÇÃO DE LINKS DE APROVAÇÃO (ATÔMICO) =====
   async function sendApprovalLink(osId) {
     const r = await dbGet(STORE_OS, osId);
     if (!r) return;
     const fp = getDocFingerprint(r);
+    const startRev = r.rev || 0;
     const baseUrl = window.location.origin + window.location.pathname;
 
-    // Se já existe link para esta mesma versão sem alterações, apenas recompartilha sem sobrescrever resposta remota (L13)
     if (r.aprovacao_token && r.aprovacao_fingerprint === fp) {
       const link = `${baseUrl}?aprovar=${r.aprovacao_token}`;
       const msg = `Olá ${r.cliente.nome}! Segue novamente o orçamento ${r.numero_os} do seu ${r.veiculo.modelo} (${r.veiculo.placa}) no valor de ${fmtMoney(r.valor_orcado)}.\n\nPara conferir os detalhes e aprovar com 1 toque, acesse o link:\n${link}`;
@@ -803,7 +835,6 @@
       return;
     }
 
-    // Nova versão do orçamento -> gera novo token pendente (L10, L11, L12)
     const token = ('AP' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).toUpperCase();
     const itens = [];
     let baseSum = 0;
@@ -848,15 +879,36 @@
       });
       if (!res.ok) throw new Error('Falha ao gerar link no servidor.');
 
-      r.aprovacao_token = token;
-      r.aprovacao_fingerprint = fp;
-      r.aprovacao_status = 'pendente';
-      r.aprovacao_em = null;
-      r.aprovacao_por = null;
-      r.rev = (r.rev || 0) + 1;
-      await dbPut(STORE_OS, r);
-      await refreshData();
+      // Transação atômica para evitar gravar token antigo se a OS mudou ou foi excluída durante o envio
+      const applied = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_OS, 'readwrite');
+        const store = tx.objectStore(STORE_OS);
+        const req = store.get(osId);
+        req.onsuccess = () => {
+          const fresh = req.result;
+          if (!fresh || (fresh.rev || 0) !== startRev || getDocFingerprint(fresh) !== fp) {
+            resolve(false);
+            return;
+          }
+          fresh.aprovacao_token = token;
+          fresh.aprovacao_fingerprint = fp;
+          fresh.aprovacao_status = 'pendente';
+          fresh.aprovacao_em = null;
+          fresh.aprovacao_por = null;
+          fresh.rev = (fresh.rev || 0) + 1;
+          store.put(fresh);
+          tx.oncomplete = () => resolve(true);
+        };
+        tx.onerror = () => reject(tx.error);
+      });
 
+      if (!applied) {
+        alert('⚠️ A OS foi alterada ou excluída enquanto o link era gerado. O link anterior foi descartado.');
+        await refreshData();
+        return;
+      }
+
+      await refreshData();
       const link = `${baseUrl}?aprovar=${token}`;
       const msg = `Olá ${r.cliente.nome}! Segue o orçamento ${r.numero_os} do seu ${r.veiculo.modelo} (${r.veiculo.placa}) no valor de ${fmtMoney(r.valor_orcado)}.\n\nPara conferir os detalhes e aprovar com 1 toque, acesse o link:\n${link}`;
       const wa = waLink(r.cliente.whatsapp, msg);
@@ -891,14 +943,30 @@
         if (!res.ok) { errors++; continue; }
         const data = await res.json();
         if (data && data.status === 'aprovado') {
-          const currentFp = getDocFingerprint(r);
-          if (data.fingerprint && data.fingerprint !== currentFp) continue;
-          r.aprovacao_status = 'aprovado';
-          r.aprovacao_em = data.aprovado_em || new Date().toISOString();
-          r.aprovacao_por = data.aprovado_por || r.cliente.nome;
-          r.rev = (r.rev || 0) + 1;
-          await dbPut(STORE_OS, r);
-          updated++;
+          // Releitura e conferência dentro da transação readwrite (evita resposta atrasada desfazer preço ou recriar OS excluída)
+          const didUpdate = await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_OS, 'readwrite');
+            const store = tx.objectStore(STORE_OS);
+            const req = store.get(r.id);
+            req.onsuccess = () => {
+              const cur = req.result;
+              if (!cur || cur.status !== 'orcamento' || cur.aprovacao_token !== r.aprovacao_token) {
+                resolve(false); return;
+              }
+              const currentFp = getDocFingerprint(cur);
+              if (data.fingerprint && data.fingerprint !== currentFp) {
+                resolve(false); return;
+              }
+              cur.aprovacao_status = 'aprovado';
+              cur.aprovacao_em = data.aprovado_em || new Date().toISOString();
+              cur.aprovacao_por = data.aprovado_por || cur.cliente.nome;
+              cur.rev = (cur.rev || 0) + 1;
+              store.put(cur);
+              tx.oncomplete = () => resolve(true);
+            };
+            tx.onerror = () => reject(tx.error);
+          });
+          if (didUpdate) updated++;
         }
       } catch (e) { errors++; }
     }
@@ -911,50 +979,109 @@
     }
   }
 
-  // ===== GOOGLE DRIVE OAUTH 2.0 (LOGIN, UPLOAD E RESTORE) =====
+  // ===== GOOGLE DRIVE OAUTH 2.0 (PAGINAÇÃO, DUPLICATAS E PROTEÇÃO V23/V24) =====
   function isDriveConfigured() {
     return GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes('COLE_SEU_CLIENT_ID_AQUI');
   }
 
-  function requestDriveToken() {
+  function requestDriveToken(forceAccountChoice = false) {
     return new Promise((resolve, reject) => {
       if (!isDriveConfigured()) { reject(new Error('Client ID do Google ainda não configurado no index.html.')); return; }
       if (!window.google || !google.accounts || !google.accounts.oauth2) { reject(new Error('Serviço do Google indisponível no momento. Verifique sua conexão com a internet.')); return; }
-      if (gdriveAccessToken) { resolve(gdriveAccessToken); return; }
+      if (gdriveAccessToken && !forceAccountChoice) { resolve(gdriveAccessToken); return; }
+      let settled = false;
       gdriveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
         scope: DRIVE_SCOPE,
         callback: (resp) => {
+          if (settled) return;
+          settled = true;
           if (resp && resp.access_token) { gdriveAccessToken = resp.access_token; resolve(gdriveAccessToken); }
           else { reject(new Error(resp && resp.error ? resp.error : 'Login Google cancelado.')); }
+        },
+        error_callback: (err) => {
+          if (settled) return;
+          settled = true;
+          reject(new Error(err && err.type === 'popup_closed' ? 'Janela de login Google fechada pelo usuário.' : 'Falha na autenticação Google.'));
         }
       });
-      gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
+      gdriveTokenClient.requestAccessToken({ prompt: forceAccountChoice ? 'select_account consent' : 'consent' });
     });
   }
 
-  async function findDriveBackupFile(token) {
+  async function findDriveBackupFiles(token) {
     const q = encodeURIComponent(`name='${DRIVE_BACKUP_NAME}' and trashed=false`);
-    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+    let pageToken = null;
+    const files = [];
+    do {
+      const url = `[https://www.googleapis.com/drive/v3/files?q=$](https://www.googleapis.com/drive/v3/files?q=$){q}&pageSize=100&fields=nextPageToken,files(id,name,modifiedTime)${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
+      if (!res.ok) throw new Error('Falha ao consultar Google Drive (erro ' + res.status + ').');
+      const data = await res.json();
+      if (Array.isArray(data.files)) files.push(...data.files);
+      pageToken = data.nextPageToken || null;
+    } while (pageToken);
+    return files;
+  }
+
+  async function downloadDriveFileJson(token, fileId) {
+    const res = await fetch(`[https://www.googleapis.com/drive/v3/files/$](https://www.googleapis.com/drive/v3/files/$){fileId}?alt=media`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
-    if (!res.ok) throw new Error('Falha ao consultar Google Drive (erro ' + res.status + ').');
-    const data = await res.json();
-    return (data.files && data.files.length) ? data.files[0] : null;
+    if (!res.ok) throw new Error('Erro ao baixar backup do Google Drive.');
+    return await res.json();
   }
 
-  async function uploadBackupToGoogleDrive(jsonStr) {
+  async function uploadBackupToGoogleDrive(payloadObj) {
     const token = await requestDriveToken();
-    const existing = await findDriveBackupFile(token);
+    const files = await findDriveBackupFiles(token);
+    if (files.length > 1) {
+      throw new Error(`Foram encontrados ${files.length} arquivos com o nome "${DRIVE_BACKUP_NAME}" no Google Drive. Remova a duplicata no Drive antes de sincronizar para evitar sobrescrever o arquivo errado.`);
+    }
+    const existing = files.length === 1 ? files[0] : null;
+
+    if (existing) {
+      try {
+        const remoteJson = await downloadDriveFileJson(token, existing.id);
+        const remoteList = Array.isArray(remoteJson.atendimentos) ? remoteJson.atendimentos : [];
+        const localList = Array.isArray(payloadObj.atendimentos) ? payloadObj.atendimentos : [];
+
+        // V23: bloqueia base vazia sobrescrever cópia com OS sem confirmação explícita
+        if (localList.length === 0 && remoteList.length > 0) {
+          if (!confirm(`⚠️ ATENÇÃO: Sua base local está VAZIA (0 OS), mas o Google Drive já possui ${remoteList.length} OS salvas.\n\nDeseja realmente substituir o backup do Drive por uma base vazia?`)) {
+            throw new Error('Envio cancelado para proteger o backup existente no Drive.');
+          }
+        } else {
+          // V24: alerta se alguma OS finalizada no Drive iria voltar para status anterior ou perder valor
+          const localMap = new Map(localList.map((x) => [x.id, x]));
+          const regressions = remoteList.filter((rem) => {
+            const loc = localMap.get(rem.id);
+            if (!loc) return true;
+            if (rem.status === 'finalizado' && loc.status !== 'finalizado') return true;
+            return (rem.rev || 0) > (loc.rev || 0);
+          });
+          if (regressions.length > 0) {
+            if (!confirm(`⚠️ O backup no Google Drive possui ${regressions.length} OS mais recente(s) ou excluída(s) localmente.\n\nConfirmar substituição do backup na nuvem pelos dados deste aparelho?`)) {
+              throw new Error('Envio cancelado pelo usuário.');
+            }
+          }
+        }
+      } catch (checkErr) {
+        if (checkErr.message && checkErr.message.includes('cancelado')) throw checkErr;
+      }
+    }
+
+    const jsonStr = JSON.stringify(payloadObj);
     const metadata = { name: DRIVE_BACKUP_NAME, mimeType: 'application/json' };
     const boundary = '-------martelinho314159';
     const body =
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
       `--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonStr}\r\n--${boundary}--`;
     const url = existing
-      ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
-      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+      ? `[https://www.googleapis.com/upload/drive/v3/files/$](https://www.googleapis.com/upload/drive/v3/files/$){existing.id}?uploadType=multipart`
+      : `[https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart](https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart)`;
     const method = existing ? 'PATCH' : 'POST';
     const res = await fetch(url, {
       method,
@@ -968,15 +1095,15 @@
   async function restoreFromGoogleDrive() {
     try {
       const token = await requestDriveToken();
-      const file = await findDriveBackupFile(token);
-      if (!file) { alert('Nenhum arquivo de backup encontrado no seu Google Drive ainda.'); return; }
+      const files = await findDriveBackupFiles(token);
+      if (!files.length) { alert('Nenhum arquivo de backup encontrado no seu Google Drive ainda.'); return; }
+      if (files.length > 1) {
+        alert(`⚠️ Foram encontrados ${files.length} arquivos "${DRIVE_BACKUP_NAME}" no seu Google Drive. Deixe apenas o arquivo desejado na pasta do Drive e tente novamente.`);
+        return;
+      }
+      const file = files[0];
       if (!confirm(`Backup encontrado no Google Drive!\nÚltima atualização: ${new Date(file.modifiedTime).toLocaleString('pt-BR')}\n\nDeseja restaurar estes dados agora?`)) return;
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
-      if (!res.ok) throw new Error('Erro ao baixar backup do Google Drive.');
-      const json = await res.json();
+      const json = await downloadDriveFileJson(token, file.id);
       await applyBackupJson(json);
     } catch (err) { alert('Google Drive: ' + (err.message || err)); }
   }
@@ -1085,7 +1212,8 @@
     if (mode === 'cloud') {
       if (isDriveConfigured()) {
         try {
-          await requestDriveToken();
+          gdriveAccessToken = null; // V19: força escolha explícita de conta ao conectar/trocar
+          await requestDriveToken(true);
           alert('✅ Conta Google conectada com sucesso! Seus backups serão salvos direto no seu Google Drive.');
         } catch (err) { alert('Aviso: ' + (err.message || err)); return; }
       }
@@ -1094,18 +1222,20 @@
       try {
         pcDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
         backupPref = { mode: 'local', folderName: pcDirHandle.name };
+        gdriveAccessToken = null;
       } catch (e) { if (e && e.name === 'AbortError') return; backupPref = { mode: 'local', folderName: null }; }
     } else {
-      pcDirHandle = null; backupPref = { mode: 'local', folderName: null };
+      pcDirHandle = null; gdriveAccessToken = null; backupPref = { mode: 'local', folderName: null };
     }
     localStorage.setItem(BACKUP_PREF_KEY, JSON.stringify(backupPref));
     applyBackupPrefUI(); closeBackupSetupModal();
   }
 
-  // ===== INDEXEDDB =====
+  // ===== INDEXEDDB (v3 COM STORE_META PARA RECUPERAÇÃO ATÔMICA R12) =====
   const DB_NAME = 'OficinaMartelinhoDB_v3';
   const STORE_OS = 'atendimentos';
   const STORE_CLI = 'contatos';
+  const STORE_META = 'meta';
   let db, allRecords = [], allContacts = [];
   let orcFilter = 'orcamento', srvFilter = 'em_servico', adminMode = 'mensal';
   let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
@@ -1114,11 +1244,12 @@
 
   function openDB() {
     return new Promise((res, rej) => {
-      const req = indexedDB.open(DB_NAME, 2);
+      const req = indexedDB.open(DB_NAME, 3);
       req.onupgradeneeded = (e) => {
         const d = e.target.result;
         if (!d.objectStoreNames.contains(STORE_OS)) d.createObjectStore(STORE_OS, { keyPath: 'id' });
         if (!d.objectStoreNames.contains(STORE_CLI)) d.createObjectStore(STORE_CLI, { keyPath: 'id' });
+        if (!d.objectStoreNames.contains(STORE_META)) d.createObjectStore(STORE_META, { keyPath: 'id' });
       };
       req.onsuccess = (e) => { db = e.target.result; res(db); };
       req.onerror = (e) => rej(e.target.error);
@@ -1129,6 +1260,20 @@
   const dbPut = (st, obj) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).put(obj); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   const dbDelete = (st, id) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   const dbClear = (st) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).clear(); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+
+  async function recoverPendingRestore() {
+    const pending = await dbGet(STORE_META, 'pending_restore');
+    if (!pending) return;
+    if (pending.config) {
+      shopConfig = pending.config;
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig));
+    }
+    if (pending.os_seq) {
+      const cur = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
+      localStorage.setItem(SEQ_KEY, String(Math.max(cur, Number(pending.os_seq) || 0)));
+    }
+    await dbDelete(STORE_META, 'pending_restore');
+  }
 
   function getDeadlineInfo(dataEntrega) {
     if (!dataEntrega) return { days: 9999, cls: 'dl-soon', label: 'Sem prazo definido' };
@@ -1182,30 +1327,28 @@
     localStorage.setItem(MIGRATED_KEY, '1');
   }
 
-  async function syncContactRecord(nome, whatsapp, targetType, obs = '', editId = null) {
+  function upsertContactInStore(contacts, cliStore, nome, whatsapp, targetType, obs = '', editId = null) {
     const cleanName = (nome || '').trim(), cleanWhats = (whatsapp || '').trim(), phoneDigits = normPhone(cleanWhats);
     if (!cleanName) return { ok: true };
-    const contacts = await dbGetAll(STORE_CLI);
     if (phoneDigits) {
       const samePhone = contacts.find((c) => normPhone(c.whatsapp) === phoneDigits && c.id !== editId);
       if (samePhone) {
         if (normText(samePhone.nome) !== normText(cleanName)) {
-          alert(`⚠️ Este número de contato (${cleanWhats}) já está cadastrado no cliente:\n\n"${samePhone.nome}"\n\nNão é possível cadastrar outro nome com o mesmo número.`);
-          return { ok: false, conflict: samePhone };
+          return { ok: false, error: `⚠️ Este número de contato (${cleanWhats}) já está cadastrado no cliente:\n\n"${samePhone.nome}"\n\nNão é possível cadastrar outro nome com o mesmo número.` };
         }
         if (targetType === 'cliente' && samePhone.tipo !== 'cliente') {
           samePhone.tipo = 'cliente'; samePhone.atualizado_em = new Date().toISOString();
           if (obs && !samePhone.obs) samePhone.obs = obs;
-          await dbPut(STORE_CLI, samePhone);
-        } else if (obs && !samePhone.obs) { samePhone.obs = obs; await dbPut(STORE_CLI, samePhone); }
-        return { ok: true, contact: samePhone };
+          cliStore.put(samePhone);
+        } else if (obs && !samePhone.obs) { samePhone.obs = obs; cliStore.put(samePhone); }
+        return { ok: true };
       }
     }
     if (editId) {
       const existing = contacts.find((c) => c.id === editId);
       if (existing) {
         existing.nome = cleanName; existing.whatsapp = cleanWhats; existing.obs = obs; existing.atualizado_em = new Date().toISOString();
-        await dbPut(STORE_CLI, existing); return { ok: true, contact: existing };
+        cliStore.put(existing); return { ok: true };
       }
     }
     const sameName = contacts.find((c) => normText(c.nome) === normText(cleanName) && (!phoneDigits || !normPhone(c.whatsapp)));
@@ -1214,11 +1357,26 @@
       if (targetType === 'cliente') sameName.tipo = 'cliente';
       if (obs && !sameName.obs) sameName.obs = obs;
       sameName.atualizado_em = new Date().toISOString();
-      await dbPut(STORE_CLI, sameName); return { ok: true, contact: sameName };
+      cliStore.put(sameName); return { ok: true };
     }
     const novo = { id:'CLI-'+Date.now()+Math.random().toString(16).slice(2,5), nome:cleanName, whatsapp:cleanWhats, tipo:targetType, obs:obs||'', criado_em:new Date().toISOString(), atualizado_em:new Date().toISOString() };
-    await dbPut(STORE_CLI, novo);
-    return { ok: true, contact: novo };
+    cliStore.put(novo);
+    return { ok: true };
+  }
+
+  async function syncContactRecord(nome, whatsapp, targetType, obs = '', editId = null) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_CLI, 'readwrite');
+      const cliStore = tx.objectStore(STORE_CLI);
+      const req = cliStore.getAll();
+      let resObj = { ok: true };
+      req.onsuccess = () => {
+        resObj = upsertContactInStore(req.result || [], cliStore, nome, whatsapp, targetType, obs, editId);
+        if (!resObj.ok) { alert(resObj.error); tx.abort(); resolve(resObj); }
+      };
+      tx.oncomplete = () => resolve(resObj);
+      tx.onerror = () => reject(tx.error);
+    });
   }
 
   async function autoExpireOldQuotes(records) {
@@ -1476,9 +1634,8 @@
 
   function buildSearchHaystack(r) {
     const partsTxt = Object.values(r.pecas || {}).map((p) => `${getPartDisplayName(p)} ${(p.reparos || []).map((x) => x.desc).join(' ')}`).join(' ');
-    return normText(`${r.numero_os || ''} ${r.id || ''} ${r.cliente.nome} ${r.cliente.whatsapp} ${normPhone(r.cliente.whatsapp)} ${r.veiculo.placa} ${r.veiculo.modelo} ${r.veiculo.cor} ${r.observacoes || ''} ${partsTxt}`);
+    return normText(`${r.numero_os || ''} ${r.numero_os_origem || ''} ${r.id || ''} ${r.cliente.nome} ${r.cliente.whatsapp} ${normPhone(r.cliente.whatsapp)} ${r.veiculo.placa} ${r.veiculo.modelo} ${r.veiculo.cor} ${r.observacoes || ''} ${partsTxt}`);
   }
-  // Correção Y12: só aplica busca por dígitos puros se a consulta NÃO contiver letras (evita placa ZZZ0009 casar com OS-0009)
   function matchesQuery(haystack, rawQuery) {
     const q = normText(rawQuery);
     if (!q) return true;
@@ -1540,7 +1697,7 @@
 
   function waLink(phone, msg) {
     const d = normPhone(phone); if (!d) return '';
-    return `https://wa.me/${d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
+    return `[https://wa.me/$](https://wa.me/$){d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
   }
 
   function findQuotesForContact(contact) {
@@ -1749,10 +1906,12 @@
   async function finalizarServico(id) {
     const r = await dbGet(STORE_OS, id); if (!r) return;
     const missing = [];
-    const aceiteValidoNoValor = r.aprovacao_status === 'aprovado' && Math.abs(clampNonNeg(r.valor_final) - clampNonNeg(r.valor_orcado)) < 0.01;
-    if (!r.assinatura && !aceiteValidoNoValor) {
+    const aceiteValidoNoDoc = r.aprovacao_status === 'aprovado'
+      && Math.abs(clampNonNeg(r.valor_final) - clampNonNeg(r.valor_orcado)) < 0.01
+      && (!r.aprovacao_fingerprint || r.aprovacao_fingerprint === getDocFingerprint(r));
+    if (!r.assinatura && !aceiteValidoNoDoc) {
       missing.push(r.aprovacao_status === 'aprovado'
-        ? '• Valor final difere do orçamento aprovado — assinatura de entrega pendente'
+        ? '• Serviço ou valor difere do orçamento aprovado — assinatura de entrega pendente'
         : '• Assinatura ou aceite digital do cliente não coletado');
     }
     const reparos = Object.values(r.pecas || {}).flatMap((p) => p.reparos || []);
@@ -1774,7 +1933,16 @@
     r.rev = (r.rev || 0) + 1;
     await dbPut(STORE_OS, r); await refreshData();
   }
-  async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; selectedLostIds.delete(id); await dbDelete(STORE_OS, id); await refreshData(); }
+  async function deleteRecord(id) {
+    if (!confirm('Apagar este registro permanentemente?')) return;
+    const r = await dbGet(STORE_OS, id);
+    if (r && r.aprovacao_token && navigator.onLine) {
+      fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(r.aprovacao_token)}.json`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'revogado' })
+      }).catch(() => {});
+    }
+    selectedLostIds.delete(id); await dbDelete(STORE_OS, id); await refreshData();
+  }
 
   // ===== MODAL OS & SELETOR RÁPIDO DE CLIENTE =====
   function fillClientFromSelect(cliId) {
@@ -1859,98 +2027,132 @@
       const nome = document.getElementById('fNome').value.trim(), whats = document.getElementById('fWhats').value.trim();
       const placa = document.getElementById('fPlaca').value.trim().toUpperCase(), modelo = document.getElementById('fModelo').value.trim();
       if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
-      if (whats && !isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número ou deixe em branco.'); return; }
 
       const editId = document.getElementById('editId').value;
-      // Correção X03: lê a versão mais recente direto do IndexedDB antes de gravar
-      const existing = editId ? await dbGet(STORE_OS, editId) : null;
-      if (editId && !existing) {
-        alert('⚠️ Esta OS foi excluída em outra aba. Feche a tela para atualizar.');
-        return;
-      }
-      if (existing && (existing.rev || 0) !== editingRev) {
+      const preExisting = editId ? await dbGet(STORE_OS, editId) : null;
+      if (editId && !preExisting) { alert('⚠️ Esta OS foi excluída em outra aba. Feche a tela para atualizar.'); return; }
+      if (preExisting && (preExisting.rev || 0) !== editingRev) {
         alert('⚠️ CONFLITO DETECTADO: Esta OS foi modificada em outra aba desde que você a abriu.\n\nA gravação foi cancelada para não sobrescrever os dados mais novos. Copie o que digitou, feche esta janela e reabra a OS atualizada.');
         return;
       }
 
-      const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
-      const valorOrcado = isSrv ? clampNonNeg(existing.valor_orcado) : clampNonNeg(document.getElementById('fValorOrcado').value);
+      // Y11: permite editar observação em OS legada com telefone antigo sem bloquear, se o telefone não foi alterado
+      const phoneChanged = !preExisting || whats !== (preExisting.cliente && preExisting.cliente.whatsapp || '');
+      if (whats && phoneChanged && !isValidPhone(whats)) {
+        alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número ou deixe em branco.');
+        return;
+      }
+
+      const isSrv = preExisting && (preExisting.status==='em_servico'||preExisting.status==='finalizado');
+      const valorOrcado = isSrv ? clampNonNeg(preExisting.valor_orcado) : clampNonNeg(document.getElementById('fValorOrcado').value);
       const valorFinal = isSrv ? clampNonNeg(document.getElementById('fValorFinal').value) : valorOrcado;
       let retroPct = isRetro ? parseFloat(document.getElementById('fRetroPct').value) : 0;
       if (isNaN(retroPct) || retroPct < 0) retroPct = 0;
       if (retroPct > 300) { alert('O acréscimo Retrô não pode ultrapassar 300%.'); return; }
 
       const dataInput = document.getElementById('fData').value || todayISO();
+      const dataEntregaInput = isSrv ? (document.getElementById('fDataEntrega').value || preExisting.data_entrega) : null;
       const candidateRec = {
         cliente: { nome, whatsapp: whats },
         veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: retroPct },
         pecas: modalPecas,
+        data_entrega: dataEntregaInput,
         valor_orcado: valorOrcado,
         valor_final: valorFinal,
         observacoes: document.getElementById('fObs').value.trim()
       };
 
-      const contentChanged = existing ? (getDocFingerprint(existing) !== getDocFingerprint(candidateRec)) : false;
-
-      let historico = (existing && Array.isArray(existing.historico_alteracoes)) ? [...existing.historico_alteracoes] : [];
+      const contentChanged = preExisting ? (getDocFingerprint(preExisting) !== getDocFingerprint(candidateRec)) : false;
+      let historico = (preExisting && Array.isArray(preExisting.historico_alteracoes)) ? [...preExisting.historico_alteracoes] : [];
       let invalidateOldSig = false;
-      if (existing && existing.status === 'finalizado' && contentChanged) {
-        const msg = `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO e teve dados alterados (cliente, veículo, serviços, observação ou valor).\n\nAo confirmar, a assinatura antiga será removida para exigir novo aceite do cliente. Continuar?`;
+
+      // Parte A #1 + S16: protege assinatura em qualquer etapa (em_servico ou finalizado) e exibe valores anterior/novo
+      if (preExisting && (preExisting.status === 'finalizado' || preExisting.assinatura) && contentChanged) {
+        const valInfo = Math.abs(Number(preExisting.valor_final) - valorFinal) > 0.009
+          ? `\nValor Final: ${fmtMoney(preExisting.valor_final)} → ${fmtMoney(valorFinal)}`
+          : `\nValor Final: ${fmtMoney(valorFinal)}`;
+        const msg = `⚠️ Atenção (${preExisting.numero_os}): Os dados do documento foram alterados.${valInfo}\n\n${preExisting.assinatura ? 'Ao confirmar, a assinatura antiga será removida para exigir novo aceite do cliente. ' : ''}Continuar?`;
         if (!confirm(msg)) return;
         if (!hasSignature) invalidateOldSig = true;
         historico.push({
           data: new Date().toISOString(),
-          valor_anterior: Number(existing.valor_final),
+          valor_anterior: Number(preExisting.valor_final),
           valor_novo: valorFinal,
-          cliente_anterior: existing.cliente.nome,
+          cliente_anterior: preExisting.cliente.nome,
           cliente_novo: nome,
-          placa_anterior: existing.veiculo.placa,
+          placa_anterior: preExisting.veiculo.placa,
           placa_nova: placa
         });
       }
 
-      const syncRes = await syncContactRecord(nome, whats, isSrv ? 'cliente' : 'orcamento');
-      if (!syncRes.ok) return;
+      const newSigDataUrl = (isSrv && hasSignature) ? sigCanvas.toDataURL('image/png') : null;
 
-      // Correção L10/L11: se o orçamento mudou após aprovação digital, invalida o aceite antigo
-      let apToken = existing ? (existing.aprovacao_token || null) : null;
-      let apStatus = existing ? (existing.aprovacao_status || null) : null;
-      let apEm = existing ? (existing.aprovacao_em || null) : null;
-      let apPor = existing ? (existing.aprovacao_por || null) : null;
-      let apFp = existing ? (existing.aprovacao_fingerprint || null) : null;
-      if (existing && !isSrv && contentChanged && (apStatus === 'aprovado' || apToken)) {
-        apToken = null; apStatus = null; apEm = null; apPor = null; apFp = null;
-      }
+      // Parte A #2: conferência de rev + gravação de OS e Contato na MESMA transação readwrite
+      const txResult = await new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_OS, STORE_CLI], 'readwrite');
+        const osStore = tx.objectStore(STORE_OS);
+        const cliStore = tx.objectStore(STORE_CLI);
+        let outcome = { ok: true };
 
-      const assinaturaFinal = isSrv
-        ? (hasSignature ? sigCanvas.toDataURL('image/png') : ((signatureCleared || invalidateOldSig) ? null : existing.assinatura))
-        : null;
+        const proceedWithWrite = (fresh) => {
+          if (editId && !fresh) { outcome = { ok: false, error: '⚠️ Esta OS foi excluída em outra aba.' }; tx.abort(); return; }
+          if (fresh && (fresh.rev || 0) !== editingRev) {
+            outcome = { ok: false, error: '⚠️ CONFLITO SIMULTÂNEO: Outra aba salvou esta OS primeiro.\n\nSeus dados continuam nesta tela para você revisar sem perder nada.' };
+            tx.abort(); return;
+          }
 
-      const rec = {
-        id: existing ? existing.id : 'OS-'+Date.now(),
-        numero_os: existing && existing.numero_os ? existing.numero_os : getNextOsNumber(),
-        rev: (existing ? (existing.rev || 0) : 0) + 1,
-        criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
-        reaberto_em: existing ? (existing.reaberto_em || null) : null,
-        data_fechamento: existing ? existing.data_fechamento : null,
-        data_entrega: isSrv ? (document.getElementById('fDataEntrega').value || existing.data_entrega) : null,
-        data_finalizacao: existing ? existing.data_finalizacao : null,
-        status: existing ? existing.status : 'orcamento',
-        aprovacao_token: apToken,
-        aprovacao_status: apStatus,
-        aprovacao_em: apEm,
-        aprovacao_por: apPor,
-        aprovacao_fingerprint: apFp,
-        cliente: candidateRec.cliente,
-        veiculo: candidateRec.veiculo,
-        pecas: candidateRec.pecas,
-        valor_orcado: candidateRec.valor_orcado,
-        valor_final: candidateRec.valor_final,
-        observacoes: candidateRec.observacoes,
-        assinatura: assinaturaFinal,
-        historico_alteracoes: historico
-      };
-      await dbPut(STORE_OS, rec); closeModal(); await refreshData();
+          const cliReq = cliStore.getAll();
+          cliReq.onsuccess = () => {
+            const cRes = upsertContactInStore(cliReq.result || [], cliStore, nome, whats, isSrv ? 'cliente' : 'orcamento');
+            if (!cRes.ok) { outcome = cRes; tx.abort(); return; }
+
+            let apToken = fresh ? (fresh.aprovacao_token || null) : null;
+            let apStatus = fresh ? (fresh.aprovacao_status || null) : null;
+            let apEm = fresh ? (fresh.aprovacao_em || null) : null;
+            let apPor = fresh ? (fresh.aprovacao_por || null) : null;
+            let apFp = fresh ? (fresh.aprovacao_fingerprint || null) : null;
+            if (fresh && !isSrv && contentChanged && (apStatus === 'aprovado' || apToken)) {
+              apToken = null; apStatus = null; apEm = null; apPor = null; apFp = null;
+            }
+
+            const assinaturaFinal = isSrv
+              ? (newSigDataUrl || ((signatureCleared || invalidateOldSig) ? null : (fresh ? fresh.assinatura : null)))
+              : null;
+
+            const rec = {
+              id: fresh ? fresh.id : ('OS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+              numero_os: fresh && fresh.numero_os ? fresh.numero_os : getNextOsNumber(),
+              rev: (fresh ? (fresh.rev || 0) : 0) + 1,
+              criado_em: dataInput + 'T12:00:00.000Z', mes_referencia: dataInput.slice(0, 7),
+              reaberto_em: fresh ? (fresh.reaberto_em || null) : null,
+              data_fechamento: fresh ? fresh.data_fechamento : null,
+              data_entrega: dataEntregaInput,
+              data_finalizacao: fresh ? fresh.data_finalizacao : null,
+              status: fresh ? fresh.status : 'orcamento',
+              aprovacao_token: apToken, aprovacao_status: apStatus, aprovacao_em: apEm, aprovacao_por: apPor, aprovacao_fingerprint: apFp,
+              cliente: candidateRec.cliente, veiculo: candidateRec.veiculo, pecas: candidateRec.pecas,
+              valor_orcado: candidateRec.valor_orcado, valor_final: candidateRec.valor_final,
+              observacoes: candidateRec.observacoes, assinatura: assinaturaFinal,
+              historico_alteracoes: historico
+            };
+            osStore.put(rec);
+          };
+        };
+
+        if (editId) {
+          const gReq = osStore.get(editId);
+          gReq.onsuccess = () => proceedWithWrite(gReq.result || null);
+        } else {
+          proceedWithWrite(null);
+        }
+
+        tx.oncomplete = () => resolve(outcome);
+        tx.onabort = () => resolve(outcome.ok ? { ok: false, error: 'Gravação interrompida.' } : outcome);
+        tx.onerror = () => reject(tx.error);
+      });
+
+      if (!txResult.ok) { alert(txResult.error); return; }
+      closeModal(); await refreshData();
     } finally {
       isSavingRecord = false;
       if (btn) btn.disabled = false;
@@ -2204,11 +2406,10 @@
   }
 
   async function runSmartBackup() {
-    // Correção X04/V27: relê os dados atualizados do banco antes de gerar o backup
     const freshRecords = await dbGetAll(STORE_OS);
     const freshContacts = await dbGetAll(STORE_CLI);
     const payload = {
-      versao: 14, exportado_em: new Date().toISOString(),
+      versao: 15, exportado_em: new Date().toISOString(),
       os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
       config: shopConfig, atendimentos: freshRecords, contatos: freshContacts
     };
@@ -2219,11 +2420,12 @@
     if (backupPref && backupPref.mode === 'cloud') {
       if (isDriveConfigured()) {
         try {
-          await uploadBackupToGoogleDrive(jsonStr);
+          await uploadBackupToGoogleDrive(payload);
           applyBackupPrefUI();
           alert(`✅ Backup sincronizado com sucesso no seu Google Drive!\nArquivo: ${DRIVE_BACKUP_NAME}`);
           return;
         } catch (err) {
+          if (err.message && err.message.includes('cancelado')) { alert(err.message); return; }
           alert('Não foi possível enviar para o Google Drive: ' + (err.message || err) + '\n\nO arquivo será baixado no aparelho por segurança.');
         }
       }
@@ -2248,41 +2450,111 @@
     a.click();
   }
 
+  // Parte B #5: Validação rigorosa (Y06-Y10)
   function validateBackupPayload(json) {
     if (!json || typeof json !== 'object' || Array.isArray(json)) return 'Arquivo de backup inválido.';
-    if (!json.versao || !Array.isArray(json.atendimentos)) return 'Estrutura de backup não reconhecida (faltam versão ou lista de atendimentos).';
+    if (!ALLOWED_BACKUP_VERSIONS.has(Number(json.versao))) return `Versão de backup não suportada (${json.versao || 'ausente'}).`;
+    if (!Array.isArray(json.atendimentos)) return 'Estrutura de backup não reconhecida (lista de atendimentos ausente).';
+
+    const seenIds = new Set();
     for (let i = 0; i < json.atendimentos.length; i++) {
       const item = json.atendimentos[i];
       if (!item || !item.id || !item.cliente || !item.cliente.nome || !item.veiculo || !item.veiculo.placa || !item.veiculo.modelo) {
         return `Ordem #${i + 1} (${item && item.id ? item.id : 'sem ID'}) está incompleta (faltam cliente ou veículo).`;
       }
-      if (Number(item.valor_orcado) < 0 || Number(item.valor_final) < 0) return `Ordem ${item.numero_os || item.id} possui valor negativo inválido.`;
+      if (seenIds.has(item.id)) return `ID duplicado encontrado no arquivo de backup: ${item.id}.`;
+      seenIds.add(item.id);
+
+      const st = item.status || 'orcamento';
+      if (!ALLOWED_STATUSES.has(st)) return `Ordem ${item.numero_os || item.id} possui status inválido: "${st}".`;
+
+      const vo = parseStrictMoney(item.valor_orcado);
+      const vf = parseStrictMoney(item.valor_final);
+      if (isNaN(vo) || isNaN(vf)) return `Ordem ${item.numero_os || item.id} possui valor numérico inválido.`;
+      item.valor_orcado = vo;
+      item.valor_final = vf;
+
       for (const p of Object.values(item.pecas || {})) {
-        for (const rep of (p.reparos || [])) { if (Number(rep.valor) < 0) return `Ordem ${item.numero_os || item.id} possui reparo com valor negativo.`; }
+        for (const rep of (p.reparos || [])) {
+          const rv = parseStrictMoney(rep.valor);
+          if (isNaN(rv)) return `Ordem ${item.numero_os || item.id} possui reparo com valor inválido.`;
+          rep.valor = rv;
+        }
+      }
+    }
+
+    if (json.contatos !== undefined) {
+      if (!Array.isArray(json.contatos)) return 'Lista de contatos inválida no arquivo.';
+      for (let i = 0; i < json.contatos.length; i++) {
+        const c = json.contatos[i];
+        if (!c || !c.id || !c.nome) return `Contato #${i + 1} no backup está sem ID ou nome.`;
       }
     }
     return null;
   }
 
+  // Parte B #5 e #6: Prévia (B10, B11, G15) + Transação Atômica com STORE_META (R12)
   async function applyBackupJson(json) {
     const err = validateBackupPayload(json);
     if (err) { alert('❌ Backup recusado: ' + err); return; }
+
+    const currentOs = await dbGetAll(STORE_OS);
+    const currentById = new Map(currentOs.map((r) => [r.id, r]));
+    const currentByNum = new Map(currentOs.filter((r) => r.numero_os).map((r) => [r.numero_os, r]));
+
+    let maxSeq = Math.max(parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0, Number(json.os_seq) || 0);
+    const preparedOs = [];
+    let countNew = 0, countUpd = 0, countRenumbered = 0, countReopenFin = 0;
+
+    for (const rawItem of json.atendimentos) {
+      const item = JSON.parse(JSON.stringify(rawItem));
+      const existingSameId = currentById.get(item.id);
+      if (existingSameId) {
+        countUpd++;
+        if (existingSameId.status === 'finalizado' && (item.status !== 'finalizado' || Math.abs(existingSameId.valor_final - item.valor_final) > 0.009)) {
+          countReopenFin++;
+        }
+      } else {
+        countNew++;
+        // B10: conflito de numero_os com ID diferente
+        if (item.numero_os && currentByNum.has(item.numero_os) && currentByNum.get(item.numero_os).id !== item.id) {
+          item.numero_os_origem = item.numero_os;
+          maxSeq++;
+          item.numero_os = 'OS-' + String(maxSeq).padStart(4, '0');
+          countRenumbered++;
+        }
+      }
+      if (item.numero_os && /^OS-(\d+)$/.test(item.numero_os)) {
+        const n = parseInt(item.numero_os.replace('OS-', ''), 10);
+        if (n > maxSeq) maxSeq = n;
+      }
+      preparedOs.push(item);
+    }
+
+    if (currentOs.length > 0 && (countReopenFin > 0 || countRenumbered > 0)) {
+      const warnMsg = `Resumo da mesclagem de backup:\n• ${countNew} nova(s) OS\n• ${countUpd} OS atualizada(s)` +
+        (countRenumbered ? `\n• ${countRenumbered} OS renumerada(s) por conflito de número` : '') +
+        (countReopenFin ? `\n• ⚠️ ATENÇÃO: ${countReopenFin} OS finalizada(s) será(ão) reaberta(s) ou terá(ão) valor alterado!` : '') +
+        `\n\nDeseja continuar a restauração?`;
+      if (!confirm(warnMsg)) return;
+    }
+
     await new Promise((resolve, reject) => {
-      const tx = db.transaction([STORE_OS, STORE_CLI], 'readwrite');
-      const osStore = tx.objectStore(STORE_OS), cliStore = tx.objectStore(STORE_CLI);
-      for (const item of json.atendimentos) osStore.put(item);
-      for (const cli of (json.contatos || [])) { if (cli && cli.id) cliStore.put(cli); }
+      const tx = db.transaction([STORE_OS, STORE_CLI, STORE_META], 'readwrite');
+      const osStore = tx.objectStore(STORE_OS), cliStore = tx.objectStore(STORE_CLI), metaStore = tx.objectStore(STORE_META);
+      for (const item of preparedOs) osStore.put(item);
+      for (const cli of (json.contatos || [])) cliStore.put(cli);
+      // R12: grava metadados de recuperação na mesma transação
+      metaStore.put({ id: 'pending_restore', config: json.config || null, os_seq: maxSeq });
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error || new Error('Falha ao gravar backup no banco local.'));
     });
-    if (json.config) { shopConfig = json.config; localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig)); applyShopConfigUI(); }
-    if (json.os_seq) {
-      const cur = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
-      localStorage.setItem(SEQ_KEY, String(Math.max(cur, Number(json.os_seq) || 0)));
-    }
+
+    await recoverPendingRestore();
+    if (shopConfig) applyShopConfigUI();
     await ensureSequentialNumbers();
     if (!Array.isArray(json.contatos)) await migrateContactsFromOS();
-    alert(`Backup restaurado com sucesso! (${json.atendimentos.length} OS importadas)`);
+    alert(`Backup restaurado com sucesso! (${preparedOs.length} OS processadas)`);
     await refreshData();
   }
 
@@ -2307,17 +2579,19 @@
   }
   async function resetAllData() {
     if (!confirm('ATENÇÃO: Isso vai apagar TODOS os orçamentos, serviços, listas de contatos, numeração e cadastro da oficina. Deseja continuar?')) return;
-    await dbClear(STORE_OS); await dbClear(STORE_CLI);
+    await dbClear(STORE_OS); await dbClear(STORE_CLI); await dbClear(STORE_META);
     localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(BACKUP_PREF_KEY);
     localStorage.removeItem(SEQ_KEY); localStorage.removeItem(MIGRATED_KEY);
     shopConfig = null; backupPref = null; pcDirHandle = null; gdriveAccessToken = null;
     await refreshData(); openSetupModal(true);
   }
 
-  // ===== INICIALIZAÇÃO (SOMENTE QUANDO NÃO FOR LINK DE CLIENTE) =====
+  // ===== INICIALIZAÇÃO =====
   if (!approvalTokenParam) {
     loadShopConfig();
     openDB().then(async () => {
+      await recoverPendingRestore();
+      loadShopConfig();
       if (!localStorage.getItem(MIGRATED_KEY)) await migrateContactsFromOS();
       await refreshData();
       syncPendingApprovals(false);
