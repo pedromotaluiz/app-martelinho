@@ -54,6 +54,7 @@
     .badge-orc{background:rgba(212,175,55,.16);color:var(--gold-l)}.badge-srv{background:rgba(245,158,11,.18);color:#fbbf24}
     .badge-fin{background:rgba(34,197,94,.16);color:var(--green)}.badge-per{background:rgba(239,68,68,.16);color:var(--red)}
     .badge-retro{background:rgba(212,175,55,.22);color:var(--gold-l);border:1px solid rgba(212,175,55,.5)}
+    .os-tag{display:inline-block;background:rgba(255,255,255,.08);border:1px solid var(--surface-2);color:var(--gold-l);font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:middle}
     .queue-num{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#0b0b0d;font-weight:900;font-size:11px;min-width:24px;height:22px;padding:0 6px;border-radius:6px;margin-right:6px;vertical-align:middle}
     .deadline-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;margin:8px 0;font-size:12px;font-weight:700}
     .dl-late{background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.55);color:#fca5a5}
@@ -76,7 +77,7 @@
     .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
     .kpi-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
     .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-    .kpi-val{font-size:22px;font-weight:800;margin-top:4px}.kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+    .kpi-val{font-size:20px;font-weight:800;margin-top:4px}.kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
     table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
     th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border)}th{color:var(--gold-l);font-weight:600}
     .modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);overflow-y:auto;padding:12px}
@@ -174,7 +175,7 @@
   <!-- ABA 1: ORÇAMENTOS -->
   <section id="tab-orcamentos" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar placa, cliente ou telefone..." oninput="renderLists()" />
+      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar nº OS, placa, cliente, obs..." oninput="renderLists()" />
       <button class="btn btn-primary" onclick="openModal()">+ Novo Orçamento</button>
     </div>
     <div class="chips">
@@ -194,10 +195,10 @@
     <div id="listOrcamentos"></div>
   </section>
 
-  <!-- ABA 2: SERVIÇOS (FILA ORDENADA POR PRAZO DE ENTREGA) -->
+  <!-- ABA 2: SERVIÇOS -->
   <section id="tab-servicos" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchSrv" placeholder="Buscar placa ou cliente..." oninput="renderLists()" />
+      <input type="text" class="search-input" id="searchSrv" placeholder="Buscar nº OS, placa, cliente, obs..." oninput="renderLists()" />
     </div>
     <div class="chips">
       <div class="chip active" data-filter-srv="em_servico" onclick="setSrvFilter('em_servico', this)">Fila a Fazer (Prazo)</div>
@@ -210,7 +211,7 @@
   <!-- ABA 3: CLIENTES -->
   <section id="tab-clientes" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchCli" placeholder="Buscar cliente por nome ou WhatsApp..." oninput="renderClientes()" />
+      <input type="text" class="search-input" id="searchCli" placeholder="Buscar cliente por nome, WhatsApp ou obs..." oninput="renderClientes()" />
       <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
     </div>
     <div class="card-sub" style="margin-bottom:12px;">
@@ -237,20 +238,25 @@
         <div class="kpi-sub" id="kpiContagem">0 fechados de 0 orçados</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-label">Faturamento Final</div>
+        <div class="kpi-label">Faturamento Realizado</div>
         <div class="kpi-val" id="kpiFaturamento" style="color:var(--green);">R$ 0,00</div>
-        <div class="kpi-sub" id="kpiOrcadoBase">Orçado base: R$ 0,00</div>
+        <div class="kpi-sub" id="kpiOrcadoBase">Apenas serviços finalizados</div>
       </div>
-      <div class="kpi-box" style="grid-column:span 2;">
-        <div class="kpi-label">Comparativo Orçado vs. Final (Serviços Fechados)</div>
+      <div class="kpi-box">
+        <div class="kpi-label">Em Andamento (Previsão)</div>
+        <div class="kpi-val" id="kpiEmAndamento" style="color:var(--yellow);">R$ 0,00</div>
+        <div class="kpi-sub" id="kpiAndamentoCount">0 serviço(s) na fila</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Orçado vs. Final (Realizado)</div>
         <div class="kpi-val" id="kpiDiferenca">R$ 0,00 (0%)</div>
-        <div class="kpi-sub">Diferença líquida entre o orçamento aprovado e o valor final cobrado</div>
+        <div class="kpi-sub">Diferença líquida nos finalizados</div>
       </div>
     </div>
     <div class="card">
       <div class="card-title" style="margin-bottom:6px;">Histórico Consolidado</div>
       <div style="overflow-x:auto;">
-        <table><thead><tr><th>Período</th><th>Orç.</th><th>Fech.</th><th>Efetiv.</th><th>Final (R$)</th><th>Dif.</th></tr></thead><tbody id="adminTableBody"></tbody></table>
+        <table><thead><tr><th>Período</th><th>Orç.</th><th>Fech.</th><th>Efetiv.</th><th>Realizado</th><th>Em And.</th><th>Dif.</th></tr></thead><tbody id="adminTableBody"></tbody></table>
       </div>
     </div>
   </section>
@@ -269,7 +275,7 @@
     </div>
     <div class="card">
       <div class="card-title">Backup Universal (.json)</div>
-      <div class="card-sub" style="margin-bottom:12px;">Inclui orçamentos, serviços, listas de contatos e dados da oficina.</div>
+      <div class="card-sub" style="margin-bottom:12px;">Inclui orçamentos, serviços, fotos, assinaturas, listas de contatos, numeração OS e dados da oficina.</div>
       <div class="card-actions">
         <button class="btn btn-primary" onclick="exportBackup()">⬇️ Baixar Backup (.json)</button>
         <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
@@ -288,7 +294,7 @@
   </section>
 </main>
 
-<!-- MODAL EFETIVAR SERVIÇO (DEFINE PRAZO DE ENTREGA) -->
+<!-- MODAL EFETIVAR SERVIÇO -->
 <div class="modal-overlay top-layer" id="efetivarModal">
   <div class="modal-box" style="max-width:460px;margin-top:40px;">
     <div class="modal-top">
@@ -300,14 +306,8 @@
     </div>
     <input type="hidden" id="efetivarOsId" />
     <div class="form-grid">
-      <div>
-        <label>Prazo em dias</label>
-        <input type="number" id="efPrazoDias" min="0" max="180" value="3" oninput="syncDateFromDays()" />
-      </div>
-      <div>
-        <label>Data Prevista de Entrega *</label>
-        <input type="date" id="efDataEntrega" oninput="syncDaysFromDate()" />
-      </div>
+      <div><label>Prazo em dias</label><input type="number" id="efPrazoDias" min="0" max="180" value="3" oninput="syncDateFromDays()" /></div>
+      <div><label>Data Prevista de Entrega *</label><input type="date" id="efDataEntrega" oninput="syncDaysFromDate()" /></div>
     </div>
     <div class="card-sub" style="margin-bottom:14px;">
       O serviço entrará na fila de <strong>Serviços</strong> ordenado pelo menor prazo restante, e o contato será movido para <strong>Clientes</strong>.
@@ -350,12 +350,12 @@
     <div class="form-grid">
       <div><label>Nome da Oficina *</label><input id="cNomeOficina" placeholder="Ex: Martelinho de Ouro" /></div>
       <div><label>Proprietário / Responsável *</label><input id="cResponsavel" placeholder="Ex: Vinicius Langer" /></div>
-      <div><label>CNPJ ou CPF *</label><input id="cCnpj" placeholder="00.000.000/0001-00" /></div>
-      <div><label>Contato WhatsApp *</label><input id="cWhatsapp" placeholder="(51) 99682-5301" /></div>
+      <div><label>CNPJ ou CPF válido *</label><input id="cCnpj" placeholder="00.000.000/0001-00" /></div>
+      <div><label>Contato WhatsApp (DDD + número) *</label><input id="cWhatsapp" placeholder="(51) 99682-5301" /></div>
       <div><label>Endereço (Rua e Número) *</label><input id="cEndereco" placeholder="Ex: Av. do Riacho, 688" /></div>
       <div><label>Bairro</label><input id="cBairro" placeholder="Ex: Centro" /></div>
       <div><label>Cidade / UF *</label><input id="cCidade" placeholder="Ex: Torres/RS" /></div>
-      <div><label>CEP *</label><input id="cCep" placeholder="95560-000" /></div>
+      <div><label>CEP (8 dígitos) *</label><input id="cCep" placeholder="95560-000" /></div>
       <div><label>Instagram (opcional)</label><input id="cInstagram" placeholder="Ex: @viniciusvica" /></div>
       <div><label>Facebook / Site (opcional)</label><input id="cFacebook" placeholder="Ex: vinicius.vica.3" /></div>
     </div>
@@ -376,7 +376,7 @@
     <div class="section-title">1. Cliente e Veículo</div>
     <div class="form-grid">
       <div><label>Nome do Cliente *</label><input id="fNome" placeholder="Ex: João Silva" /></div>
-      <div><label>WhatsApp</label><input id="fWhats" placeholder="(51) 99999-9999" /></div>
+      <div><label>WhatsApp (DDD + número)</label><input id="fWhats" placeholder="(51) 99999-9999" /></div>
       <div><label>Placa *</label><input id="fPlaca" placeholder="ABC1D23" style="text-transform:uppercase" /></div>
       <div><label>Modelo / Marca *</label><input id="fModelo" placeholder="Ex: Mustang / Corolla" /></div>
       <div><label>Cor</label><input id="fCor" placeholder="Ex: Preto" /></div>
@@ -391,7 +391,7 @@
       <button type="button" class="retro-toggle" id="btnRetro" onclick="toggleRetro()"><span id="retroIcon">⬜</span> Retrô (Lataria Antiga / Espessa)</button>
       <div class="retro-pct-wrap" id="retroPctWrap">
         <span style="font-size:12px;color:var(--gold-l);font-weight:600;">Acréscimo (%):</span>
-        <input type="number" id="fRetroPct" min="0" max="300" step="1" value="30" oninput="recalcTotalFromParts()" />
+        <input type="number" id="fRetroPct" min="0" max="300" step="1" value="30" oninput="sanitizeNonNegInput(this);recalcTotalFromParts()" />
         <span style="font-size:12px;color:var(--gold-l);font-weight:700;">%</span>
       </div>
     </div>
@@ -424,16 +424,16 @@
     <div class="form-grid">
       <div>
         <label>Valor Orçado Total (R$)</label>
-        <input type="number" step="0.01" id="fValorOrcado" readonly style="opacity:.9;font-weight:700;" />
+        <input type="number" step="0.01" min="0" id="fValorOrcado" readonly style="opacity:.9;font-weight:700;" />
         <small id="retroBreakdownText" style="font-size:11px;color:var(--gold-l);display:block;margin-top:4px;"></small>
       </div>
       <div id="wrapValorFinal" style="display:none;">
         <label>Valor Final Cobrado (R$) — Editável</label>
-        <input type="number" step="0.01" id="fValorFinal" oninput="updateLiveDiff()" />
+        <input type="number" step="0.01" min="0" id="fValorFinal" oninput="sanitizeNonNegInput(this);updateLiveDiff()" />
         <small id="liveDiffText" style="font-size:11px;display:block;margin-top:4px;"></small>
       </div>
     </div>
-    <div style="margin-bottom:10px;"><label>Observações Gerais</label><textarea id="fObs" rows="2" placeholder="Prazo de entrega, observações..."></textarea></div>
+    <div style="margin-bottom:10px;"><label>Observações Gerais</label><textarea id="fObs" rows="2" placeholder="Prazo de entrega, granizo, observações..."></textarea></div>
     <div id="wrapAssinatura" style="display:none;">
       <div class="section-title"><span>4. Assinatura do Cliente (Entrega)</span><button class="btn btn-sm btn-outline" type="button" onclick="clearSignature()">Limpar</button></div>
       <canvas id="sigCanvas" width="600" height="145"></canvas>
@@ -473,6 +473,36 @@
 
 <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+  // ===== UTILITÁRIOS DE SEGURANÇA, TEXTO E VALIDAÇÃO =====
+  const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const normPhone = (p) => String(p || '').replace(/\D/g, '');
+  const escAttr = (s) => String(s || '').replace(/&/g,'&').replace(/"/g,'"').replace(/'/g,''').replace(/</g,'<').replace(/>/g,'>');
+  const clampNonNeg = (v) => { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; };
+  function sanitizeNonNegInput(el) { if (parseFloat(el.value) < 0) el.value = 0; }
+
+  const isRepeatedDigits = (d) => /^(\d)\1+$/.test(d);
+  function isValidCEP(str) { const d = normPhone(str); return d.length === 8 && !isRepeatedDigits(d); }
+  function isValidPhone(str) { const d = normPhone(str); return (d.length === 10 || d.length === 11) && !isRepeatedDigits(d); }
+  function isValidCPF(str) {
+    const d = normPhone(str);
+    if (d.length !== 11 || isRepeatedDigits(d)) return false;
+    let sum = 0; for (let i = 0; i < 9; i++) sum += Number(d[i]) * (10 - i);
+    let r = (sum * 10) % 11; if (r === 10) r = 0; if (r !== Number(d[9])) return false;
+    sum = 0; for (let i = 0; i < 10; i++) sum += Number(d[i]) * (11 - i);
+    r = (sum * 10) % 11; if (r === 10) r = 0; return r === Number(d[10]);
+  }
+  function isValidCNPJ(str) {
+    const d = normPhone(str);
+    if (d.length !== 14 || isRepeatedDigits(d)) return false;
+    const calc = (len) => {
+      let sum = 0, pos = len - 7;
+      for (let i = len; i >= 1; i--) { sum += Number(d[len - i]) * pos--; if (pos < 2) pos = 9; }
+      const r = sum % 11; return r < 2 ? 0 : 11 - r;
+    };
+    return calc(12) === Number(d[12]) && calc(13) === Number(d[13]);
+  }
+  function isValidDoc(str) { return isValidCPF(str) || isValidCNPJ(str); }
 
   // ===== LOGOTIPO OFICIAL =====
   function getOfficialLogoSVG(uid = 'm') {
@@ -521,10 +551,16 @@
   document.getElementById('hdrLogoSlot').innerHTML = getOfficialLogoSVG('hdr');
   document.getElementById('homeLogoSlot').innerHTML = getOfficialLogoSVG('home');
 
-  // ===== CONFIGURAÇÃO DA OFICINA =====
+  // ===== CONFIGURAÇÃO DA OFICINA & SEQUÊNCIA OS =====
   const CONFIG_KEY = 'oficina_shop_config_v2';
+  const SEQ_KEY = 'oficina_os_seq_v1';
   let shopConfig = null;
   function loadShopConfig() { try { shopConfig = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null'); } catch { shopConfig = null; } }
+  function getNextOsNumber() {
+    const next = (parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0) + 1;
+    localStorage.setItem(SEQ_KEY, String(next));
+    return 'OS-' + String(next).padStart(4, '0');
+  }
   function applyShopConfigUI() {
     if (!shopConfig) return;
     document.title = `${shopConfig.nomeOficina} — Sistema OS`;
@@ -532,7 +568,7 @@
     document.getElementById('homeShopSub').textContent = `${shopConfig.responsavel} • ${shopConfig.cidade}`;
     const endFull = `${shopConfig.endereco}${shopConfig.bairro ? ' • ' + shopConfig.bairro : ''} • ${shopConfig.cidade}`;
     document.getElementById('homeAddressText').textContent = `📍 ${endFull}`;
-    document.getElementById('configSummaryText').innerHTML = `<strong>${shopConfig.nomeOficina}</strong> (${shopConfig.responsavel})<br/>CNPJ/CPF: ${shopConfig.cnpj} • WhatsApp: ${shopConfig.whatsapp}<br/>${endFull} • CEP: ${shopConfig.cep}${(shopConfig.instagram || shopConfig.facebook) ? `<br/>Redes: ${[shopConfig.instagram, shopConfig.facebook].filter(Boolean).join(' • ')}` : ''}`;
+    document.getElementById('configSummaryText').innerHTML = `<strong>${escAttr(shopConfig.nomeOficina)}</strong> (${escAttr(shopConfig.responsavel)})<br/>CNPJ/CPF: ${escAttr(shopConfig.cnpj)} • WhatsApp: ${escAttr(shopConfig.whatsapp)}<br/>${escAttr(endFull)} • CEP: ${escAttr(shopConfig.cep)}${(shopConfig.instagram || shopConfig.facebook) ? `<br/>Redes: ${escAttr([shopConfig.instagram, shopConfig.facebook].filter(Boolean).join(' • '))}` : ''}`;
   }
   function openSetupModal(mandatory = false) {
     document.getElementById('btnCloseSetup').style.display = mandatory ? 'none' : 'inline-flex';
@@ -556,9 +592,12 @@
       instagram: document.getElementById('cInstagram').value.trim(),
       facebook: document.getElementById('cFacebook').value.trim()
     };
-    if (!cfg.nomeOficina || !cfg.responsavel || !cfg.cnpj || !cfg.whatsapp || !cfg.endereco || !cfg.cidade || !cfg.cep) {
-      alert('Preencha todos os campos obrigatórios (*) para sair completo no PDF.'); return;
+    if (!cfg.nomeOficina || !cfg.responsavel || !cfg.endereco || !cfg.cidade) {
+      alert('Preencha Nome da Oficina, Responsável, Endereço e Cidade/UF.'); return;
     }
+    if (!isValidDoc(cfg.cnpj)) { alert('CNPJ ou CPF inválido. Informe um documento válido (sem números zerados ou repetidos).'); return; }
+    if (!isValidPhone(cfg.whatsapp)) { alert('WhatsApp inválido. Informe DDD + número com 10 ou 11 dígitos válidos.'); return; }
+    if (!isValidCEP(cfg.cep)) { alert('CEP inválido. Informe um CEP com 8 dígitos válidos.'); return; }
     shopConfig = cfg; localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); applyShopConfigUI(); closeSetupModal();
   }
 
@@ -593,20 +632,69 @@
   const fmtDate = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '-';
   const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const addDaysISO = (days) => { const d = new Date(); d.setDate(d.getDate() + Number(days || 0)); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-  const normPhone = (p) => String(p || '').replace(/\D/g, '');
-  const normName = (n) => String(n || '').trim().toLowerCase();
 
-  // Cálculo de dias restantes para entrega
   function getDeadlineInfo(dataEntrega) {
     if (!dataEntrega) return { days: 9999, cls: 'dl-soon', label: 'Sem prazo definido' };
-    const t = new Date(todayISO() + 'T00:00:00');
-    const e = new Date(dataEntrega.slice(0, 10) + 'T00:00:00');
+    const t = new Date(todayISO() + 'T00:00:00'), e = new Date(dataEntrega.slice(0, 10) + 'T00:00:00');
     const diffDays = Math.round((e - t) / 86400000);
     if (diffDays < 0) return { days: diffDays, cls: 'dl-late', label: `🚨 ATRASADO há ${Math.abs(diffDays)} dia(s)` };
     if (diffDays === 0) return { days: 0, cls: 'dl-today', label: `⏰ ENTREGA HOJE!` };
     if (diffDays === 1) return { days: 1, cls: 'dl-today', label: `⚠️ Falta 1 dia (Amanhã)` };
     if (diffDays <= 3) return { days: diffDays, cls: 'dl-soon', label: `⏳ Faltam ${diffDays} dias` };
     return { days: diffDays, cls: 'dl-ok', label: `📅 Faltam ${diffDays} dias` };
+  }
+
+  // ===== MIGRAÇÃO DE NUMERAÇÃO OS E CLIENTES ANTIGOS =====
+  async function ensureSequentialNumbers() {
+    const recs = (await dbGetAll(STORE_OS)).sort((a, b) => (a.criado_em || '').localeCompare(b.criado_em || ''));
+    let maxSeq = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
+    recs.forEach((r) => {
+      if (r.numero_os && /^OS-(\d+)$/.test(r.numero_os)) {
+        const n = parseInt(r.numero_os.replace('OS-', ''), 10);
+        if (n > maxSeq) maxSeq = n;
+      }
+    });
+    localStorage.setItem(SEQ_KEY, String(maxSeq));
+    for (const r of recs) {
+      if (!r.numero_os) {
+        r.numero_os = getNextOsNumber();
+        await dbPut(STORE_OS, r);
+      }
+    }
+  }
+
+  async function migrateContactsFromOS() {
+    const recs = await dbGetAll(STORE_OS);
+    const contacts = await dbGetAll(STORE_CLI);
+    for (const r of recs) {
+      if (!r.cliente || !r.cliente.nome) continue;
+      const isCli = r.status === 'em_servico' || r.status === 'finalizado';
+      const targetType = isCli ? 'cliente' : 'orcamento';
+      const phoneDigits = normPhone(r.cliente.whatsapp);
+      const nameNorm = normText(r.cliente.nome);
+
+      let match = phoneDigits ? contacts.find((c) => normPhone(c.whatsapp) === phoneDigits) : null;
+      if (!match) match = contacts.find((c) => normText(c.nome) === nameNorm);
+
+      if (match) {
+        let changed = false;
+        if (targetType === 'cliente' && match.tipo !== 'cliente') { match.tipo = 'cliente'; changed = true; }
+        if (phoneDigits && !normPhone(match.whatsapp)) { match.whatsapp = r.cliente.whatsapp; changed = true; }
+        if (changed) { match.atualizado_em = new Date().toISOString(); await dbPut(STORE_CLI, match); }
+      } else {
+        const novo = {
+          id: 'CLI-' + Date.now() + Math.random().toString(16).slice(2, 6),
+          nome: r.cliente.nome.trim(),
+          whatsapp: (r.cliente.whatsapp || '').trim(),
+          tipo: targetType,
+          obs: '',
+          criado_em: r.criado_em || new Date().toISOString(),
+          atualizado_em: new Date().toISOString()
+        };
+        contacts.push(novo);
+        await dbPut(STORE_CLI, novo);
+      }
+    }
   }
 
   // ===== REGRA DE CONTATOS =====
@@ -618,7 +706,7 @@
     if (phoneDigits) {
       const samePhone = contacts.find((c) => normPhone(c.whatsapp) === phoneDigits && c.id !== editId);
       if (samePhone) {
-        if (normName(samePhone.nome) !== normName(cleanName)) {
+        if (normText(samePhone.nome) !== normText(cleanName)) {
           alert(`⚠️ Este número de contato (${cleanWhats}) já está cadastrado no cliente:\n\n"${samePhone.nome}"\n\nNão é possível cadastrar outro nome com o mesmo número.`);
           return { ok: false, conflict: samePhone };
         }
@@ -638,7 +726,7 @@
         await dbPut(STORE_CLI, existing); return { ok: true, contact: existing };
       }
     }
-    const sameName = contacts.find((c) => normName(c.nome) === normName(cleanName));
+    const sameName = contacts.find((c) => normText(c.nome) === normText(cleanName));
     if (sameName && (!phoneDigits || !normPhone(sameName.whatsapp))) {
       if (phoneDigits) sameName.whatsapp = cleanWhats;
       if (targetType === 'cliente') sameName.tipo = 'cliente';
@@ -691,9 +779,10 @@
 
   function getPartsTotals() {
     let baseSum = 0;
-    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum += parseFloat(r.valor) || 0; }));
-    const pct = isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0;
-    return { baseSum, pct, acrescimo: baseSum * (pct / 100), total: baseSum + baseSum * (pct / 100) };
+    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum += clampNonNeg(r.valor); }));
+    const pct = isRetro ? clampNonNeg(document.getElementById('fRetroPct').value) : 0;
+    const acrescimo = baseSum * (pct / 100);
+    return { baseSum, pct, acrescimo, total: baseSum + acrescimo };
   }
 
   function toggleRetro(forceState = null, silent = false) {
@@ -701,6 +790,10 @@
     document.getElementById('btnRetro').classList.toggle('on', isRetro);
     document.getElementById('retroIcon').textContent = isRetro ? '✅' : '⬜';
     document.getElementById('retroPctWrap').classList.toggle('show', isRetro);
+    if (isRetro) {
+      const inp = document.getElementById('fRetroPct');
+      if (!inp.value || parseFloat(inp.value) <= 0) inp.value = 30;
+    }
     if (!silent) recalcTotalFromParts();
   }
 
@@ -778,8 +871,8 @@
     document.getElementById('carSvgContainer').innerHTML = `<svg viewBox="0 0 460 205"><text x="230" y="14" fill="rgba(212,175,55,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">${bL}${isRetro?' (RETRÔ)':''} • ${sL}</text>${bgG}${hotspots}</svg>`;
     const entries = Object.values(modalPecas).filter((p) => p.reparos && p.reparos.length > 0);
     document.getElementById('partSummaryList').innerHTML = !entries.length ? '' : entries.map((p) => {
-      const tot = p.reparos.reduce((s, r) => s + Number(r.valor || 0), 0), done = p.reparos.every((r) => !!r.fotoDepois);
-      return `<div class="part-pill ${done?'done':''}" onclick="openPartModal('${p.id}','${p.nome}')">${p.nome}: ${p.reparos.length} rep. (${fmtMoney(tot)})</div>`;
+      const tot = p.reparos.reduce((s, r) => s + clampNonNeg(r.valor), 0), done = p.reparos.every((r) => !!r.fotoDepois);
+      return `<div class="part-pill ${done?'done':''}" onclick="openPartModal('${p.id}','${p.nome}')">${escAttr(p.nome)}: ${p.reparos.length} rep. (${fmtMoney(tot)})</div>`;
     }).join('');
   }
   function setBodyType(t, el) { currentBodyType = t; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
@@ -806,10 +899,15 @@
   function toggleReparoFlag(i, f) { modalPecas[activePartId].reparos[i][f] = !modalPecas[activePartId].reparos[i][f]; renderPartReparos(); }
   function changeReparoQtd(i, d) { const r = modalPecas[activePartId].reparos[i]; r.qtd = Math.max(1, (Number(r.qtd)||1)+d); renderPartReparos(); }
   async function handleReparoPhoto(e, i, f) { const file = e.target.files[0]; if (!file) return; modalPecas[activePartId].reparos[i][f] = await compressImage(file); renderPartReparos(); }
+  function onReparoValInput(idx, el) {
+    sanitizeNonNegInput(el);
+    modalPecas[activePartId].reparos[idx].valor = el.value === '' ? '' : clampNonNeg(el.value);
+    updatePartTotalHeader();
+  }
 
   function renderPartReparos() {
     const list = modalPecas[activePartId].reparos, isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
-    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(list.reduce((s, r) => s + (parseFloat(r.valor)||0), 0))}`;
+    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(list.reduce((s, r) => s + clampNonNeg(r.valor), 0))}`;
     const cont = document.getElementById('partReparosContainer');
     if (!list.length) { cont.innerHTML = `<div class="empty">Nenhum reparo nesta peça.</div>`; return; }
     cont.innerHTML = list.map((r, idx) => `
@@ -819,8 +917,8 @@
           <button type="button" class="btn btn-sm btn-red" onclick="modalPecas[activePartId].reparos.splice(${idx},1);renderPartReparos();">🗑️ Remover</button>
         </div>
         <div class="form-grid" style="margin-bottom:8px;">
-          <div><label>Descrição</label><input type="text" placeholder="Ex: Amassado no vinco" value="${r.desc}" oninput="modalPecas[activePartId].reparos[${idx}].desc=this.value"/></div>
-          <div><label>Valor (R$)</label><input type="number" step="0.01" placeholder="0,00" value="${r.valor}" oninput="modalPecas[activePartId].reparos[${idx}].valor=this.value;updatePartTotalHeader();"/></div>
+          <div><label>Descrição</label><input type="text" placeholder="Ex: Amassado no vinco" value="${escAttr(r.desc)}" oninput="modalPecas[activePartId].reparos[${idx}].desc=this.value"/></div>
+          <div><label>Valor (R$)</label><input type="number" step="0.01" min="0" placeholder="0,00" value="${escAttr(r.valor)}" oninput="onReparoValInput(${idx}, this)"/></div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
           <span style="font-size:12px;color:var(--muted);">Qtd. pontos:</span>
@@ -835,12 +933,12 @@
           <button type="button" class="toggle-btn ${r.pintar?'on':''}" onclick="toggleReparoFlag(${idx},'pintar')">${r.pintar?'✅':'⬜'} Precisa pintar</button>
         </div>
         <div class="photo-pair">
-          <div class="photo-slot"><small style="color:var(--muted)">FOTO ANTES</small>${r.fotoAntes?`<img src="${r.fotoAntes}"/>`:''}<label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📷 ${r.fotoAntes?'Trocar':'Câmera (Antes)'}<input type="file" accept="image/*" capture="environment" onchange="handleReparoPhoto(event,${idx},'fotoAntes')"/></label></div>
-          <div class="photo-slot" style="${!isSrv?'opacity:.45':''}"><small style="color:var(--muted)">FOTO DEPOIS</small>${r.fotoDepois?`<img src="${r.fotoDepois}"/>`:''}${isSrv?`<label class="btn btn-sm btn-green" style="margin:0;cursor:pointer;">📷 ${r.fotoDepois?'Trocar':'Câmera (Depois)'}<input type="file" accept="image/*" capture="environment" onchange="handleReparoPhoto(event,${idx},'fotoDepois')"/></label>`:`<small style="font-size:11px;color:var(--muted)">Libera após efetivar</small>`}</div>
+          <div class="photo-slot"><small style="color:var(--muted)">FOTO ANTES</small>${r.fotoAntes?`<img src="${r.fotoAntes}"/>`:''}<label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📷 ${r.fotoAntes?'Trocar':'Foto (Antes)'}<input type="file" accept="image/*" onchange="handleReparoPhoto(event,${idx},'fotoAntes')"/></label></div>
+          <div class="photo-slot" style="${!isSrv?'opacity:.45':''}"><small style="color:var(--muted)">FOTO DEPOIS</small>${r.fotoDepois?`<img src="${r.fotoDepois}"/>`:''}${isSrv?`<label class="btn btn-sm btn-green" style="margin:0;cursor:pointer;">📷 ${r.fotoDepois?'Trocar':'Foto (Depois)'}<input type="file" accept="image/*" onchange="handleReparoPhoto(event,${idx},'fotoDepois')"/></label>`:`<small style="font-size:11px;color:var(--muted)">Libera após efetivar</small>`}</div>
         </div>
       </div>`).join('');
   }
-  function updatePartTotalHeader() { document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(modalPecas[activePartId].reparos.reduce((s, r) => s + (parseFloat(r.valor)||0), 0))}`; }
+  function updatePartTotalHeader() { document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(modalPecas[activePartId].reparos.reduce((s, r) => s + clampNonNeg(r.valor), 0))}`; }
 
   function recalcTotalFromParts() {
     const t = getPartsTotals();
@@ -850,7 +948,7 @@
     else {
       const delta = t.total - lastPartsTotal;
       if (Math.abs(delta) > 0.009) {
-        const cur = parseFloat(document.getElementById('fValorFinal').value) || 0;
+        const cur = clampNonNeg(document.getElementById('fValorFinal').value);
         document.getElementById('fValorFinal').value = Math.max(0, cur + delta).toFixed(2);
         updateLiveDiff();
       }
@@ -859,11 +957,11 @@
     renderCarSVG();
   }
   function updateLiveDiff() {
-    const d = calcDiffInfo(parseFloat(document.getElementById('fValorOrcado').value)||0, parseFloat(document.getElementById('fValorFinal').value)||0);
+    const d = calcDiffInfo(clampNonNeg(document.getElementById('fValorOrcado').value), clampNonNeg(document.getElementById('fValorFinal').value));
     const el = document.getElementById('liveDiffText'); el.className = d.cls; el.textContent = `Diferença sobre o orçado: ${d.text}`;
   }
 
-  // ===== NAVEGAÇÃO & LISTAS =====
+  // ===== NAVEGAÇÃO & PESQUISA SEM ACENTOS =====
   function switchTab(n) {
     document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
@@ -873,20 +971,19 @@
     if (n === 'backup') updateStorageIndicator();
     if (n === 'clientes') renderClientes();
   }
-  function setOrcFilter(v, el) {
-    orcFilter = v; selectedLostIds.clear();
-    document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active'));
-    el.classList.add('active'); renderLists();
-  }
-  function setSrvFilter(v, el) {
-    srvFilter = v;
-    document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.remove('active'));
-    el.classList.add('active'); renderLists();
+  function setOrcFilter(v, el) { orcFilter = v; selectedLostIds.clear(); document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
+  function setSrvFilter(v, el) { srvFilter = v; document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
+
+  function buildSearchHaystack(r) {
+    const partsTxt = Object.values(r.pecas || {}).map((p) => `${p.nome} ${(p.reparos || []).map((x) => x.desc).join(' ')}`).join(' ');
+    return normText(`${r.numero_os || ''} ${r.id || ''} ${r.cliente.nome} ${r.cliente.whatsapp} ${r.veiculo.placa} ${r.veiculo.modelo} ${r.veiculo.cor} ${r.observacoes || ''} ${partsTxt}`);
   }
 
   async function refreshData() {
+    await ensureSequentialNumbers();
     const recs = await dbGetAll(STORE_OS);
     await autoExpireOldQuotes(recs);
+    await migrateContactsFromOS();
     allRecords = (await dbGetAll(STORE_OS)).sort((a, b) => (b.criado_em||'').localeCompare(a.criado_em||''));
     allContacts = (await dbGetAll(STORE_CLI)).sort((a, b) => (a.nome||'').localeCompare(b.nome||''));
     document.getElementById('homeCountOrc').textContent = `${allRecords.filter((r)=>r.status==='orcamento').length} em aberto`;
@@ -918,30 +1015,28 @@
     return `https://wa.me/${d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
   }
 
-  // Encontra o último orçamento (aberto ou perdido) de um contato de orçamento
   function findQuoteForContact(contact) {
-    const p = normPhone(contact.whatsapp), n = normName(contact.nome);
-    return allRecords.find((r) => (r.status === 'orcamento' || r.status === 'perdido') && ((p && normPhone(r.cliente.whatsapp) === p) || normName(r.cliente.nome) === n));
+    const p = normPhone(contact.whatsapp), n = normText(contact.nome);
+    return allRecords.find((r) => (r.status === 'orcamento' || r.status === 'perdido') && ((p && normPhone(r.cliente.whatsapp) === p) || normText(r.cliente.nome) === n));
   }
 
   function renderLists() {
-    const qO = (document.getElementById('searchOrc').value||'').toLowerCase();
+    const qO = normText(document.getElementById('searchOrc').value);
     const bulkBar = document.getElementById('lostBulkBar');
 
     if (orcFilter === 'contatos_orc') {
       bulkBar.classList.remove('show');
-      const prospects = allContacts.filter((c) => c.tipo === 'orcamento' && `${c.nome} ${c.whatsapp}`.toLowerCase().includes(qO));
+      const prospects = allContacts.filter((c) => c.tipo === 'orcamento' && normText(`${c.nome} ${c.whatsapp} ${c.obs}`).includes(qO));
       document.getElementById('listOrcamentos').innerHTML = !prospects.length
         ? `<div class="empty">Nenhum cliente de orçamento pendente de resgate.</div>`
         : prospects.map((c) => {
             const msg = `Olá ${c.nome}! Aqui é da ${shopConfig ? shopConfig.nomeOficina : 'oficina'}. Estamos com uma condição especial para realizarmos o reparo do seu veículo!`;
-            const link = waLink(c.whatsapp, msg);
-            const quote = findQuoteForContact(c);
+            const link = waLink(c.whatsapp, msg), quote = findQuoteForContact(c);
             return `<div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">${c.nome}</div>
-                  <div class="card-sub">📱 ${c.whatsapp || 'Sem telefone'} • Orçamento em ${fmtDate(c.criado_em)}${quote ? ` • ${quote.veiculo.placa} (${quote.veiculo.modelo})` : ''}</div>
+                  <div class="card-title">${escAttr(c.nome)}</div>
+                  <div class="card-sub">📱 ${escAttr(c.whatsapp || 'Sem telefone')} • Orçamento em ${fmtDate(c.criado_em)}${quote ? ` • ${escAttr(quote.numero_os)} (${escAttr(quote.veiculo.placa)})` : ''}</div>
                 </div>
                 <span class="badge badge-orc">Só Orçamento</span>
               </div>
@@ -953,7 +1048,7 @@
             </div>`;
           }).join('');
     } else {
-      const orcs = allRecords.filter((r)=>r.status===orcFilter && `${r.cliente.nome} ${r.cliente.whatsapp} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase().includes(qO));
+      const orcs = allRecords.filter((r) => r.status === orcFilter && (!qO || buildSearchHaystack(r).includes(qO)));
       bulkBar.classList.toggle('show', orcFilter === 'perdido' && orcs.length > 0);
       if (orcFilter === 'perdido') updateLostBulkUI();
 
@@ -965,8 +1060,8 @@
             <div style="display:flex;gap:10px;align-items:flex-start;">
               ${chk}
               <div>
-                <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${rt}</div>
-                <div class="card-sub">${r.cliente.nome} ${r.cliente.whatsapp?'• '+r.cliente.whatsapp:''} • ${fmtDate(r.criado_em)} ${r.perdido_auto?'• (Expirou 15d)':''}</div>
+                <div class="card-title"><span class="os-tag">${escAttr(r.numero_os || r.id)}</span>${escAttr(r.veiculo.placa)} — ${escAttr(r.veiculo.modelo)} ${rt}</div>
+                <div class="card-sub">${escAttr(r.cliente.nome)} ${r.cliente.whatsapp?'• '+escAttr(r.cliente.whatsapp):''} • ${fmtDate(r.criado_em)} ${r.perdido_auto?'• (Expirou 15d)':''}</div>
               </div>
             </div>
             <span class="badge ${r.status==='orcamento'?'badge-orc':'badge-per'}">${r.status==='orcamento'?'Orçamento':'Perdido'}</span>
@@ -983,16 +1078,14 @@
       }).join('');
     }
 
-    // ===== SERVIÇOS (ORDENADO POR PRAZO RESTANTE DE ENTREGA) =====
-    const qS = (document.getElementById('searchSrv').value||'').toLowerCase();
-    let srvs = allRecords.filter((r)=>(r.status==='em_servico'||r.status==='finalizado')&&(srvFilter==='todos'||r.status===srvFilter)&&`${r.cliente.nome} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase().includes(qS));
+    // ===== SERVIÇOS =====
+    const qS = normText(document.getElementById('searchSrv').value);
+    let srvs = allRecords.filter((r) => (r.status==='em_servico'||r.status==='finalizado') && (srvFilter==='todos'||r.status===srvFilter) && (!qS || buildSearchHaystack(r).includes(qS)));
 
-    // Ordenação: Em Serviço primeiro (do menor prazo restante para o maior), depois Finalizados
     srvs.sort((a, b) => {
       if (a.status !== b.status) return a.status === 'em_servico' ? -1 : 1;
       if (a.status === 'em_servico') {
-        const da = a.data_entrega || '9999-12-31';
-        const dbDate = b.data_entrega || '9999-12-31';
+        const da = a.data_entrega || '9999-12-31', dbDate = b.data_entrega || '9999-12-31';
         if (da !== dbDate) return da.localeCompare(dbDate);
         return (a.data_fechamento || '').localeCompare(b.data_fechamento || '');
       }
@@ -1009,11 +1102,12 @@
         const dl = getDeadlineInfo(r.data_entrega);
         deadlineHtml = `<div class="deadline-bar ${dl.cls}"><span>${dl.label}</span><span>Entrega: ${fmtDate(r.data_entrega)}</span></div>`;
       }
+      const histCount = (r.historico_alteracoes || []).length;
       return `<div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">${queueBadge}${r.veiculo.placa} — ${r.veiculo.modelo} ${rt}</div>
-            <div class="card-sub">${r.cliente.nome} • Fechado em: ${fmtDate(r.data_fechamento)}</div>
+            <div class="card-title">${queueBadge}<span class="os-tag">${escAttr(r.numero_os || r.id)}</span>${escAttr(r.veiculo.placa)} — ${escAttr(r.veiculo.modelo)} ${rt}</div>
+            <div class="card-sub">${escAttr(r.cliente.nome)} • Fechado em: ${fmtDate(r.data_fechamento)}${histCount ? ` • ${histCount} alteração(ões)` : ''}</div>
           </div>
           <span class="badge ${r.status==='finalizado'?'badge-fin':'badge-srv'}">${r.status==='finalizado'?'Finalizado':'Em Serviço'}</span>
         </div>
@@ -1029,41 +1123,30 @@
     }).join('');
   }
 
-  // ===== MODAL EFETIVAR COM PRAZO DE ENTREGA =====
+  // ===== MODAL EFETIVAR =====
   function openEfetivarModal(osId) {
-    const r = allRecords.find((x) => x.id === osId);
-    if (!r) return;
+    const r = allRecords.find((x) => x.id === osId); if (!r) return;
     document.getElementById('efetivarOsId').value = r.id;
-    document.getElementById('efetivarSub').textContent = `${r.cliente.nome} • ${r.veiculo.placa} (${r.veiculo.modelo}) — ${fmtMoney(r.valor_orcado)}`;
+    document.getElementById('efetivarSub').textContent = `${r.numero_os} • ${r.cliente.nome} • ${r.veiculo.placa} — ${fmtMoney(r.valor_orcado)}`;
     document.getElementById('efPrazoDias').value = 3;
     document.getElementById('efDataEntrega').value = addDaysISO(3);
     document.getElementById('efetivarModal').classList.add('open');
   }
   function closeEfetivarModal() { document.getElementById('efetivarModal').classList.remove('open'); }
-  function syncDateFromDays() {
-    const days = parseInt(document.getElementById('efPrazoDias').value, 10);
-    if (!isNaN(days) && days >= 0) document.getElementById('efDataEntrega').value = addDaysISO(days);
-  }
+  function syncDateFromDays() { const days = parseInt(document.getElementById('efPrazoDias').value, 10); if (!isNaN(days) && days >= 0) document.getElementById('efDataEntrega').value = addDaysISO(days); }
   function syncDaysFromDate() {
-    const val = document.getElementById('efDataEntrega').value;
-    if (!val) return;
+    const val = document.getElementById('efDataEntrega').value; if (!val) return;
     const t = new Date(todayISO() + 'T00:00:00'), e = new Date(val + 'T00:00:00');
     document.getElementById('efPrazoDias').value = Math.max(0, Math.round((e - t) / 86400000));
   }
   async function confirmEfetivarServico() {
-    const id = document.getElementById('efetivarOsId').value;
-    const dataEntrega = document.getElementById('efDataEntrega').value;
+    const id = document.getElementById('efetivarOsId').value, dataEntrega = document.getElementById('efDataEntrega').value;
     if (!dataEntrega) { alert('Informe a data prevista de entrega.'); return; }
-    const r = allRecords.find((x) => x.id === id);
-    if (!r) return;
-    r.status = 'em_servico';
-    r.data_fechamento = todayISO();
-    r.data_entrega = dataEntrega;
-    r.valor_final = r.valor_orcado;
+    const r = allRecords.find((x) => x.id === id); if (!r) return;
+    r.status = 'em_servico'; r.data_fechamento = todayISO(); r.data_entrega = dataEntrega; r.valor_final = clampNonNeg(r.valor_orcado);
     await dbPut(STORE_OS, r);
     await syncContactRecord(r.cliente.nome, r.cliente.whatsapp, 'cliente');
-    closeEfetivarModal();
-    await refreshData();
+    closeEfetivarModal(); await refreshData();
     srvFilter = 'em_servico';
     document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.toggle('active', c.getAttribute('data-filter-srv') === 'em_servico'));
     switchTab('servicos');
@@ -1071,15 +1154,15 @@
 
   // ===== MENU CLIENTES =====
   function renderClientes() {
-    const q = (document.getElementById('searchCli').value || '').toLowerCase();
-    const list = allContacts.filter((c) => c.tipo === 'cliente' && `${c.nome} ${c.whatsapp} ${c.obs}`.toLowerCase().includes(q));
+    const q = normText(document.getElementById('searchCli').value);
+    const list = allContacts.filter((c) => c.tipo === 'cliente' && (!q || normText(`${c.nome} ${c.whatsapp} ${c.obs}`).includes(q)));
     document.getElementById('listClientes').innerHTML = !list.length
       ? `<div class="empty">Nenhum cliente cadastrado ainda. Clientes entram aqui automaticamente ao efetivar um serviço ou clicando em "+ Novo Cliente".</div>`
       : list.map((c) => {
           const link = waLink(c.whatsapp, `Olá ${c.nome}!`);
           return `<div class="card">
             <div class="card-header">
-              <div><div class="card-title">${c.nome}</div><div class="card-sub">📱 ${c.whatsapp || 'Sem telefone'}${c.obs ? ' • ' + c.obs : ''}</div></div>
+              <div><div class="card-title">${escAttr(c.nome)}</div><div class="card-sub">📱 ${escAttr(c.whatsapp || 'Sem telefone')}${c.obs ? ' • ' + escAttr(c.obs) : ''}</div></div>
               <span class="badge badge-fin">Cliente</span>
             </div>
             <div class="card-actions">
@@ -1102,23 +1185,54 @@
   function closeClientModal() { document.getElementById('clientModal').classList.remove('open'); }
   async function saveManualClient() {
     const nome = document.getElementById('cliNome').value.trim(), whats = document.getElementById('cliWhats').value.trim(), obs = document.getElementById('cliObs').value.trim(), editId = document.getElementById('editClientId').value || null;
-    if (!nome || !whats) { alert('Preencha Nome e WhatsApp.'); return; }
+    if (!nome) { alert('Preencha o Nome do cliente.'); return; }
+    if (!isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD + número com 10 ou 11 dígitos válidos.'); return; }
     const res = await syncContactRecord(nome, whats, 'cliente', obs, editId);
     if (!res.ok) return;
     closeClientModal(); await refreshData();
   }
   async function deleteContact(id) { if (!confirm('Apagar este contato da lista?')) return; await dbDelete(STORE_CLI, id); await refreshData(); }
 
-  async function finalizarServico(id) { const r = allRecords.find((x)=>x.id===id); if (!r) return; r.status='finalizado'; r.data_finalizacao=todayISO(); await dbPut(STORE_OS, r); await refreshData(); }
+  // ===== FINALIZAÇÃO COM ADVERTÊNCIA PREVENTIVA =====
+  async function finalizarServico(id) {
+    const r = allRecords.find((x) => x.id === id); if (!r) return;
+    const missing = [];
+    if (!r.assinatura) missing.push('• Assinatura do cliente não coletada');
+    const reparos = Object.values(r.pecas || {}).flatMap((p) => p.reparos || []);
+    const hasFotoDepois = reparos.some((rep) => !!rep.fotoDepois);
+    if (!hasFotoDepois) missing.push('• Nenhuma foto do "Depois" anexada');
+
+    if (missing.length) {
+      if (!confirm(`⚠️ ATENÇÃO — Comprovantes pendentes:\n\n${missing.join('\n')}\n\nDeseja finalizar este serviço mesmo assim?`)) return;
+    } else {
+      if (!confirm(`Confirmar finalização do serviço ${r.numero_os} (${r.veiculo.placa})?`)) return;
+    }
+    r.status = 'finalizado'; r.data_finalizacao = todayISO();
+    await dbPut(STORE_OS, r); await refreshData();
+  }
+
   async function setStatus(id, s) { const r = allRecords.find((x)=>x.id===id); if (!r) return; r.status=s; if(s==='orcamento'){ r.criado_em=todayISO()+'T12:00:00.000Z'; r.perdido_auto=false; } await dbPut(STORE_OS, r); await refreshData(); }
   async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(STORE_OS, id); await refreshData(); }
+
+  // ===== MODAL OS & ASSINATURA =====
+  const sigCanvas = document.getElementById('sigCanvas'), sigCtx = sigCanvas.getContext('2d');
+  let drawing = false, hasSignature = false, signatureCleared = false;
+  function getPos(e) { const r = sigCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(sigCanvas.width/r.width), y:(e.clientY-r.top)*(sigCanvas.height/r.height) }; }
+  sigCanvas.addEventListener('pointerdown', (e) => { drawing=true; hasSignature=true; signatureCleared=false; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); sigCtx.lineWidth=2.5; sigCtx.lineCap='round'; sigCtx.strokeStyle='#0b0b0d'; });
+  sigCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); });
+  window.addEventListener('pointerup', () => { drawing = false; });
+  function clearSignature(isUserClick = true) {
+    sigCtx.fillStyle='#ffffff'; sigCtx.fillRect(0,0,sigCanvas.width,sigCanvas.height);
+    hasSignature = false;
+    if (isUserClick) signatureCleared = true;
+  }
 
   function openModal(id = null) {
     const rec = id ? allRecords.find((r)=>r.id===id) : null;
     document.getElementById('editId').value = rec ? rec.id : '';
     modalStatus = rec ? rec.status : 'orcamento';
     const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
-    document.getElementById('modalTitle').textContent = rec ? (isSrv?'Serviço & Fotos Depois':'Editar Orçamento') : 'Novo Orçamento';
+    document.getElementById('modalTitle').textContent = rec ? `${rec.numero_os || ''} — ${isSrv?'Serviço & Fotos Depois':'Editar Orçamento'}` : 'Novo Orçamento';
     document.getElementById('fNome').value = rec ? rec.cliente.nome : '';
     document.getElementById('fWhats').value = rec ? rec.cliente.whatsapp : '';
     document.getElementById('fPlaca').value = rec ? rec.veiculo.placa : '';
@@ -1133,57 +1247,75 @@
     document.querySelectorAll('#bodyTypeChips .chip').forEach((c)=>c.classList.toggle('active', c.getAttribute('onclick').includes(`'${currentBodyType}'`)));
     document.querySelectorAll('#viewSideChips .chip').forEach((c,i)=>c.classList.toggle('active', i===0));
     modalPecas = rec&&rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
-    document.getElementById('fRetroPct').value = (rec&&rec.veiculo&&rec.veiculo.retro_pct!=null)?rec.veiculo.retro_pct:30;
-    toggleRetro(Boolean(rec&&rec.veiculo&&rec.veiculo.retro), true);
+
+    const wasRetro = Boolean(rec && rec.veiculo && rec.veiculo.retro);
+    const savedPct = (wasRetro && rec.veiculo.retro_pct > 0) ? rec.veiculo.retro_pct : 30;
+    document.getElementById('fRetroPct').value = savedPct;
+    toggleRetro(wasRetro, true);
+
     const t = getPartsTotals(); lastPartsTotal = t.total;
     document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
-    document.getElementById('fValorOrcado').value = rec ? Number(rec.valor_orcado).toFixed(2) : '0.00';
+    document.getElementById('fValorOrcado').value = rec ? clampNonNeg(rec.valor_orcado).toFixed(2) : '0.00';
     document.getElementById('wrapValorFinal').style.display = isSrv ? 'block' : 'none';
-    if (isSrv) { document.getElementById('fValorFinal').value = Number(rec.valor_final).toFixed(2); updateLiveDiff(); }
+    if (isSrv) { document.getElementById('fValorFinal').value = clampNonNeg(rec.valor_final).toFixed(2); updateLiveDiff(); }
     renderCarSVG();
     document.getElementById('wrapAssinatura').style.display = isSrv ? 'block' : 'none';
-    clearSignature();
+    signatureCleared = false;
+    clearSignature(false);
     if (isSrv && rec && rec.assinatura) { const img = new Image(); img.onload = () => sigCtx.drawImage(img,0,0,sigCanvas.width,sigCanvas.height); img.src = rec.assinatura; }
     document.getElementById('osModal').classList.add('open');
   }
   function closeModal() { document.getElementById('osModal').classList.remove('open'); }
 
-  const sigCanvas = document.getElementById('sigCanvas'), sigCtx = sigCanvas.getContext('2d');
-  let drawing = false, hasSignature = false;
-  function getPos(e) { const r = sigCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(sigCanvas.width/r.width), y:(e.clientY-r.top)*(sigCanvas.height/r.height) }; }
-  sigCanvas.addEventListener('pointerdown', (e) => { drawing=true; hasSignature=true; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); sigCtx.lineWidth=2.5; sigCtx.lineCap='round'; sigCtx.strokeStyle='#0b0b0d'; });
-  sigCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); });
-  window.addEventListener('pointerup', () => { drawing = false; });
-  function clearSignature() { sigCtx.fillStyle='#ffffff'; sigCtx.fillRect(0,0,sigCanvas.width,sigCanvas.height); hasSignature=false; }
-
   async function saveRecord() {
     const nome = document.getElementById('fNome').value.trim(), whats = document.getElementById('fWhats').value.trim();
     const placa = document.getElementById('fPlaca').value.trim().toUpperCase(), modelo = document.getElementById('fModelo').value.trim();
     if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
+    if (whats && !isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD + número válido ou deixe em branco.'); return; }
+
     const editId = document.getElementById('editId').value, existing = editId ? allRecords.find((r)=>r.id===editId) : null;
     const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
+
+    const valorOrcado = isSrv ? clampNonNeg(existing.valor_orcado) : clampNonNeg(document.getElementById('fValorOrcado').value);
+    const valorFinal = isSrv ? clampNonNeg(document.getElementById('fValorFinal').value) : valorOrcado;
+    const retroPct = isRetro ? clampNonNeg(document.getElementById('fRetroPct').value) : 0;
+
+    // Proteção para alteração de serviço já finalizado + log de histórico
+    let historico = (existing && Array.isArray(existing.historico_alteracoes)) ? [...existing.historico_alteracoes] : [];
+    if (existing && existing.status === 'finalizado') {
+      const mudouValor = Math.abs(Number(existing.valor_final) - valorFinal) > 0.009;
+      const msg = mudouValor
+        ? `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO.\n\nValor Final anterior: ${fmtMoney(existing.valor_final)}\nNovo Valor Final: ${fmtMoney(valorFinal)}\n\nConfirmar alteração no faturamento?`
+        : `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO.\n\nDeseja salvar as alterações realizadas?`;
+      if (!confirm(msg)) return;
+      historico.push({ data: new Date().toISOString(), valor_anterior: Number(existing.valor_final), valor_novo: valorFinal });
+    }
+
     const syncRes = await syncContactRecord(nome, whats, isSrv ? 'cliente' : 'orcamento');
     if (!syncRes.ok) return;
+
     const dataInput = document.getElementById('fData').value || todayISO();
     const rec = {
       id: existing ? existing.id : 'OS-'+Date.now(),
+      numero_os: existing && existing.numero_os ? existing.numero_os : getNextOsNumber(),
       criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
       data_fechamento: existing ? existing.data_fechamento : null,
       data_entrega: isSrv ? (document.getElementById('fDataEntrega').value || existing.data_entrega) : null,
       data_finalizacao: existing ? existing.data_finalizacao : null,
       status: existing ? existing.status : 'orcamento',
       cliente: { nome, whatsapp: whats },
-      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: isRetro ? (parseFloat(document.getElementById('fRetroPct').value)||0) : 0 },
+      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: retroPct },
       pecas: modalPecas,
-      valor_orcado: isSrv ? existing.valor_orcado : (parseFloat(document.getElementById('fValorOrcado').value)||0),
-      valor_final: isSrv ? (parseFloat(document.getElementById('fValorFinal').value)||0) : (parseFloat(document.getElementById('fValorOrcado').value)||0),
+      valor_orcado: valorOrcado,
+      valor_final: valorFinal,
       observacoes: document.getElementById('fObs').value.trim(),
-      assinatura: isSrv ? (hasSignature ? sigCanvas.toDataURL('image/png') : existing.assinatura) : null
+      assinatura: isSrv ? (hasSignature ? sigCanvas.toDataURL('image/png') : (signatureCleared ? null : existing.assinatura)) : null,
+      historico_alteracoes: historico
     };
     await dbPut(STORE_OS, rec); closeModal(); await refreshData();
   }
 
-  // ===== ADMIN =====
+  // ===== PAINEL ADMIN (FATURAMENTO REALIZADO vs EM ANDAMENTO) =====
   function setAdminMode(m, el) { adminMode = m; el.parentElement.querySelectorAll('.chip').forEach((c)=>c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
   function getPeriodKey(ref, m) { const [a, mes] = ref.split('-'); return m==='mensal'?ref:m==='semestral'?`${a}-S${Number(mes)<=6?'1':'2'}`:a; }
   function formatPeriodLabel(k, m) {
@@ -1195,8 +1327,19 @@
     const map = {};
     allRecords.forEach((r) => { const k = getPeriodKey(r.mes_referencia||todayISO().slice(0,7), m); if (!map[k]) map[k]=[]; map[k].push(r); });
     return Object.keys(map).sort().reverse().map((key) => {
-      const list = map[key], fech = list.filter((r)=>r.status==='em_servico'||r.status==='finalizado');
-      return { key, label: formatPeriodLabel(key, m), totalOrc: list.length, fechados: fech.length, taxa: list.length?(fech.length/list.length)*100:0, sumOrc: fech.reduce((s,r)=>s+Number(r.valor_orcado||0),0), sumFin: fech.reduce((s,r)=>s+Number(r.valor_final||0),0) };
+      const list = map[key];
+      const fech = list.filter((r)=>r.status==='em_servico'||r.status==='finalizado');
+      const finList = list.filter((r)=>r.status==='finalizado');
+      const andList = list.filter((r)=>r.status==='em_servico');
+      return {
+        key, label: formatPeriodLabel(key, m),
+        totalOrc: list.length, fechados: fech.length,
+        taxa: list.length ? (fech.length / list.length) * 100 : 0,
+        sumOrcFin: finList.reduce((s,r)=>s+clampNonNeg(r.valor_orcado),0),
+        sumRealizado: finList.reduce((s,r)=>s+clampNonNeg(r.valor_final),0),
+        sumAndamento: andList.reduce((s,r)=>s+clampNonNeg(r.valor_final),0),
+        andCount: andList.length
+      };
     });
   }
   function populateAdminPeriods() {
@@ -1205,17 +1348,21 @@
     renderAdmin(g);
   }
   function renderAdmin(gp) {
-    const g = gp || buildGroups(adminMode), cur = g.find((x)=>x.key===document.getElementById('adminPeriodSelect').value) || { totalOrc:0, fechados:0, taxa:0, sumOrc:0, sumFin:0 };
+    const g = gp || buildGroups(adminMode), cur = g.find((x)=>x.key===document.getElementById('adminPeriodSelect').value) || { totalOrc:0, fechados:0, taxa:0, sumOrcFin:0, sumRealizado:0, sumAndamento:0, andCount:0 };
     document.getElementById('kpiTaxa').textContent = `${cur.taxa.toFixed(1)}%`;
     document.getElementById('kpiContagem').textContent = `${cur.fechados} fechados de ${cur.totalOrc} orçados`;
-    document.getElementById('kpiFaturamento').textContent = fmtMoney(cur.sumFin);
-    document.getElementById('kpiOrcadoBase').textContent = `Orçado base: ${fmtMoney(cur.sumOrc)}`;
-    const diff = calcDiffInfo(cur.sumOrc, cur.sumFin), k = document.getElementById('kpiDiferenca');
+    document.getElementById('kpiFaturamento').textContent = fmtMoney(cur.sumRealizado);
+    document.getElementById('kpiOrcadoBase').textContent = `Orçado base (finalizados): ${fmtMoney(cur.sumOrcFin)}`;
+    document.getElementById('kpiEmAndamento').textContent = fmtMoney(cur.sumAndamento);
+    document.getElementById('kpiAndamentoCount').textContent = `${cur.andCount} serviço(s) na fila`;
+    const diff = calcDiffInfo(cur.sumOrcFin, cur.sumRealizado), k = document.getElementById('kpiDiferenca');
     k.className = 'kpi-val ' + diff.cls; k.textContent = diff.text;
-    document.getElementById('adminTableBody').innerHTML = !g.length ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Sem registros ainda.</td></tr>` : g.map((x)=>{ const d = calcDiffInfo(x.sumOrc, x.sumFin); return `<tr><td><strong>${x.label}</strong></td><td>${x.totalOrc}</td><td>${x.fechados}</td><td><strong>${x.taxa.toFixed(1)}%</strong></td><td>${fmtMoney(x.sumFin)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
+    document.getElementById('adminTableBody').innerHTML = !g.length
+      ? `<tr><td colspan="7" style="text-align:center;color:var(--muted)">Sem registros ainda.</td></tr>`
+      : g.map((x)=>{ const d = calcDiffInfo(x.sumOrcFin, x.sumRealizado); return `<tr><td><strong>${x.label}</strong></td><td>${x.totalOrc}</td><td>${x.fechados}</td><td><strong>${x.taxa.toFixed(1)}%</strong></td><td style="color:var(--green)">${fmtMoney(x.sumRealizado)}</td><td style="color:var(--yellow)">${fmtMoney(x.sumAndamento)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
   }
 
-  // ===== PDF A4 TIMBRADO =====
+  // ===== PDF A4 TIMBRADO (COM QUEBRA SEGURA DE TEXTO) =====
   const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w:i.width, h:i.height }); i.onerror = () => res({ w:4, h:3 }); i.src = url; });
   async function addImgFit(doc, url, x, y, bw, bh) {
     try {
@@ -1231,24 +1378,28 @@
     doc.setFillColor(212,175,55); doc.rect(0, 36, 210, 1.5, 'F');
     if (logoPng) { try { doc.addImage(logoPng, 'PNG', 12, 4, 46, 27); } catch (e) {} }
     const tx = logoPng ? 64 : 14;
-    doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(13);
-    doc.text((c.nomeOficina || 'MARTELINHO DE OURO').toUpperCase(), tx, 13);
-    doc.setFont('helvetica', 'normal'); doc.setTextColor(235,235,240); doc.setFontSize(8.5);
-    doc.text(`${c.responsavel}   |   CNPJ/CPF: ${c.cnpj}`, tx, 19);
-    doc.text(`WhatsApp: ${c.whatsapp}`, tx, 24.5);
-    doc.setTextColor(175,175,180); doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(12);
+    const titleLines = doc.splitTextToSize((c.nomeOficina || 'MARTELINHO DE OURO').toUpperCase(), 96);
+    doc.text(titleLines[0], tx, 12);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(235,235,240); doc.setFontSize(8.2);
+    doc.text(doc.splitTextToSize(`${c.responsavel} | CNPJ/CPF: ${c.cnpj}`, 96)[0], tx, 18.5);
+    doc.text(`WhatsApp: ${c.whatsapp}`, tx, 24);
+    doc.setTextColor(175,175,180); doc.setFontSize(7.8);
     doc.text(tipo==='orcamento' ? 'ORÇAMENTO TÉCNICO DE REPARO' : 'RELATÓRIO DE ENTREGA DE SERVIÇO', tx, 30.5);
-    doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(8.5);
-    doc.text(`OS: ${rec.id}`, 196, 13, { align:'right' });
+
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(9.5);
+    doc.text(rec.numero_os || rec.id, 196, 13, { align:'right' });
     doc.setFont('helvetica', 'normal'); doc.setTextColor(220,220,225); doc.setFontSize(8);
     doc.text(`Emissão: ${fmtDate(todayISO())}`, 196, 19, { align:'right' });
     doc.text(`Pág. ${pageNum}`, 196, 25, { align:'right' });
+
     doc.setDrawColor(212,175,55); doc.setLineWidth(0.5); doc.line(14, 280, 196, 280);
-    doc.setTextColor(50,50,55); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
-    doc.text(`${c.endereco}${c.bairro ? ' • ' + c.bairro : ''} • ${c.cidade} • CEP: ${c.cep}`, 105, 285.5, { align:'center' });
+    doc.setTextColor(50,50,55); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8);
+    const endLine = doc.splitTextToSize(`${c.endereco}${c.bairro ? ' • ' + c.bairro : ''} • ${c.cidade} • CEP: ${c.cep}`, 182)[0];
+    doc.text(endLine, 105, 285.5, { align:'center' });
     doc.setFont('helvetica', 'normal');
     const redes = [c.whatsapp ? `WhatsApp: ${c.whatsapp}` : '', c.instagram ? `IG: ${c.instagram}` : '', c.facebook ? `FB: ${c.facebook}` : ''].filter(Boolean).join('   •   ');
-    doc.text(redes, 105, 290.5, { align:'center' });
+    doc.text(doc.splitTextToSize(redes, 182)[0], 105, 290.5, { align:'center' });
   }
 
   async function generatePDF(id, tipo) {
@@ -1263,16 +1414,21 @@
       let y = 46;
       const ensureSpace = (need) => { if (y + need > 274) { doc.addPage(); pageNum++; drawLetterheadPage(doc, tipo, rec, pageNum, logoPng); y = 46; } };
 
-      doc.setFillColor(248,248,250); doc.setDrawColor(212,175,55); doc.setLineWidth(0.35);
-      doc.roundedRect(14, y-4, 182, 24, 2, 2, 'FD');
-      doc.setTextColor(20,20,24); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
-      doc.text('DADOS DO CLIENTE E VEÍCULO', 18, y+1);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-      const entTxt = rec.data_entrega ? `    |    Previsão Entrega: ${fmtDate(rec.data_entrega)}` : '';
-      doc.text(`Cliente: ${rec.cliente.nome}    |    WhatsApp: ${rec.cliente.whatsapp||'-'}${entTxt}`, 18, y+8);
+      const entTxt = rec.data_entrega ? `   |   Previsão Entrega: ${fmtDate(rec.data_entrega)}` : '';
       const retroTxt = rec.veiculo.retro ? `   |   RETRÔ (+${rec.veiculo.retro_pct||0}%)` : '';
-      doc.text(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor||'-'}   |   ${(rec.veiculo.carroceria||'Sedan').toUpperCase()}${retroTxt}`, 18, y+14.5);
-      y += 28;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8);
+      const cliLines = doc.splitTextToSize(`Cliente: ${rec.cliente.nome}   |   WhatsApp: ${rec.cliente.whatsapp||'-'}${entTxt}`, 174);
+      const veiLines = doc.splitTextToSize(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor||'-'}   |   ${(rec.veiculo.carroceria||'Sedan').toUpperCase()}${retroTxt}`, 174);
+      const boxH = 11 + (cliLines.length + veiLines.length) * 4.8;
+
+      doc.setFillColor(248,248,250); doc.setDrawColor(212,175,55); doc.setLineWidth(0.35);
+      doc.roundedRect(14, y-4, 182, boxH, 2, 2, 'FD');
+      doc.setTextColor(20,20,24); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+      doc.text('DADOS DO CLIENTE E VEÍCULO', 18, y+1.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8);
+      doc.text(cliLines, 18, y+7.5);
+      doc.text(veiLines, 18, y+7.5 + cliLines.length * 4.8);
+      y += boxH + 4;
 
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,24);
       doc.text('DISCRIMINAÇÃO DOS SERVIÇOS POR PEÇA', 14, y); y += 2;
@@ -1282,17 +1438,27 @@
       let baseSum = 0;
       pecasList.forEach((p) => {
         (p.reparos||[]).forEach((rep, idx) => {
-          ensureSpace(14);
-          baseSum += parseFloat(rep.valor)||0;
+          baseSum += clampNonNeg(rep.valor);
           const tags = [];
           if (rep.tirarPeca) tags.push('Desmontar peça');
           if (rep.tirarPainel) tags.push('Retirar painel/forro');
           if (rep.abrirOutra) tags.push('Abrir outra peça p/ acesso');
           if (rep.pintar) tags.push('Pintura');
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.2); doc.setTextColor(20,20,24);
-          doc.text(`• ${p.nome} (${rep.qtd||1}x) — ${rep.desc||'Reparo #'+(idx+1)}`, 14, y);
-          doc.text(fmtMoney(rep.valor), 196, y, { align:'right' }); y += 4.8;
-          if (tags.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(95,95,100); doc.text(`   Procedimentos: ${tags.join(' • ')}`, 14, y); y += 4.8; }
+
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+          const itemLines = doc.splitTextToSize(`• ${p.nome} (${rep.qtd||1}x) — ${rep.desc||'Reparo #'+(idx+1)}`, 148);
+          const tagLines = tags.length ? doc.splitTextToSize(`   Procedimentos: ${tags.join(' • ')}`, 148) : [];
+          ensureSpace((itemLines.length + tagLines.length) * 4.6 + 4);
+
+          doc.setTextColor(20,20,24);
+          doc.text(itemLines, 14, y);
+          doc.text(fmtMoney(clampNonNeg(rep.valor)), 196, y, { align:'right' });
+          y += itemLines.length * 4.6;
+          if (tagLines.length) {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(95,95,100);
+            doc.text(tagLines, 14, y);
+            y += tagLines.length * 4.2 + 1;
+          }
           if (rep.fotoAntes || rep.fotoDepois) fotos.push({ titulo:`${p.nome} — ${rep.desc||'Reparo #'+(idx+1)}`, antes:rep.fotoAntes, depois:rep.fotoDepois });
         });
       });
@@ -1312,8 +1478,9 @@
       y += 17;
 
       if (rec.observacoes) {
-        ensureSpace(14); doc.setTextColor(40,40,45); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8);
+        doc.setTextColor(40,40,45); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8);
         const lines = doc.splitTextToSize(`Observações: ${rec.observacoes}`, 182);
+        ensureSpace(lines.length * 4.5 + 6);
         doc.text(lines, 14, y); y += lines.length*4.5 + 5;
       }
 
@@ -1322,7 +1489,8 @@
         doc.text(tipo==='orcamento' ? 'REGISTRO FOTOGRÁFICO (ANTES)' : 'COMPARATIVO ANTES × DEPOIS', 14, y);
         y += 2; doc.setDrawColor(212,175,55); doc.line(14, y, 196, y); y += 6;
         for (const f of fotos) {
-          ensureSpace(70); doc.setFontSize(9.2); doc.setFont('helvetica', 'bold'); doc.setTextColor(20,20,24); doc.text(f.titulo, 14, y); y += 4;
+          ensureSpace(70); doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(20,20,24);
+          doc.text(doc.splitTextToSize(f.titulo, 182)[0], 14, y); y += 4;
           if (tipo==='orcamento') { if (f.antes) await addImgFit(doc, f.antes, 14, y, 86, 58); y += 64; }
           else {
             doc.setFontSize(8); doc.setFont('helvetica', 'bold'); doc.setTextColor(120,95,20);
@@ -1342,7 +1510,7 @@
         doc.text(`Assinatura do Cliente: ${rec.cliente.nome}`, 14, y+5);
       }
 
-      const fileName = `${tipo}_${rec.veiculo.placa}_${todayISO()}.pdf`;
+      const fileName = `${tipo}_${rec.numero_os || rec.id}_${rec.veiculo.placa}_${todayISO()}.pdf`;
       const blob = doc.output('blob');
       try {
         const file = new File([blob], fileName, { type:'application/pdf' });
@@ -1374,7 +1542,12 @@
     document.getElementById('lowSpaceBanner').classList.toggle('show', freePct<=20);
   }
   function exportBackup() {
-    const blob = new Blob([JSON.stringify({ versao:7, exportado_em:new Date().toISOString(), config:shopConfig, atendimentos:allRecords, contatos:allContacts })], { type:'application/json' });
+    const payload = {
+      versao: 8, exportado_em: new Date().toISOString(),
+      os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
+      config: shopConfig, atendimentos: allRecords, contatos: allContacts
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_oficina_${todayISO()}.json`; a.click();
   }
   async function importBackup(e) {
@@ -1382,9 +1555,15 @@
     try {
       const json = JSON.parse(await file.text());
       if (json.config) { shopConfig = json.config; localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig)); applyShopConfigUI(); }
+      if (json.os_seq) {
+        const cur = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
+        localStorage.setItem(SEQ_KEY, String(Math.max(cur, Number(json.os_seq) || 0)));
+      }
       for (const item of (json.atendimentos||[])) await dbPut(STORE_OS, item);
       for (const cli of (json.contatos||[])) await dbPut(STORE_CLI, cli);
-      alert(`Backup restaurado! (${(json.atendimentos||[]).length} OS e ${(json.contatos||[]).length} contatos)`);
+      await ensureSequentialNumbers();
+      await migrateContactsFromOS();
+      alert(`Backup restaurado com sucesso! (${(json.atendimentos||[]).length} OS importadas)`);
       await refreshData();
     } catch { alert('Erro ao ler backup.'); }
     e.target.value = '';
@@ -1402,8 +1581,8 @@
     alert(`Limpeza concluída! Fotos removidas de ${count} serviço(s).`); await refreshData();
   }
   async function resetAllData() {
-    if (!confirm('ATENÇÃO: Isso vai apagar TODOS os orçamentos, serviços, listas de contatos e o cadastro da oficina. Deseja continuar?')) return;
-    await dbClear(STORE_OS); await dbClear(STORE_CLI); localStorage.removeItem(CONFIG_KEY);
+    if (!confirm('ATENÇÃO: Isso vai apagar TODOS os orçamentos, serviços, listas de contatos, numeração e cadastro da oficina. Deseja continuar?')) return;
+    await dbClear(STORE_OS); await dbClear(STORE_CLI); localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(SEQ_KEY);
     shopConfig = null; await refreshData(); openSetupModal(true);
   }
 
