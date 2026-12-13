@@ -240,7 +240,7 @@
       <div class="kpi-box">
         <div class="kpi-label">Faturamento Realizado</div>
         <div class="kpi-val" id="kpiFaturamento" style="color:var(--green);">R$ 0,00</div>
-        <div class="kpi-sub" id="kpiOrcadoBase">Apenas serviços finalizados</div>
+        <div class="kpi-sub" id="kpiOrcadoBase">Por data de finalização</div>
       </div>
       <div class="kpi-box">
         <div class="kpi-label">Em Andamento (Previsão)</div>
@@ -306,7 +306,7 @@
     </div>
     <input type="hidden" id="efetivarOsId" />
     <div class="form-grid">
-      <div><label>Prazo em dias</label><input type="number" id="efPrazoDias" min="0" max="180" value="3" oninput="syncDateFromDays()" /></div>
+      <div><label>Prazo em dias</label><input type="number" id="efPrazoDias" min="0" max="180" value="3" oninput="sanitizeNonNegInput(this);syncDateFromDays()" /></div>
       <div><label>Data Prevista de Entrega *</label><input type="date" id="efDataEntrega" oninput="syncDaysFromDate()" /></div>
     </div>
     <div class="card-sub" style="margin-bottom:14px;">
@@ -374,6 +374,10 @@
     </div>
     <input type="hidden" id="editId" />
     <div class="section-title">1. Cliente e Veículo</div>
+    <div id="wrapQuickClient" style="margin-bottom:10px;display:none;">
+      <label>Puxar cliente já cadastrado (opcional)</label>
+      <select id="fSelectCliente" onchange="fillClientFromSelect(this.value)"></select>
+    </div>
     <div class="form-grid">
       <div><label>Nome do Cliente *</label><input id="fNome" placeholder="Ex: João Silva" /></div>
       <div><label>WhatsApp (DDD + número)</label><input id="fWhats" placeholder="(51) 99999-9999" /></div>
@@ -554,6 +558,7 @@
   // ===== CONFIGURAÇÃO DA OFICINA & SEQUÊNCIA OS =====
   const CONFIG_KEY = 'oficina_shop_config_v2';
   const SEQ_KEY = 'oficina_os_seq_v1';
+  const MIGRATED_KEY = 'oficina_cli_migrated_v1';
   let shopConfig = null;
   function loadShopConfig() { try { shopConfig = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null'); } catch { shopConfig = null; } }
   function getNextOsNumber() {
@@ -644,7 +649,7 @@
     return { days: diffDays, cls: 'dl-ok', label: `📅 Faltam ${diffDays} dias` };
   }
 
-  // ===== MIGRAÇÃO DE NUMERAÇÃO OS E CLIENTES ANTIGOS =====
+  // ===== MIGRAÇÃO DE NUMERAÇÃO OS E CLIENTES ANTIGOS (RODA SÓ 1 VEZ E NO RESTORE) =====
   async function ensureSequentialNumbers() {
     const recs = (await dbGetAll(STORE_OS)).sort((a, b) => (a.criado_em || '').localeCompare(b.criado_em || ''));
     let maxSeq = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
@@ -695,6 +700,7 @@
         await dbPut(STORE_CLI, novo);
       }
     }
+    localStorage.setItem(MIGRATED_KEY, '1');
   }
 
   // ===== REGRA DE CONTATOS =====
@@ -742,10 +748,13 @@
   async function autoExpireOldQuotes(records) {
     const now = new Date(), limitMs = 15 * 24 * 60 * 60 * 1000;
     for (const r of records) {
-      if (r.status === 'orcamento' && r.criado_em) {
-        const dt = new Date(r.criado_em);
-        if (!isNaN(dt) && (now - dt) > limitMs) {
-          r.status = 'perdido'; r.perdido_auto = true; await dbPut(STORE_OS, r);
+      if (r.status === 'orcamento') {
+        const refDate = r.reaberto_em || r.criado_em;
+        if (refDate) {
+          const dt = new Date(refDate);
+          if (!isNaN(dt) && (now - dt) > limitMs) {
+            r.status = 'perdido'; r.perdido_auto = true; await dbPut(STORE_OS, r);
+          }
         }
       }
     }
@@ -961,7 +970,7 @@
     const el = document.getElementById('liveDiffText'); el.className = d.cls; el.textContent = `Diferença sobre o orçado: ${d.text}`;
   }
 
-  // ===== NAVEGAÇÃO & PESQUISA SEM ACENTOS =====
+  // ===== NAVEGAÇÃO & PESQUISA =====
   function switchTab(n) {
     document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
@@ -983,7 +992,6 @@
     await ensureSequentialNumbers();
     const recs = await dbGetAll(STORE_OS);
     await autoExpireOldQuotes(recs);
-    await migrateContactsFromOS();
     allRecords = (await dbGetAll(STORE_OS)).sort((a, b) => (b.criado_em||'').localeCompare(a.criado_em||''));
     allContacts = (await dbGetAll(STORE_CLI)).sort((a, b) => (a.nome||'').localeCompare(b.nome||''));
     document.getElementById('homeCountOrc').textContent = `${allRecords.filter((r)=>r.status==='orcamento').length} em aberto`;
@@ -1005,7 +1013,7 @@
   }
   async function deleteSelectedLost() {
     if (!selectedLostIds.size) { alert('Selecione pelo menos um orçamento perdido para deletar.'); return; }
-    if (!confirm(`Deletar permanentemente ${selectedLostIds.size} orçamento(s) perdido(s) selecionado(s)?`)) return;
+    if (!confirm(`⚠️ Deletar permanentemente ${selectedLostIds.size} orçamento(s) perdido(s)?\n\nAviso: apagar orçamentos perdidos altera o cálculo da Taxa de Efetivação no Painel Admin.`)) return;
     for (const id of selectedLostIds) await dbDelete(STORE_OS, id);
     selectedLostIds.clear(); await refreshData();
   }
@@ -1107,7 +1115,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">${queueBadge}<span class="os-tag">${escAttr(r.numero_os || r.id)}</span>${escAttr(r.veiculo.placa)} — ${escAttr(r.veiculo.modelo)} ${rt}</div>
-            <div class="card-sub">${escAttr(r.cliente.nome)} • Fechado em: ${fmtDate(r.data_fechamento)}${histCount ? ` • ${histCount} alteração(ões)` : ''}</div>
+            <div class="card-sub">${escAttr(r.cliente.nome)} • Fechado em: ${fmtDate(r.data_fechamento)}${r.data_finalizacao ? ` • Finalizado: ${fmtDate(r.data_finalizacao)}` : ''}${histCount ? ` • ${histCount} alt.` : ''}</div>
           </div>
           <span class="badge ${r.status==='finalizado'?'badge-fin':'badge-srv'}">${r.status==='finalizado'?'Finalizado':'Em Serviço'}</span>
         </div>
@@ -1193,14 +1201,13 @@
   }
   async function deleteContact(id) { if (!confirm('Apagar este contato da lista?')) return; await dbDelete(STORE_CLI, id); await refreshData(); }
 
-  // ===== FINALIZAÇÃO COM ADVERTÊNCIA PREVENTIVA =====
+  // ===== FINALIZAÇÃO COM ADVERTÊNCIA =====
   async function finalizarServico(id) {
     const r = allRecords.find((x) => x.id === id); if (!r) return;
     const missing = [];
     if (!r.assinatura) missing.push('• Assinatura do cliente não coletada');
     const reparos = Object.values(r.pecas || {}).flatMap((p) => p.reparos || []);
-    const hasFotoDepois = reparos.some((rep) => !!rep.fotoDepois);
-    if (!hasFotoDepois) missing.push('• Nenhuma foto do "Depois" anexada');
+    if (!reparos.some((rep) => !!rep.fotoDepois)) missing.push('• Nenhuma foto do "Depois" anexada');
 
     if (missing.length) {
       if (!confirm(`⚠️ ATENÇÃO — Comprovantes pendentes:\n\n${missing.join('\n')}\n\nDeseja finalizar este serviço mesmo assim?`)) return;
@@ -1211,10 +1218,26 @@
     await dbPut(STORE_OS, r); await refreshData();
   }
 
-  async function setStatus(id, s) { const r = allRecords.find((x)=>x.id===id); if (!r) return; r.status=s; if(s==='orcamento'){ r.criado_em=todayISO()+'T12:00:00.000Z'; r.perdido_auto=false; } await dbPut(STORE_OS, r); await refreshData(); }
+  async function setStatus(id, s) {
+    const r = allRecords.find((x)=>x.id===id); if (!r) return;
+    r.status = s;
+    if (s === 'orcamento') {
+      r.reaberto_em = todayISO() + 'T12:00:00.000Z';
+      r.perdido_auto = false;
+    }
+    await dbPut(STORE_OS, r); await refreshData();
+  }
   async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(STORE_OS, id); await refreshData(); }
 
-  // ===== MODAL OS & ASSINATURA =====
+  // ===== MODAL OS & SELETOR RÁPIDO DE CLIENTE =====
+  function fillClientFromSelect(cliId) {
+    if (!cliId) return;
+    const c = allContacts.find((x) => x.id === cliId);
+    if (!c) return;
+    document.getElementById('fNome').value = c.nome || '';
+    document.getElementById('fWhats').value = c.whatsapp || '';
+  }
+
   const sigCanvas = document.getElementById('sigCanvas'), sigCtx = sigCanvas.getContext('2d');
   let drawing = false, hasSignature = false, signatureCleared = false;
   function getPos(e) { const r = sigCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(sigCanvas.width/r.width), y:(e.clientY-r.top)*(sigCanvas.height/r.height) }; }
@@ -1232,6 +1255,18 @@
     document.getElementById('editId').value = rec ? rec.id : '';
     modalStatus = rec ? rec.status : 'orcamento';
     const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
+
+    // Seletor rápido de clientes já cadastrados (para novos orçamentos)
+    const wrapQuick = document.getElementById('wrapQuickClient');
+    const selCli = document.getElementById('fSelectCliente');
+    if (!rec && allContacts.length > 0) {
+      wrapQuick.style.display = 'block';
+      selCli.innerHTML = `<option value="">-- Digitar novo ou selecionar existente --</option>` +
+        allContacts.map((c) => `<option value="${c.id}">${escAttr(c.nome)} ${c.whatsapp ? '(' + escAttr(c.whatsapp) + ')' : ''}</option>`).join('');
+    } else {
+      wrapQuick.style.display = 'none';
+    }
+
     document.getElementById('modalTitle').textContent = rec ? `${rec.numero_os || ''} — ${isSrv?'Serviço & Fotos Depois':'Editar Orçamento'}` : 'Novo Orçamento';
     document.getElementById('fNome').value = rec ? rec.cliente.nome : '';
     document.getElementById('fWhats').value = rec ? rec.cliente.whatsapp : '';
@@ -1280,7 +1315,6 @@
     const valorFinal = isSrv ? clampNonNeg(document.getElementById('fValorFinal').value) : valorOrcado;
     const retroPct = isRetro ? clampNonNeg(document.getElementById('fRetroPct').value) : 0;
 
-    // Proteção para alteração de serviço já finalizado + log de histórico
     let historico = (existing && Array.isArray(existing.historico_alteracoes)) ? [...existing.historico_alteracoes] : [];
     if (existing && existing.status === 'finalizado') {
       const mudouValor = Math.abs(Number(existing.valor_final) - valorFinal) > 0.009;
@@ -1299,6 +1333,7 @@
       id: existing ? existing.id : 'OS-'+Date.now(),
       numero_os: existing && existing.numero_os ? existing.numero_os : getNextOsNumber(),
       criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
+      reaberto_em: existing ? (existing.reaberto_em || null) : null,
       data_fechamento: existing ? existing.data_fechamento : null,
       data_entrega: isSrv ? (document.getElementById('fDataEntrega').value || existing.data_entrega) : null,
       data_finalizacao: existing ? existing.data_finalizacao : null,
@@ -1315,7 +1350,7 @@
     await dbPut(STORE_OS, rec); closeModal(); await refreshData();
   }
 
-  // ===== PAINEL ADMIN (FATURAMENTO REALIZADO vs EM ANDAMENTO) =====
+  // ===== PAINEL ADMIN (REALIZADO POR DATA DE FINALIZAÇÃO) =====
   function setAdminMode(m, el) { adminMode = m; el.parentElement.querySelectorAll('.chip').forEach((c)=>c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
   function getPeriodKey(ref, m) { const [a, mes] = ref.split('-'); return m==='mensal'?ref:m==='semestral'?`${a}-S${Number(mes)<=6?'1':'2'}`:a; }
   function formatPeriodLabel(k, m) {
@@ -1325,21 +1360,29 @@
   }
   function buildGroups(m) {
     const map = {};
-    allRecords.forEach((r) => { const k = getPeriodKey(r.mes_referencia||todayISO().slice(0,7), m); if (!map[k]) map[k]=[]; map[k].push(r); });
+    const ensure = (k) => { if (!map[k]) map[k] = { totalOrc:0, fechados:0, sumOrcFin:0, sumRealizado:0, sumAndamento:0, andCount:0 }; return map[k]; };
+
+    allRecords.forEach((r) => {
+      const kOrc = getPeriodKey(r.mes_referencia || todayISO().slice(0,7), m);
+      const gOrc = ensure(kOrc);
+      gOrc.totalOrc++;
+      if (r.status === 'em_servico' || r.status === 'finalizado') gOrc.fechados++;
+      if (r.status === 'em_servico') {
+        gOrc.sumAndamento += clampNonNeg(r.valor_final);
+        gOrc.andCount++;
+      }
+      if (r.status === 'finalizado') {
+        const finRef = (r.data_finalizacao || r.mes_referencia || todayISO()).slice(0,7);
+        const kFin = getPeriodKey(finRef, m);
+        const gFin = ensure(kFin);
+        gFin.sumOrcFin += clampNonNeg(r.valor_orcado);
+        gFin.sumRealizado += clampNonNeg(r.valor_final);
+      }
+    });
+
     return Object.keys(map).sort().reverse().map((key) => {
-      const list = map[key];
-      const fech = list.filter((r)=>r.status==='em_servico'||r.status==='finalizado');
-      const finList = list.filter((r)=>r.status==='finalizado');
-      const andList = list.filter((r)=>r.status==='em_servico');
-      return {
-        key, label: formatPeriodLabel(key, m),
-        totalOrc: list.length, fechados: fech.length,
-        taxa: list.length ? (fech.length / list.length) * 100 : 0,
-        sumOrcFin: finList.reduce((s,r)=>s+clampNonNeg(r.valor_orcado),0),
-        sumRealizado: finList.reduce((s,r)=>s+clampNonNeg(r.valor_final),0),
-        sumAndamento: andList.reduce((s,r)=>s+clampNonNeg(r.valor_final),0),
-        andCount: andList.length
-      };
+      const g = map[key];
+      return { key, label: formatPeriodLabel(key, m), ...g, taxa: g.totalOrc ? (g.fechados / g.totalOrc) * 100 : 0 };
     });
   }
   function populateAdminPeriods() {
@@ -1362,7 +1405,7 @@
       : g.map((x)=>{ const d = calcDiffInfo(x.sumOrcFin, x.sumRealizado); return `<tr><td><strong>${x.label}</strong></td><td>${x.totalOrc}</td><td>${x.fechados}</td><td><strong>${x.taxa.toFixed(1)}%</strong></td><td style="color:var(--green)">${fmtMoney(x.sumRealizado)}</td><td style="color:var(--yellow)">${fmtMoney(x.sumAndamento)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
   }
 
-  // ===== PDF A4 TIMBRADO (COM QUEBRA SEGURA DE TEXTO) =====
+  // ===== PDF A4 TIMBRADO (COM LINHA DE DESCONTO/AJUSTE) =====
   const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w:i.width, h:i.height }); i.onerror = () => res({ w:4, h:3 }); i.src = url; });
   async function addImgFit(doc, url, x, y, bw, bh) {
     try {
@@ -1379,8 +1422,7 @@
     if (logoPng) { try { doc.addImage(logoPng, 'PNG', 12, 4, 46, 27); } catch (e) {} }
     const tx = logoPng ? 64 : 14;
     doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(12);
-    const titleLines = doc.splitTextToSize((c.nomeOficina || 'MARTELINHO DE OURO').toUpperCase(), 96);
-    doc.text(titleLines[0], tx, 12);
+    doc.text(doc.splitTextToSize((c.nomeOficina || 'MARTELINHO DE OURO').toUpperCase(), 96)[0], tx, 12);
     doc.setFont('helvetica', 'normal'); doc.setTextColor(235,235,240); doc.setFontSize(8.2);
     doc.text(doc.splitTextToSize(`${c.responsavel} | CNPJ/CPF: ${c.cnpj}`, 96)[0], tx, 18.5);
     doc.text(`WhatsApp: ${c.whatsapp}`, tx, 24);
@@ -1395,8 +1437,7 @@
 
     doc.setDrawColor(212,175,55); doc.setLineWidth(0.5); doc.line(14, 280, 196, 280);
     doc.setTextColor(50,50,55); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8);
-    const endLine = doc.splitTextToSize(`${c.endereco}${c.bairro ? ' • ' + c.bairro : ''} • ${c.cidade} • CEP: ${c.cep}`, 182)[0];
-    doc.text(endLine, 105, 285.5, { align:'center' });
+    doc.text(doc.splitTextToSize(`${c.endereco}${c.bairro ? ' • ' + c.bairro : ''} • ${c.cidade} • CEP: ${c.cep}`, 182)[0], 105, 285.5, { align:'center' });
     doc.setFont('helvetica', 'normal');
     const redes = [c.whatsapp ? `WhatsApp: ${c.whatsapp}` : '', c.instagram ? `IG: ${c.instagram}` : '', c.facebook ? `FB: ${c.facebook}` : ''].filter(Boolean).join('   •   ');
     doc.text(doc.splitTextToSize(redes, 182)[0], 105, 290.5, { align:'center' });
@@ -1404,7 +1445,7 @@
 
   async function generatePDF(id, tipo) {
     try {
-      if (!window.jspdf || !window.jspdf.jsPDF) { alert('Biblioteca de PDF carregando. Verifique a internet e tente novamente.'); return; }
+      if (!window.jspdf || !window.jspdf.jsPDF) { alert('Biblioteca de PDF indisponível. Conecte-se uma vez à internet para ativar o modo offline.'); return; }
       const rec = allRecords.find((r)=>r.id===id); if (!rec) return;
       const logoPng = await getLogoPngForPDF();
       const { jsPDF } = window.jspdf;
@@ -1463,11 +1504,28 @@
         });
       });
 
-      if (rec.veiculo.retro && rec.veiculo.retro_pct > 0) {
+      const retroExtra = (rec.veiculo.retro && rec.veiculo.retro_pct > 0) ? baseSum * (rec.veiculo.retro_pct / 100) : 0;
+      if (retroExtra > 0) {
         ensureSpace(8);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(154,119,28);
         doc.text(`• Acréscimo Lataria Retrô (+${rec.veiculo.retro_pct}%)`, 14, y);
-        doc.text(fmtMoney(baseSum*(rec.veiculo.retro_pct/100)), 196, y, { align:'right' }); y += 6;
+        doc.text(fmtMoney(retroExtra), 196, y, { align:'right' }); y += 6;
+      }
+
+      // Linha explícita de Desconto / Ajuste no PDF de Entrega
+      if (tipo === 'entrega') {
+        const expected = baseSum + retroExtra;
+        const ajuste = clampNonNeg(rec.valor_final) - expected;
+        if (Math.abs(ajuste) > 0.009) {
+          ensureSpace(8);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+          doc.setTextColor(ajuste < 0 ? 22 : 180, ajuste < 0 ? 128 : 83, ajuste < 0 ? 61 : 9);
+          const lbl = ajuste < 0 ? '• Desconto Aplicado' : '• Acréscimo / Ajuste Final';
+          const valStr = `${ajuste > 0 ? '+' : '-'}${fmtMoney(Math.abs(ajuste))}`;
+          doc.text(lbl, 14, y);
+          doc.text(valStr, 196, y, { align:'right' });
+          y += 6;
+        }
       }
 
       ensureSpace(18); y += 2;
@@ -1543,7 +1601,7 @@
   }
   function exportBackup() {
     const payload = {
-      versao: 8, exportado_em: new Date().toISOString(),
+      versao: 9, exportado_em: new Date().toISOString(),
       os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
       config: shopConfig, atendimentos: allRecords, contatos: allContacts
     };
@@ -1582,13 +1640,15 @@
   }
   async function resetAllData() {
     if (!confirm('ATENÇÃO: Isso vai apagar TODOS os orçamentos, serviços, listas de contatos, numeração e cadastro da oficina. Deseja continuar?')) return;
-    await dbClear(STORE_OS); await dbClear(STORE_CLI); localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(SEQ_KEY);
+    await dbClear(STORE_OS); await dbClear(STORE_CLI);
+    localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(SEQ_KEY); localStorage.removeItem(MIGRATED_KEY);
     shopConfig = null; await refreshData(); openSetupModal(true);
   }
 
   // ===== INICIALIZAÇÃO =====
   loadShopConfig();
   openDB().then(async () => {
+    if (!localStorage.getItem(MIGRATED_KEY)) await migrateContactsFromOS();
     await refreshData();
     if (!shopConfig) openSetupModal(true);
     else applyShopConfigUI();
