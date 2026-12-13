@@ -129,7 +129,6 @@
     .empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px}
     .big-bar-wrap{width:100%;height:12px;background:#09090b;border-radius:8px;overflow:hidden;margin:10px 0}
     .big-bar-fill{height:100%;background:var(--green);transition:width .3s}
-    /* TELA PÚBLICA DE APROVAÇÃO DO CLIENTE */
     #clientApprovalView{display:none;max-width:560px;margin:0 auto;padding:20px 16px 40px}
     .ap-hero{text-align:center;padding:18px 14px;background:radial-gradient(circle at top,rgba(212,175,55,.18),rgba(20,20,24,.96) 75%);border:1px solid rgba(212,175,55,.35);border-radius:16px;margin-bottom:14px}
     .ap-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
@@ -549,6 +548,7 @@
   let gdriveAccessToken = null;
   let gdriveTokenClient = null;
   let isSavingRecord = false;
+  let editingRev = 0;
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
@@ -603,6 +603,39 @@
   };
   const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const addDaysISO = (days) => { const d = new Date(); d.setDate(d.getDate() + Number(days || 0)); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
+  // ===== IMPRESSÃO DIGITAL DO DOCUMENTO (PROTEÇÃO DE ASSINATURA E ACEITE) =====
+  function getDocFingerprint(rec) {
+    if (!rec) return '';
+    const pecasNorm = Object.keys(rec.pecas || {}).sort().map((k) => {
+      const p = rec.pecas[k];
+      return {
+        id: k,
+        reparos: (p && Array.isArray(p.reparos) ? p.reparos : []).map((rep) => ({
+          desc: String(rep.desc || '').trim(),
+          qtd: Number(rep.qtd || 1),
+          valor: clampNonNeg(rep.valor),
+          tirarPeca: !!rep.tirarPeca,
+          tirarPainel: !!rep.tirarPainel,
+          abrirOutra: !!rep.abrirOutra,
+          pintar: !!rep.pintar
+        }))
+      };
+    });
+    return JSON.stringify({
+      cliNome: String((rec.cliente && rec.cliente.nome) || '').trim(),
+      cliWhats: normPhone(rec.cliente && rec.cliente.whatsapp),
+      placa: String((rec.veiculo && rec.veiculo.placa) || '').trim().toUpperCase(),
+      modelo: String((rec.veiculo && rec.veiculo.modelo) || '').trim(),
+      cor: String((rec.veiculo && rec.veiculo.cor) || '').trim(),
+      retro: Boolean(rec.veiculo && rec.veiculo.retro),
+      retro_pct: Number((rec.veiculo && rec.veiculo.retro_pct) || 0),
+      valor_orcado: clampNonNeg(rec.valor_orcado),
+      valor_final: clampNonNeg(rec.valor_final),
+      obs: String(rec.observacoes || '').trim(),
+      pecas: pecasNorm
+    });
+  }
 
   // ===== NOMES DE PEÇAS PADRONIZADOS =====
   const PART_FULL_NAMES = {
@@ -662,7 +695,7 @@
 
     const box = document.getElementById('apContent');
     try {
-      const res = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(token)}.json`);
+      const res = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(token)}.json`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Não foi possível carregar o orçamento.');
       const data = await res.json();
       if (!data || !data.numero_os) {
@@ -690,7 +723,7 @@
             <div style="font-size:34px;margin-bottom:6px;">✅</div>
             <h3 style="color:var(--green);margin-bottom:4px;">Orçamento Aprovado!</h3>
             <p style="font-size:13px;color:#d4d4d8;">Confirmado por <strong>${escAttr(data.aprovado_por || data.cliente_nome)}</strong> em ${fmtDateTime(data.aprovado_em)}.</p>
-            <p style="font-size:12px;color:var(--muted);margin-top:8px;">A oficina já recebeu sua confirmação automaticamente.</p>
+            <p style="font-size:12px;color:var(--muted);margin-top:8px;">Confirmação registrada com sucesso.</p>
           </div>`
         : `<div style="margin-top:14px;">
             <label>Seu nome para confirmar o aceite:</label>
@@ -750,10 +783,28 @@
 
   // ===== ENVIO E SINCRONIZAÇÃO DE LINKS DE APROVAÇÃO (OFICINA) =====
   async function sendApprovalLink(osId) {
-    const r = allRecords.find((x) => x.id === osId);
+    const r = await dbGet(STORE_OS, osId);
     if (!r) return;
-    const token = r.aprovacao_token || ('AP' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).toUpperCase();
+    const fp = getDocFingerprint(r);
+    const baseUrl = window.location.origin + window.location.pathname;
 
+    // Se já existe link para esta mesma versão sem alterações, apenas recompartilha sem sobrescrever resposta remota (L13)
+    if (r.aprovacao_token && r.aprovacao_fingerprint === fp) {
+      const link = `${baseUrl}?aprovar=${r.aprovacao_token}`;
+      const msg = `Olá ${r.cliente.nome}! Segue novamente o orçamento ${r.numero_os} do seu ${r.veiculo.modelo} (${r.veiculo.placa}) no valor de ${fmtMoney(r.valor_orcado)}.\n\nPara conferir os detalhes e aprovar com 1 toque, acesse o link:\n${link}`;
+      const wa = waLink(r.cliente.whatsapp, msg);
+      if (wa) {
+        const win = window.open(wa, '_blank');
+        if (!win) { await navigator.clipboard.writeText(link).catch(() => {}); alert(`Link copiado:\n${link}`); }
+      } else {
+        await navigator.clipboard.writeText(link).catch(() => {});
+        alert(`Link de aprovação:\n${link}`);
+      }
+      return;
+    }
+
+    // Nova versão do orçamento -> gera novo token pendente (L10, L11, L12)
+    const token = ('AP' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).toUpperCase();
     const itens = [];
     let baseSum = 0;
     Object.values(r.pecas || {}).forEach((p) => {
@@ -783,9 +834,10 @@
       retro_extra: retroExtra,
       valor_orcado: clampNonNeg(r.valor_orcado),
       observacoes: r.observacoes || '',
-      status: r.aprovacao_status === 'aprovado' ? 'aprovado' : 'pendente',
-      aprovado_em: r.aprovacao_em || null,
-      aprovado_por: r.aprovacao_por || null
+      fingerprint: fp,
+      status: 'pendente',
+      aprovado_em: null,
+      aprovado_por: null
     };
 
     try {
@@ -797,17 +849,21 @@
       if (!res.ok) throw new Error('Falha ao gerar link no servidor.');
 
       r.aprovacao_token = token;
-      if (r.aprovacao_status !== 'aprovado') r.aprovacao_status = 'pendente';
+      r.aprovacao_fingerprint = fp;
+      r.aprovacao_status = 'pendente';
+      r.aprovacao_em = null;
+      r.aprovacao_por = null;
+      r.rev = (r.rev || 0) + 1;
       await dbPut(STORE_OS, r);
       await refreshData();
 
-      const baseUrl = window.location.origin + window.location.pathname;
       const link = `${baseUrl}?aprovar=${token}`;
       const msg = `Olá ${r.cliente.nome}! Segue o orçamento ${r.numero_os} do seu ${r.veiculo.modelo} (${r.veiculo.placa}) no valor de ${fmtMoney(r.valor_orcado)}.\n\nPara conferir os detalhes e aprovar com 1 toque, acesse o link:\n${link}`;
       const wa = waLink(r.cliente.whatsapp, msg);
 
       if (wa) {
-        window.open(wa, '_blank');
+        const win = window.open(wa, '_blank');
+        if (!win) { await navigator.clipboard.writeText(link).catch(() => {}); alert(`Link gerado e copiado:\n${link}`); }
       } else {
         await navigator.clipboard.writeText(link).catch(() => {});
         alert(`Link de aprovação gerado!\n\nComo este cliente não tem WhatsApp cadastrado, copie e envie o link:\n${link}`);
@@ -822,32 +878,36 @@
       if (showFeedback) alert('Sem internet no momento para verificar aprovações.');
       return;
     }
-    const pending = allRecords.filter((r) => r.aprovacao_token && r.aprovacao_status !== 'aprovado');
+    const freshList = await dbGetAll(STORE_OS);
+    const pending = freshList.filter((r) => r.aprovacao_token && r.aprovacao_status !== 'aprovado');
     if (!pending.length) {
       if (showFeedback) alert('Nenhum orçamento aguardando aprovação por link.');
       return;
     }
-    let updated = 0;
+    let updated = 0, errors = 0;
     for (const r of pending) {
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(r.aprovacao_token)}.json`);
-        if (!res.ok) continue;
+        const res = await fetch(`${FIREBASE_DB_URL}/aprovacoes/${encodeURIComponent(r.aprovacao_token)}.json`, { cache: 'no-store' });
+        if (!res.ok) { errors++; continue; }
         const data = await res.json();
         if (data && data.status === 'aprovado') {
+          const currentFp = getDocFingerprint(r);
+          if (data.fingerprint && data.fingerprint !== currentFp) continue;
           r.aprovacao_status = 'aprovado';
           r.aprovacao_em = data.aprovado_em || new Date().toISOString();
           r.aprovacao_por = data.aprovado_por || r.cliente.nome;
+          r.rev = (r.rev || 0) + 1;
           await dbPut(STORE_OS, r);
           updated++;
         }
-      } catch (e) {}
+      } catch (e) { errors++; }
     }
     if (updated > 0) {
       allRecords = (await dbGetAll(STORE_OS)).sort((a, b) => (b.criado_em || '').localeCompare(a.criado_em || ''));
       renderLists();
       alert(`✅ ${updated} orçamento(s) acabou(aram) de ser aprovado(s) pelo cliente!`);
     } else if (showFeedback) {
-      alert('Nenhuma nova aprovação recebida ainda.');
+      alert(errors > 0 ? '⚠️ Falha de comunicação ao consultar alguns links. Tente novamente.' : 'Nenhuma nova aprovação recebida ainda.');
     }
   }
 
@@ -878,7 +938,8 @@
     const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
       headers: { Authorization: `Bearer ${token}` }
     });
-    if (res.status === 401) { gdriveAccessToken = null; throw new Error('Sessão Google expirada. Tente novamente.'); }
+    if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
+    if (!res.ok) throw new Error('Falha ao consultar Google Drive (erro ' + res.status + ').');
     const data = await res.json();
     return (data.files && data.files.length) ? data.files[0] : null;
   }
@@ -900,7 +961,7 @@
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
       body
     });
-    if (!res.ok) { if (res.status === 401) gdriveAccessToken = null; throw new Error('Falha ao enviar backup para o Google Drive.'); }
+    if (!res.ok) { if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); } throw new Error('Falha ao enviar backup para o Google Drive.'); }
     return true;
   }
 
@@ -913,6 +974,7 @@
       const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
       if (!res.ok) throw new Error('Erro ao baixar backup do Google Drive.');
       const json = await res.json();
       await applyBackupJson(json);
@@ -1062,6 +1124,7 @@
       req.onerror = (e) => rej(e.target.error);
     });
   }
+  const dbGet = (st, id) => new Promise((res, rej) => { const r = db.transaction(st, 'readonly').objectStore(st).get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); });
   const dbGetAll = (st) => new Promise((res, rej) => { const r = db.transaction(st, 'readonly').objectStore(st).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
   const dbPut = (st, obj) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).put(obj); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   const dbDelete = (st, id) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
@@ -1415,12 +1478,16 @@
     const partsTxt = Object.values(r.pecas || {}).map((p) => `${getPartDisplayName(p)} ${(p.reparos || []).map((x) => x.desc).join(' ')}`).join(' ');
     return normText(`${r.numero_os || ''} ${r.id || ''} ${r.cliente.nome} ${r.cliente.whatsapp} ${normPhone(r.cliente.whatsapp)} ${r.veiculo.placa} ${r.veiculo.modelo} ${r.veiculo.cor} ${r.observacoes || ''} ${partsTxt}`);
   }
+  // Correção Y12: só aplica busca por dígitos puros se a consulta NÃO contiver letras (evita placa ZZZ0009 casar com OS-0009)
   function matchesQuery(haystack, rawQuery) {
     const q = normText(rawQuery);
     if (!q) return true;
     if (haystack.includes(q)) return true;
-    const qDigits = normPhone(rawQuery);
-    return qDigits.length >= 3 && haystack.includes(qDigits);
+    if (!/[a-zA-Z]/.test(rawQuery || '')) {
+      const qDigits = normPhone(rawQuery);
+      return qDigits.length >= 3 && haystack.includes(qDigits);
+    }
+    return false;
   }
 
   async function refreshData() {
@@ -1626,8 +1693,9 @@
     const diffDays = Math.round((e - t) / 86400000);
     if (diffDays < 0) { alert('A data prevista de entrega não pode ser anterior a hoje.'); return; }
     if (diffDays > 180) { alert('O prazo máximo permitido é de 180 dias.'); return; }
-    const r = allRecords.find((x) => x.id === id); if (!r) return;
+    const r = await dbGet(STORE_OS, id); if (!r) return;
     r.status = 'em_servico'; r.data_fechamento = todayISO(); r.data_entrega = dataEntrega; r.valor_final = clampNonNeg(r.valor_orcado);
+    r.rev = (r.rev || 0) + 1;
     await dbPut(STORE_OS, r);
     await syncContactRecord(r.cliente.nome, r.cliente.whatsapp, 'cliente');
     closeEfetivarModal(); await refreshData();
@@ -1677,11 +1745,16 @@
   }
   async function deleteContact(id) { if (!confirm('Apagar este contato da lista?')) return; await dbDelete(STORE_CLI, id); await refreshData(); }
 
-  // ===== FINALIZAÇÃO COM ADVERTÊNCIA =====
+  // ===== FINALIZAÇÃO COM ADVERTÊNCIA (L14) =====
   async function finalizarServico(id) {
-    const r = allRecords.find((x) => x.id === id); if (!r) return;
+    const r = await dbGet(STORE_OS, id); if (!r) return;
     const missing = [];
-    if (!r.assinatura && r.aprovacao_status !== 'aprovado') missing.push('• Assinatura ou aceite digital do cliente não coletado');
+    const aceiteValidoNoValor = r.aprovacao_status === 'aprovado' && Math.abs(clampNonNeg(r.valor_final) - clampNonNeg(r.valor_orcado)) < 0.01;
+    if (!r.assinatura && !aceiteValidoNoValor) {
+      missing.push(r.aprovacao_status === 'aprovado'
+        ? '• Valor final difere do orçamento aprovado — assinatura de entrega pendente'
+        : '• Assinatura ou aceite digital do cliente não coletado');
+    }
     const reparos = Object.values(r.pecas || {}).flatMap((p) => p.reparos || []);
     if (!reparos.some((rep) => !!rep.fotoDepois)) missing.push('• Nenhuma foto do "Depois" anexada');
 
@@ -1690,14 +1763,15 @@
     } else {
       if (!confirm(`Confirmar finalização do serviço ${r.numero_os} (${r.veiculo.placa})?`)) return;
     }
-    r.status = 'finalizado'; r.data_finalizacao = todayISO();
+    r.status = 'finalizado'; r.data_finalizacao = todayISO(); r.rev = (r.rev || 0) + 1;
     await dbPut(STORE_OS, r); await refreshData();
   }
 
   async function setStatus(id, s) {
-    const r = allRecords.find((x)=>x.id===id); if (!r) return;
+    const r = await dbGet(STORE_OS, id); if (!r) return;
     r.status = s;
     if (s === 'orcamento') { r.reaberto_em = todayISO() + 'T12:00:00.000Z'; r.perdido_auto = false; selectedLostIds.delete(id); }
+    r.rev = (r.rev || 0) + 1;
     await dbPut(STORE_OS, r); await refreshData();
   }
   async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; selectedLostIds.delete(id); await dbDelete(STORE_OS, id); await refreshData(); }
@@ -1730,6 +1804,7 @@
   function openModal(id = null) {
     const rec = id ? allRecords.find((r)=>r.id===id) : null;
     document.getElementById('editId').value = rec ? rec.id : '';
+    editingRev = rec ? (rec.rev || 0) : 0;
     modalStatus = rec ? rec.status : 'orcamento';
     const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
 
@@ -1786,35 +1861,67 @@
       if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
       if (whats && !isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número ou deixe em branco.'); return; }
 
-      const editId = document.getElementById('editId').value, existing = editId ? allRecords.find((r)=>r.id===editId) : null;
-      const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
+      const editId = document.getElementById('editId').value;
+      // Correção X03: lê a versão mais recente direto do IndexedDB antes de gravar
+      const existing = editId ? await dbGet(STORE_OS, editId) : null;
+      if (editId && !existing) {
+        alert('⚠️ Esta OS foi excluída em outra aba. Feche a tela para atualizar.');
+        return;
+      }
+      if (existing && (existing.rev || 0) !== editingRev) {
+        alert('⚠️ CONFLITO DETECTADO: Esta OS foi modificada em outra aba desde que você a abriu.\n\nA gravação foi cancelada para não sobrescrever os dados mais novos. Copie o que digitou, feche esta janela e reabra a OS atualizada.');
+        return;
+      }
 
+      const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
       const valorOrcado = isSrv ? clampNonNeg(existing.valor_orcado) : clampNonNeg(document.getElementById('fValorOrcado').value);
       const valorFinal = isSrv ? clampNonNeg(document.getElementById('fValorFinal').value) : valorOrcado;
       let retroPct = isRetro ? parseFloat(document.getElementById('fRetroPct').value) : 0;
       if (isNaN(retroPct) || retroPct < 0) retroPct = 0;
       if (retroPct > 300) { alert('O acréscimo Retrô não pode ultrapassar 300%.'); return; }
 
+      const dataInput = document.getElementById('fData').value || todayISO();
+      const candidateRec = {
+        cliente: { nome, whatsapp: whats },
+        veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: retroPct },
+        pecas: modalPecas,
+        valor_orcado: valorOrcado,
+        valor_final: valorFinal,
+        observacoes: document.getElementById('fObs').value.trim()
+      };
+
+      const contentChanged = existing ? (getDocFingerprint(existing) !== getDocFingerprint(candidateRec)) : false;
+
       let historico = (existing && Array.isArray(existing.historico_alteracoes)) ? [...existing.historico_alteracoes] : [];
       let invalidateOldSig = false;
-      if (existing && existing.status === 'finalizado') {
-        const mudouValor = Math.abs(Number(existing.valor_final) - valorFinal) > 0.009;
-        const mudouPlaca = (existing.veiculo.placa || '').toUpperCase() !== placa;
-        if (mudouValor || mudouPlaca) {
-          const msg = `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO.\n` +
-            (mudouValor ? `\nValor Final: ${fmtMoney(existing.valor_final)} → ${fmtMoney(valorFinal)}` : '') +
-            (mudouPlaca ? `\nPlaca: ${existing.veiculo.placa} → ${placa}` : '') +
-            `\n\nAo confirmar, a assinatura antiga será removida para exigir novo aceite do cliente. Continuar?`;
-          if (!confirm(msg)) return;
-          if (!hasSignature) invalidateOldSig = true;
-          historico.push({ data: new Date().toISOString(), valor_anterior: Number(existing.valor_final), valor_novo: valorFinal, placa_anterior: existing.veiculo.placa, placa_nova: placa });
-        }
+      if (existing && existing.status === 'finalizado' && contentChanged) {
+        const msg = `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO e teve dados alterados (cliente, veículo, serviços, observação ou valor).\n\nAo confirmar, a assinatura antiga será removida para exigir novo aceite do cliente. Continuar?`;
+        if (!confirm(msg)) return;
+        if (!hasSignature) invalidateOldSig = true;
+        historico.push({
+          data: new Date().toISOString(),
+          valor_anterior: Number(existing.valor_final),
+          valor_novo: valorFinal,
+          cliente_anterior: existing.cliente.nome,
+          cliente_novo: nome,
+          placa_anterior: existing.veiculo.placa,
+          placa_nova: placa
+        });
       }
 
       const syncRes = await syncContactRecord(nome, whats, isSrv ? 'cliente' : 'orcamento');
       if (!syncRes.ok) return;
 
-      const dataInput = document.getElementById('fData').value || todayISO();
+      // Correção L10/L11: se o orçamento mudou após aprovação digital, invalida o aceite antigo
+      let apToken = existing ? (existing.aprovacao_token || null) : null;
+      let apStatus = existing ? (existing.aprovacao_status || null) : null;
+      let apEm = existing ? (existing.aprovacao_em || null) : null;
+      let apPor = existing ? (existing.aprovacao_por || null) : null;
+      let apFp = existing ? (existing.aprovacao_fingerprint || null) : null;
+      if (existing && !isSrv && contentChanged && (apStatus === 'aprovado' || apToken)) {
+        apToken = null; apStatus = null; apEm = null; apPor = null; apFp = null;
+      }
+
       const assinaturaFinal = isSrv
         ? (hasSignature ? sigCanvas.toDataURL('image/png') : ((signatureCleared || invalidateOldSig) ? null : existing.assinatura))
         : null;
@@ -1822,22 +1929,24 @@
       const rec = {
         id: existing ? existing.id : 'OS-'+Date.now(),
         numero_os: existing && existing.numero_os ? existing.numero_os : getNextOsNumber(),
+        rev: (existing ? (existing.rev || 0) : 0) + 1,
         criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
         reaberto_em: existing ? (existing.reaberto_em || null) : null,
         data_fechamento: existing ? existing.data_fechamento : null,
         data_entrega: isSrv ? (document.getElementById('fDataEntrega').value || existing.data_entrega) : null,
         data_finalizacao: existing ? existing.data_finalizacao : null,
         status: existing ? existing.status : 'orcamento',
-        aprovacao_token: existing ? (existing.aprovacao_token || null) : null,
-        aprovacao_status: existing ? (existing.aprovacao_status || null) : null,
-        aprovacao_em: existing ? (existing.aprovacao_em || null) : null,
-        aprovacao_por: existing ? (existing.aprovacao_por || null) : null,
-        cliente: { nome, whatsapp: whats },
-        veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: retroPct },
-        pecas: modalPecas,
-        valor_orcado: valorOrcado,
-        valor_final: valorFinal,
-        observacoes: document.getElementById('fObs').value.trim(),
+        aprovacao_token: apToken,
+        aprovacao_status: apStatus,
+        aprovacao_em: apEm,
+        aprovacao_por: apPor,
+        aprovacao_fingerprint: apFp,
+        cliente: candidateRec.cliente,
+        veiculo: candidateRec.veiculo,
+        pecas: candidateRec.pecas,
+        valor_orcado: candidateRec.valor_orcado,
+        valor_final: candidateRec.valor_final,
+        observacoes: candidateRec.observacoes,
         assinatura: assinaturaFinal,
         historico_alteracoes: historico
       };
@@ -1938,7 +2047,7 @@
   async function generatePDF(id, tipo) {
     try {
       if (!window.jspdf || !window.jspdf.jsPDF) { alert('Biblioteca de PDF indisponível. Conecte-se uma vez à internet para ativar o modo offline.'); return; }
-      const rec = allRecords.find((r)=>r.id===id); if (!rec) return;
+      const rec = await dbGet(STORE_OS, id); if (!rec) return;
       const logoPng = await getLogoPngForPDF();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit:'mm', format:'a4' });
@@ -2030,7 +2139,7 @@
         doc.setFillColor(236,253,245); doc.setDrawColor(34,197,94); doc.setLineWidth(0.35);
         doc.roundedRect(14, y-2, 182, 9, 2, 2, 'FD');
         doc.setTextColor(21,128,61); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
-        doc.text(`ACEITE DIGITAL: Aprovado por ${rec.aprovacao_por || rec.cliente.nome} em ${fmtDateTime(rec.aprovacao_em)}`, 18, y+3.8);
+        doc.text(`ACEITE DIGITAL DO ORÇAMENTO: Aprovado por ${rec.aprovacao_por || rec.cliente.nome} em ${fmtDateTime(rec.aprovacao_em)}`, 18, y+3.8);
         y += 12;
       }
 
@@ -2095,10 +2204,13 @@
   }
 
   async function runSmartBackup() {
+    // Correção X04/V27: relê os dados atualizados do banco antes de gerar o backup
+    const freshRecords = await dbGetAll(STORE_OS);
+    const freshContacts = await dbGetAll(STORE_CLI);
     const payload = {
-      versao: 13, exportado_em: new Date().toISOString(),
+      versao: 14, exportado_em: new Date().toISOString(),
       os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
-      config: shopConfig, atendimentos: allRecords, contatos: allContacts
+      config: shopConfig, atendimentos: freshRecords, contatos: freshContacts
     };
     const jsonStr = JSON.stringify(payload);
     const fileName = `backup_oficina_${todayISO()}.json`;
