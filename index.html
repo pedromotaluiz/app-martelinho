@@ -481,7 +481,7 @@
   // ===== UTILITÁRIOS DE SEGURANÇA, TEXTO E VALIDAÇÃO =====
   const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const normPhone = (p) => String(p || '').replace(/\D/g, '');
-  const escAttr = (s) => String(s || '').replace(/&/g,'&').replace(/"/g,'"').replace(/'/g,''').replace(/</g,'<').replace(/>/g,'>');
+  const escAttr = (s) => String(s || '').replace(/[&"'<>]/g, (c) => ({ '&': '\x26amp;', '"': '\x26quot;', "'": '\x26#39;', '<': '\x26lt;', '>': '\x26gt;' }[c]));
   const clampNonNeg = (v) => { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; };
   function sanitizeNonNegInput(el) { if (parseFloat(el.value) < 0) el.value = 0; }
 
@@ -1256,7 +1256,6 @@
     modalStatus = rec ? rec.status : 'orcamento';
     const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
 
-    // Seletor rápido de clientes já cadastrados (para novos orçamentos)
     const wrapQuick = document.getElementById('wrapQuickClient');
     const selCli = document.getElementById('fSelectCliente');
     if (!rec && allContacts.length > 0) {
@@ -1350,7 +1349,7 @@
     await dbPut(STORE_OS, rec); closeModal(); await refreshData();
   }
 
-  // ===== PAINEL ADMIN (REALIZADO POR DATA DE FINALIZAÇÃO) =====
+  // ===== PAINEL ADMIN =====
   function setAdminMode(m, el) { adminMode = m; el.parentElement.querySelectorAll('.chip').forEach((c)=>c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
   function getPeriodKey(ref, m) { const [a, mes] = ref.split('-'); return m==='mensal'?ref:m==='semestral'?`${a}-S${Number(mes)<=6?'1':'2'}`:a; }
   function formatPeriodLabel(k, m) {
@@ -1405,7 +1404,7 @@
       : g.map((x)=>{ const d = calcDiffInfo(x.sumOrcFin, x.sumRealizado); return `<tr><td><strong>${x.label}</strong></td><td>${x.totalOrc}</td><td>${x.fechados}</td><td><strong>${x.taxa.toFixed(1)}%</strong></td><td style="color:var(--green)">${fmtMoney(x.sumRealizado)}</td><td style="color:var(--yellow)">${fmtMoney(x.sumAndamento)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
   }
 
-  // ===== PDF A4 TIMBRADO (COM LINHA DE DESCONTO/AJUSTE) =====
+  // ===== PDF A4 TIMBRADO =====
   const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w:i.width, h:i.height }); i.onerror = () => res({ w:4, h:3 }); i.src = url; });
   async function addImgFit(doc, url, x, y, bw, bh) {
     try {
@@ -1512,7 +1511,6 @@
         doc.text(fmtMoney(retroExtra), 196, y, { align:'right' }); y += 6;
       }
 
-      // Linha explícita de Desconto / Ajuste no PDF de Entrega
       if (tipo === 'entrega') {
         const expected = baseSum + retroExtra;
         const ajuste = clampNonNeg(rec.valor_final) - expected;
