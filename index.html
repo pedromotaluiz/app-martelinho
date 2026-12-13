@@ -90,6 +90,14 @@
     @media(max-width:540px){.form-grid{grid-template-columns:1fr}}
     label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     .section-title{font-size:13px;font-weight:700;color:var(--gold-l);margin:16px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--surface-2);display:flex;justify-content:space-between;align-items:center}
+    .backup-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+    @media(max-width:540px){.backup-choice-grid{grid-template-columns:1fr}}
+    .choice-card{background:#0d0d11;border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:16px;cursor:pointer;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:8px;transition:.15s}
+    .choice-card:hover{border-color:var(--gold-l);background:#17171d}
+    .choice-card:active{transform:scale(.98)}
+    .choice-icon{font-size:28px;line-height:1}
+    .choice-title{font-size:15px;font-weight:800;color:var(--gold-l)}
+    .choice-desc{font-size:12px;color:var(--muted);line-height:1.45}
     .car-stage{background:radial-gradient(circle at center,#1d1a10 0%,#09090b 100%);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px;margin-bottom:12px}
     .car-svg-wrap{width:100%;max-width:560px;margin:0 auto}.car-svg-wrap svg{width:100%;height:auto;display:block}
     .part-hotspot{cursor:pointer}
@@ -271,18 +279,19 @@
       <button class="btn btn-primary" onclick="openSetupModal(false)">✏️ Editar Dados da Oficina</button>
     </div>
     <div class="card">
-      <div class="card-title">Capacidade & Manutenção Preventiva</div>
-      <div class="card-sub" id="storageDetailText">Calculando armazenamento...</div>
-      <div class="big-bar-wrap"><div class="big-bar-fill" id="bigBar"></div></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Backup Universal (.json)</div>
-      <div class="card-sub" style="margin-bottom:12px;">Inclui orçamentos, serviços, fotos, assinaturas, listas de contatos, numeração OS e dados da oficina.</div>
+      <div class="card-title">Destino & Backup Universal (.json)</div>
+      <div class="card-sub" id="backupModeSummary" style="margin:6px 0 12px;line-height:1.5;"></div>
       <div class="card-actions">
-        <button class="btn btn-primary" onclick="exportBackup()">⬇️ Baixar Backup (.json)</button>
+        <button class="btn btn-primary" onclick="runSmartBackup()">💾 Salvar Backup Agora</button>
+        <button class="btn btn-outline" onclick="openBackupSetupModal(false)">⚙️ Trocar Destino</button>
         <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
       </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Capacidade & Manutenção Preventiva</div>
+      <div class="card-sub" id="storageDetailText">Calculando armazenamento...</div>
+      <div class="big-bar-wrap"><div class="big-bar-fill" id="bigBar"></div></div>
     </div>
     <div class="card">
       <div class="card-title">Limpeza & Reset do Aplicativo</div>
@@ -295,6 +304,37 @@
     </div>
   </section>
 </main>
+
+<!-- PASSO 2: ESCOLHA DE DESTINO DO BACKUP -->
+<div class="modal-overlay setup-layer" id="backupSetupModal">
+  <div class="modal-box" style="max-width:580px;margin-top:24px;">
+    <div class="modal-top">
+      <div>
+        <h3 style="color:var(--gold-l);">Onde deseja salvar seus Backups?</h3>
+        <small style="color:var(--muted);">Escolha como prefere proteger os dados, fotos e financeiro da oficina.</small>
+      </div>
+      <button class="btn btn-sm btn-outline" id="btnCloseBackupSetup" onclick="closeBackupSetupModal()" style="display:none;">Fechar ✕</button>
+    </div>
+
+    <div class="backup-choice-grid">
+      <button type="button" class="choice-card" onclick="selectBackupMode('cloud')">
+        <span class="choice-icon">☁️</span>
+        <span class="choice-title">Google Drive / Nuvem</span>
+        <span class="choice-desc">No celular, abre o menu de compartilhamento direto para enviar o backup ao seu <strong>Google Drive</strong> em 1 toque. Ideal contra perda ou troca de aparelho.</span>
+      </button>
+
+      <button type="button" class="choice-card" onclick="selectBackupMode('local')">
+        <span class="choice-icon">📁</span>
+        <span class="choice-title" id="localChoiceTitle">Pasta no PC / Celular</span>
+        <span class="choice-desc" id="localChoiceDesc">No PC (Chrome/Edge), permite escolher uma <strong>pasta fixa</strong>. No celular (Android/iPhone), salva o arquivo direto na pasta <strong>Downloads / Arquivos</strong>.</span>
+      </button>
+    </div>
+
+    <div class="card-sub" style="text-align:center;">
+      Você poderá trocar essa opção a qualquer momento na aba <strong>Config / Backup</strong>.
+    </div>
+  </div>
+</div>
 
 <!-- MODAL EFETIVAR SERVIÇO -->
 <div class="modal-overlay top-layer" id="efetivarModal">
@@ -362,7 +402,7 @@
       <div><label>Facebook / Site (opcional)</label><input id="cFacebook" placeholder="Ex: vinicius.vica.3" /></div>
     </div>
     <div class="card-actions" style="margin-top:16px;">
-      <button class="btn btn-primary" style="width:100%;padding:13px;" onclick="saveShopConfig()">✅ Salvar Cadastro e Abrir Aplicativo</button>
+      <button class="btn btn-primary" style="width:100%;padding:13px;" onclick="saveShopConfig()">✅ Salvar Cadastro e Continuar</button>
     </div>
   </div>
 </div>
@@ -557,16 +597,34 @@
   document.getElementById('hdrLogoSlot').innerHTML = getOfficialLogoSVG('hdr');
   document.getElementById('homeLogoSlot').innerHTML = getOfficialLogoSVG('home');
 
-  // ===== CONFIGURAÇÃO DA OFICINA & SEQUÊNCIA OS =====
+  // ===== CONFIGURAÇÃO DA OFICINA, BACKUP & SEQUÊNCIA OS =====
   const CONFIG_KEY = 'oficina_shop_config_v2';
+  const BACKUP_PREF_KEY = 'oficina_backup_pref_v1';
   const SEQ_KEY = 'oficina_os_seq_v1';
   const MIGRATED_KEY = 'oficina_cli_migrated_v1';
-  let shopConfig = null;
-  function loadShopConfig() { try { shopConfig = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null'); } catch { shopConfig = null; } }
+  let shopConfig = null, backupPref = null, pcDirHandle = null;
+
+  function loadShopConfig() {
+    try { shopConfig = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null'); } catch { shopConfig = null; }
+    try { backupPref = JSON.parse(localStorage.getItem(BACKUP_PREF_KEY) || 'null'); } catch { backupPref = null; }
+  }
   function getNextOsNumber() {
     const next = (parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0) + 1;
     localStorage.setItem(SEQ_KEY, String(next));
     return 'OS-' + String(next).padStart(4, '0');
+  }
+  function applyBackupPrefUI() {
+    const el = document.getElementById('backupModeSummary');
+    if (!backupPref) {
+      el.innerHTML = 'Destino ainda não definido. Escolha entre Google Drive ou pasta no aparelho.';
+      return;
+    }
+    if (backupPref.mode === 'cloud') {
+      el.innerHTML = 'Modo ativo: <strong>☁️ Google Drive / Nuvem</strong> (ao clicar em Salvar Backup, abre o envio direto para o Google Drive no celular ou baixa no PC).';
+    } else {
+      const folderTxt = pcDirHandle ? `Pasta selecionada no PC: <strong>${escAttr(pcDirHandle.name)}</strong>` : (backupPref.folderName ? `Pasta no PC: <strong>${escAttr(backupPref.folderName)}</strong> (clique em Trocar Destino se precisar reconectar)` : 'Salva direto em <strong>Downloads / Arquivos</strong> do aparelho.');
+      el.innerHTML = `Modo ativo: <strong>📁 Pasta Local</strong> — ${folderTxt}`;
+    }
   }
   function applyShopConfigUI() {
     if (!shopConfig) return;
@@ -576,6 +634,7 @@
     const endFull = `${shopConfig.endereco}${shopConfig.bairro ? ' • ' + shopConfig.bairro : ''} • ${shopConfig.cidade}`;
     document.getElementById('homeAddressText').textContent = `📍 ${endFull}`;
     document.getElementById('configSummaryText').innerHTML = `<strong>${escAttr(shopConfig.nomeOficina)}</strong> (${escAttr(shopConfig.responsavel)})<br/>CNPJ/CPF: ${escAttr(shopConfig.cnpj)} • WhatsApp: ${escAttr(shopConfig.whatsapp)}<br/>${escAttr(endFull)} • CEP: ${escAttr(shopConfig.cep)}${(shopConfig.instagram || shopConfig.facebook) ? `<br/>Redes: ${escAttr([shopConfig.instagram, shopConfig.facebook].filter(Boolean).join(' • '))}` : ''}`;
+    applyBackupPrefUI();
   }
   function openSetupModal(mandatory = false) {
     document.getElementById('btnCloseSetup').style.display = mandatory ? 'none' : 'inline-flex';
@@ -605,7 +664,36 @@
     if (!isValidDoc(cfg.cnpj)) { alert('CNPJ ou CPF inválido. Informe um documento válido (sem números zerados ou repetidos).'); return; }
     if (!isValidPhone(cfg.whatsapp)) { alert('WhatsApp inválido. Informe DDD + número com 10 ou 11 dígitos válidos.'); return; }
     if (!isValidCEP(cfg.cep)) { alert('CEP inválido. Informe um CEP com 8 dígitos válidos.'); return; }
-    shopConfig = cfg; localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); applyShopConfigUI(); closeSetupModal();
+    shopConfig = cfg; localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    applyShopConfigUI();
+    closeSetupModal();
+    if (!backupPref) openBackupSetupModal(true);
+  }
+
+  function openBackupSetupModal(mandatory = false) {
+    document.getElementById('btnCloseBackupSetup').style.display = mandatory ? 'none' : 'inline-flex';
+    const hasDirPicker = typeof window.showDirectoryPicker === 'function';
+    document.getElementById('localChoiceTitle').textContent = hasDirPicker ? 'Escolher Pasta no PC' : 'Salvar no Celular (Downloads)';
+    document.getElementById('backupSetupModal').classList.add('open');
+  }
+  function closeBackupSetupModal() { document.getElementById('backupSetupModal').classList.remove('open'); }
+
+  async function selectBackupMode(mode) {
+    if (mode === 'local' && typeof window.showDirectoryPicker === 'function') {
+      try {
+        pcDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        backupPref = { mode: 'local', folderName: pcDirHandle.name };
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        backupPref = { mode: 'local', folderName: null };
+      }
+    } else {
+      pcDirHandle = null;
+      backupPref = { mode, folderName: null };
+    }
+    localStorage.setItem(BACKUP_PREF_KEY, JSON.stringify(backupPref));
+    applyBackupPrefUI();
+    closeBackupSetupModal();
   }
 
   // ===== INDEXEDDB =====
@@ -651,7 +739,7 @@
     return { days: diffDays, cls: 'dl-ok', label: `📅 Faltam ${diffDays} dias` };
   }
 
-  // ===== MIGRAÇÃO DE NUMERAÇÃO OS E CLIENTES ANTIGOS (RODA SÓ 1 VEZ E NO RESTORE) =====
+  // ===== MIGRAÇÃO DE NUMERAÇÃO OS E CLIENTES ANTIGOS =====
   async function ensureSequentialNumbers() {
     const recs = (await dbGetAll(STORE_OS)).sort((a, b) => (a.criado_em || '').localeCompare(b.criado_em || ''));
     let maxSeq = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
@@ -663,10 +751,7 @@
     });
     localStorage.setItem(SEQ_KEY, String(maxSeq));
     for (const r of recs) {
-      if (!r.numero_os) {
-        r.numero_os = getNextOsNumber();
-        await dbPut(STORE_OS, r);
-      }
+      if (!r.numero_os) { r.numero_os = getNextOsNumber(); await dbPut(STORE_OS, r); }
     }
   }
 
@@ -691,15 +776,10 @@
       } else {
         const novo = {
           id: 'CLI-' + Date.now() + Math.random().toString(16).slice(2, 6),
-          nome: r.cliente.nome.trim(),
-          whatsapp: (r.cliente.whatsapp || '').trim(),
-          tipo: targetType,
-          obs: '',
-          criado_em: r.criado_em || new Date().toISOString(),
-          atualizado_em: new Date().toISOString()
+          nome: r.cliente.nome.trim(), whatsapp: (r.cliente.whatsapp || '').trim(),
+          tipo: targetType, obs: '', criado_em: r.criado_em || new Date().toISOString(), atualizado_em: new Date().toISOString()
         };
-        contacts.push(novo);
-        await dbPut(STORE_CLI, novo);
+        contacts.push(novo); await dbPut(STORE_CLI, novo);
       }
     }
     localStorage.setItem(MIGRATED_KEY, '1');
@@ -754,9 +834,7 @@
         const refDate = r.reaberto_em || r.criado_em;
         if (refDate) {
           const dt = new Date(refDate);
-          if (!isNaN(dt) && (now - dt) > limitMs) {
-            r.status = 'perdido'; r.perdido_auto = true; await dbPut(STORE_OS, r);
-          }
+          if (!isNaN(dt) && (now - dt) > limitMs) { r.status = 'perdido'; r.perdido_auto = true; await dbPut(STORE_OS, r); }
         }
       }
     }
@@ -979,7 +1057,7 @@
     document.getElementById('tab-'+n).classList.add('active');
     const nb = document.getElementById('nav-'+n); if (nb) nb.classList.add('active');
     if (n === 'admin') populateAdminPeriods();
-    if (n === 'backup') updateStorageIndicator();
+    if (n === 'backup') { updateStorageIndicator(); applyBackupPrefUI(); }
     if (n === 'clientes') renderClientes();
   }
   function setOrcFilter(v, el) { orcFilter = v; selectedLostIds.clear(); document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
@@ -1223,10 +1301,7 @@
   async function setStatus(id, s) {
     const r = allRecords.find((x)=>x.id===id); if (!r) return;
     r.status = s;
-    if (s === 'orcamento') {
-      r.reaberto_em = todayISO() + 'T12:00:00.000Z';
-      r.perdido_auto = false;
-    }
+    if (s === 'orcamento') { r.reaberto_em = todayISO() + 'T12:00:00.000Z'; r.perdido_auto = false; }
     await dbPut(STORE_OS, r); await refreshData();
   }
   async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(STORE_OS, id); await refreshData(); }
@@ -1234,8 +1309,7 @@
   // ===== MODAL OS & SELETOR RÁPIDO DE CLIENTE =====
   function fillClientFromSelect(cliId) {
     if (!cliId) return;
-    const c = allContacts.find((x) => x.id === cliId);
-    if (!c) return;
+    const c = allContacts.find((x) => x.id === cliId); if (!c) return;
     document.getElementById('fNome').value = c.nome || '';
     document.getElementById('fWhats').value = c.whatsapp || '';
   }
@@ -1248,8 +1322,7 @@
   window.addEventListener('pointerup', () => { drawing = false; });
   function clearSignature(isUserClick = true) {
     sigCtx.fillStyle='#ffffff'; sigCtx.fillRect(0,0,sigCanvas.width,sigCanvas.height);
-    hasSignature = false;
-    if (isUserClick) signatureCleared = true;
+    hasSignature = false; if (isUserClick) signatureCleared = true;
   }
 
   function openModal(id = null) {
@@ -1258,15 +1331,12 @@
     modalStatus = rec ? rec.status : 'orcamento';
     const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
 
-    const wrapQuick = document.getElementById('wrapQuickClient');
-    const selCli = document.getElementById('fSelectCliente');
+    const wrapQuick = document.getElementById('wrapQuickClient'), selCli = document.getElementById('fSelectCliente');
     if (!rec && allContacts.length > 0) {
       wrapQuick.style.display = 'block';
       selCli.innerHTML = `<option value="">-- Digitar novo ou selecionar existente --</option>` +
         allContacts.map((c) => `<option value="${c.id}">${escAttr(c.nome)} ${c.whatsapp ? '(' + escAttr(c.whatsapp) + ')' : ''}</option>`).join('');
-    } else {
-      wrapQuick.style.display = 'none';
-    }
+    } else { wrapQuick.style.display = 'none'; }
 
     document.getElementById('modalTitle').textContent = rec ? `${rec.numero_os || ''} — ${isSrv?'Serviço & Fotos Depois':'Editar Orçamento'}` : 'Novo Orçamento';
     document.getElementById('fNome').value = rec ? rec.cliente.nome : '';
@@ -1285,8 +1355,7 @@
     modalPecas = rec&&rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
 
     const wasRetro = Boolean(rec && rec.veiculo && rec.veiculo.retro);
-    const savedPct = (wasRetro && rec.veiculo.retro_pct > 0) ? rec.veiculo.retro_pct : 30;
-    document.getElementById('fRetroPct').value = savedPct;
+    document.getElementById('fRetroPct').value = (wasRetro && rec.veiculo.retro_pct > 0) ? rec.veiculo.retro_pct : 30;
     toggleRetro(wasRetro, true);
 
     const t = getPartsTotals(); lastPartsTotal = t.total;
@@ -1296,8 +1365,7 @@
     if (isSrv) { document.getElementById('fValorFinal').value = clampNonNeg(rec.valor_final).toFixed(2); updateLiveDiff(); }
     renderCarSVG();
     document.getElementById('wrapAssinatura').style.display = isSrv ? 'block' : 'none';
-    signatureCleared = false;
-    clearSignature(false);
+    signatureCleared = false; clearSignature(false);
     if (isSrv && rec && rec.assinatura) { const img = new Image(); img.onload = () => sigCtx.drawImage(img,0,0,sigCanvas.width,sigCanvas.height); img.src = rec.assinatura; }
     document.getElementById('osModal').classList.add('open');
   }
@@ -1362,25 +1430,19 @@
   function buildGroups(m) {
     const map = {};
     const ensure = (k) => { if (!map[k]) map[k] = { totalOrc:0, fechados:0, sumOrcFin:0, sumRealizado:0, sumAndamento:0, andCount:0 }; return map[k]; };
-
     allRecords.forEach((r) => {
       const kOrc = getPeriodKey(r.mes_referencia || todayISO().slice(0,7), m);
       const gOrc = ensure(kOrc);
       gOrc.totalOrc++;
       if (r.status === 'em_servico' || r.status === 'finalizado') gOrc.fechados++;
-      if (r.status === 'em_servico') {
-        gOrc.sumAndamento += clampNonNeg(r.valor_final);
-        gOrc.andCount++;
-      }
+      if (r.status === 'em_servico') { gOrc.sumAndamento += clampNonNeg(r.valor_final); gOrc.andCount++; }
       if (r.status === 'finalizado') {
         const finRef = (r.data_finalizacao || r.mes_referencia || todayISO()).slice(0,7);
-        const kFin = getPeriodKey(finRef, m);
-        const gFin = ensure(kFin);
+        const gFin = ensure(getPeriodKey(finRef, m));
         gFin.sumOrcFin += clampNonNeg(r.valor_orcado);
         gFin.sumRealizado += clampNonNeg(r.valor_final);
       }
     });
-
     return Object.keys(map).sort().reverse().map((key) => {
       const g = map[key];
       return { key, label: formatPeriodLabel(key, m), ...g, taxa: g.totalOrc ? (g.fechados / g.totalOrc) * 100 : 0 };
@@ -1498,8 +1560,7 @@
           y += itemLines.length * 4.6;
           if (tagLines.length) {
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(95,95,100);
-            doc.text(tagLines, 14, y);
-            y += tagLines.length * 4.2 + 1;
+            doc.text(tagLines, 14, y); y += tagLines.length * 4.2 + 1;
           }
           if (rep.fotoAntes || rep.fotoDepois) fotos.push({ titulo:`${p.nome} — ${rep.desc||'Reparo #'+(idx+1)}`, antes:rep.fotoAntes, depois:rep.fotoDepois });
         });
@@ -1520,10 +1581,8 @@
           ensureSpace(8);
           doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
           doc.setTextColor(ajuste < 0 ? 22 : 180, ajuste < 0 ? 128 : 83, ajuste < 0 ? 61 : 9);
-          const lbl = ajuste < 0 ? '• Desconto Aplicado' : '• Acréscimo / Ajuste Final';
-          const valStr = `${ajuste > 0 ? '+' : '-'}${fmtMoney(Math.abs(ajuste))}`;
-          doc.text(lbl, 14, y);
-          doc.text(valStr, 196, y, { align:'right' });
+          doc.text(ajuste < 0 ? '• Desconto Aplicado' : '• Acréscimo / Ajuste Final', 14, y);
+          doc.text(`${ajuste > 0 ? '+' : '-'}${fmtMoney(Math.abs(ajuste))}`, 196, y, { align:'right' });
           y += 6;
         }
       }
@@ -1583,7 +1642,7 @@
     }
   }
 
-  // ===== ARMAZENAMENTO, BACKUP & RESET =====
+  // ===== ARMAZENAMENTO, BACKUP INTELIGENTE & RESET =====
   async function updateStorageIndicator() {
     let freePct = 100, detail = 'Armazenamento local ativo.';
     if (navigator.storage && navigator.storage.estimate) {
@@ -1599,15 +1658,51 @@
     document.getElementById('storageDetailText').textContent = detail;
     document.getElementById('lowSpaceBanner').classList.toggle('show', freePct<=20);
   }
-  function exportBackup() {
+
+  async function runSmartBackup() {
     const payload = {
-      versao: 9, exportado_em: new Date().toISOString(),
+      versao: 10, exportado_em: new Date().toISOString(),
       os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
       config: shopConfig, atendimentos: allRecords, contatos: allContacts
     };
-    const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_oficina_${todayISO()}.json`; a.click();
+    const jsonStr = JSON.stringify(payload);
+    const fileName = `backup_oficina_${todayISO()}.json`;
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+
+    // 1. Modo Pasta Fixa no PC
+    if (backupPref && backupPref.mode === 'local' && pcDirHandle) {
+      try {
+        const fh = await pcDirHandle.getFileHandle(fileName, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        alert(`✅ Backup salvo direto na pasta "${pcDirHandle.name}"!\nArquivo: ${fileName}`);
+        return;
+      } catch (e) {
+        // Se perdeu permissão na pasta, cai para download normal
+      }
+    }
+
+    // 2. Modo Nuvem / Google Drive via Compartilhar no celular
+    if (backupPref && backupPref.mode === 'cloud') {
+      try {
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fileName, text: 'Backup da Oficina' });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+
+    // 3. Fallback universal: download direto (Downloads / Arquivos)
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
   }
+
   async function importBackup(e) {
     const file = e.target.files[0]; if (!file) return;
     try {
@@ -1641,8 +1736,10 @@
   async function resetAllData() {
     if (!confirm('ATENÇÃO: Isso vai apagar TODOS os orçamentos, serviços, listas de contatos, numeração e cadastro da oficina. Deseja continuar?')) return;
     await dbClear(STORE_OS); await dbClear(STORE_CLI);
-    localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(SEQ_KEY); localStorage.removeItem(MIGRATED_KEY);
-    shopConfig = null; await refreshData(); openSetupModal(true);
+    localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(BACKUP_PREF_KEY);
+    localStorage.removeItem(SEQ_KEY); localStorage.removeItem(MIGRATED_KEY);
+    shopConfig = null; backupPref = null; pcDirHandle = null;
+    await refreshData(); openSetupModal(true);
   }
 
   // ===== INICIALIZAÇÃO =====
@@ -1651,7 +1748,10 @@
     if (!localStorage.getItem(MIGRATED_KEY)) await migrateContactsFromOS();
     await refreshData();
     if (!shopConfig) openSetupModal(true);
-    else applyShopConfigUI();
+    else {
+      applyShopConfigUI();
+      if (!backupPref) openBackupSetupModal(true);
+    }
   });
 </script>
 </body>
