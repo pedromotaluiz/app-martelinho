@@ -10,8 +10,8 @@
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-512.png" />
   <title>Martelinho de Ouro — Sistema OS</title>
-  <script src="[https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js](https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js)"></script>
-  <script src="[https://accounts.google.com/gsi/client](https://accounts.google.com/gsi/client)" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root{
       --bg:#0b0b0d;--surface:#141418;--surface-2:#222228;--text:#ffffff;--muted:#a1a1aa;
@@ -138,7 +138,6 @@
 </head>
 <body>
 
-<!-- TELA DO CLIENTE (ABERTA SOMENTE VIA LINK ?aprovar=...) -->
 <div id="clientApprovalView">
   <div class="ap-hero">
     <div id="apLogoSlot" style="max-width:210px;margin:0 auto;"></div>
@@ -167,7 +166,6 @@
 </div>
 
 <main id="appMain">
-  <!-- ABA 0: INÍCIO -->
   <section id="tab-inicio" class="tab-view active">
     <div class="home-hero">
       <div id="homeLogoSlot" style="max-width:250px;margin:0 auto;"></div>
@@ -203,7 +201,6 @@
     </div>
   </section>
 
-  <!-- ABA 1: ORÇAMENTOS -->
   <section id="tab-orcamentos" class="tab-view">
     <div class="toolbar">
       <input type="text" class="search-input" id="searchOrc" placeholder="Buscar nº OS, placa, cliente, telefone, obs..." oninput="onSearchOrcInput()" />
@@ -227,7 +224,6 @@
     <div id="listOrcamentos"></div>
   </section>
 
-  <!-- ABA 2: SERVIÇOS -->
   <section id="tab-servicos" class="tab-view">
     <div class="toolbar">
       <input type="text" class="search-input" id="searchSrv" placeholder="Buscar nº OS, placa, cliente, telefone, obs..." oninput="renderLists()" />
@@ -240,7 +236,6 @@
     <div id="listServicos"></div>
   </section>
 
-  <!-- ABA 3: CLIENTES -->
   <section id="tab-clientes" class="tab-view">
     <div class="toolbar">
       <input type="text" class="search-input" id="searchCli" placeholder="Buscar cliente por nome, WhatsApp ou obs..." oninput="renderClientes()" />
@@ -252,7 +247,6 @@
     <div id="listClientes"></div>
   </section>
 
-  <!-- ABA 4: ADMIN -->
   <section id="tab-admin" class="tab-view">
     <div class="chips">
       <div class="chip active" onclick="setAdminMode('mensal', this)">Mensal</div>
@@ -293,7 +287,6 @@
     </div>
   </section>
 
-  <!-- ABA 5: CONFIG & BACKUP -->
   <section id="tab-backup" class="tab-view">
     <div class="card">
       <div class="card-title">Dados da Oficina (Impressos no PDF)</div>
@@ -328,7 +321,6 @@
   </section>
 </main>
 
-<!-- PASSO 2: ESCOLHA DE DESTINO DO BACKUP -->
 <div class="modal-overlay setup-layer" id="backupSetupModal">
   <div class="modal-box" style="max-width:580px;margin-top:24px;">
     <div class="modal-top">
@@ -359,7 +351,6 @@
   </div>
 </div>
 
-<!-- MODAL EFETIVAR SERVIÇO -->
 <div class="modal-overlay top-layer" id="efetivarModal">
   <div class="modal-box" style="max-width:460px;margin-top:40px;">
     <div class="modal-top">
@@ -384,7 +375,6 @@
   </div>
 </div>
 
-<!-- MODAL CADASTRO MANUAL DE CLIENTE -->
 <div class="modal-overlay" id="clientModal">
   <div class="modal-box" style="max-width:480px;margin-top:30px;">
     <div class="modal-top">
@@ -402,7 +392,6 @@
   </div>
 </div>
 
-<!-- CADASTRO INICIAL DA OFICINA -->
 <div class="modal-overlay setup-layer" id="setupModal">
   <div class="modal-box" style="margin-top:12px;">
     <div class="modal-top">
@@ -430,7 +419,6 @@
   </div>
 </div>
 
-<!-- MODAL DA OS -->
 <div class="modal-overlay" id="osModal">
   <div class="modal-box">
     <div class="modal-top">
@@ -514,7 +502,6 @@
   </div>
 </div>
 
-<!-- SUB-MODAL DA PEÇA -->
 <div class="modal-overlay top-layer" id="partModal">
   <div class="modal-box">
     <div class="modal-top">
@@ -542,9 +529,9 @@
 
 <script>
   const GOOGLE_CLIENT_ID = '21319606894-2juj6jod2icqa6b29f7qj5sahp32244c.apps.googleusercontent.com';
-  const FIREBASE_DB_URL = '[https://pedro-54801-default-rtdb.firebaseio.com](https://pedro-54801-default-rtdb.firebaseio.com)';
+  const FIREBASE_DB_URL = 'https://pedro-54801-default-rtdb.firebaseio.com';
   const DRIVE_BACKUP_NAME = 'backup_martelinho_ouro.json';
-  const DRIVE_SCOPE = '[https://www.googleapis.com/auth/drive.file](https://www.googleapis.com/auth/drive.file)';
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const ALLOWED_BACKUP_VERSIONS = new Set([1, 2, 3, 6, 9, 10, 11, 12, 13, 14, 15]);
   const ALLOWED_STATUSES = new Set(['orcamento', 'em_servico', 'finalizado', 'perdido']);
 
@@ -555,7 +542,6 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
-  // ===== UTILITÁRIOS DE SEGURANÇA, TEXTO E VALIDAÇÃO =====
   const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const normPhone = (p) => String(p || '').replace(/\D/g, '');
   const escAttr = (s) => String(s || '').replace(/[&"'<>]/g, (c) => ({ '&': '\x26amp;', '"': '\x26quot;', "'": '\x26#39;', '<': '\x26lt;', '>': '\x26gt;' }[c]));
@@ -622,7 +608,6 @@
   const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const addDaysISO = (days) => { const d = new Date(); d.setDate(d.getDate() + Number(days || 0)); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
-  // ===== IMPRESSÃO DIGITAL DO DOCUMENTO (INCLUI CARROCERIA, ENTREGA E FOTOS) =====
   function photoSig(url) {
     if (!url || typeof url !== 'string') return '';
     return `${url.length}:${url.slice(0, 24)}:${url.slice(-24)}`;
@@ -663,7 +648,6 @@
     });
   }
 
-  // ===== NOMES DE PEÇAS PADRONIZADOS =====
   const PART_FULL_NAMES = {
     capo: 'Capô', teto: 'Teto', porta_malas: 'Tampa Traseira / P-Malas', cacamba_sup: 'Caçamba',
     tampa_cacamba: 'Tampa da Caçamba', paralama_de: 'Para-lama Diant. Esq.', paralama_dd: 'Para-lama Diant. Dir.',
@@ -679,9 +663,8 @@
     return PART_FULL_NAMES[part.id] || part.nome || part.id;
   }
 
-  // ===== LOGOTIPO OFICIAL =====
   function getOfficialLogoSVG(uid = 'm') {
-    return `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" viewBox="0 0 600 350" style="width:100%;height:auto;display:block;">
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" style="width:100%;height:auto;display:block;">
       <defs>
         <linearGradient id="gOuro_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#fff4b8"/><stop offset="28%" stop-color="#f3c94b"/>
@@ -707,7 +690,6 @@
     </svg>`;
   }
 
-  // ===== MODO CLIENTE: APROVAÇÃO POR LINK (?aprovar=TOKEN) =====
   const urlParams = new URLSearchParams(window.location.search);
   const approvalTokenParam = urlParams.get('aprovar');
 
@@ -813,7 +795,6 @@
     initClientApprovalPage(approvalTokenParam);
   }
 
-  // ===== ENVIO E SINCRONIZAÇÃO DE LINKS DE APROVAÇÃO (ATÔMICO) =====
   async function sendApprovalLink(osId) {
     const r = await dbGet(STORE_OS, osId);
     if (!r) return;
@@ -879,7 +860,6 @@
       });
       if (!res.ok) throw new Error('Falha ao gerar link no servidor.');
 
-      // Transação atômica para evitar gravar token antigo se a OS mudou ou foi excluída durante o envio
       const applied = await new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_OS, 'readwrite');
         const store = tx.objectStore(STORE_OS);
@@ -943,7 +923,6 @@
         if (!res.ok) { errors++; continue; }
         const data = await res.json();
         if (data && data.status === 'aprovado') {
-          // Releitura e conferência dentro da transação readwrite (evita resposta atrasada desfazer preço ou recriar OS excluída)
           const didUpdate = await new Promise((resolve, reject) => {
             const tx = db.transaction(STORE_OS, 'readwrite');
             const store = tx.objectStore(STORE_OS);
@@ -979,16 +958,42 @@
     }
   }
 
-  // ===== GOOGLE DRIVE OAUTH 2.0 (PAGINAÇÃO, DUPLICATAS E PROTEÇÃO V23/V24) =====
+  // ===== GOOGLE DRIVE OAUTH 2.0 (COM RECARREGAMENTO SOB DEMANDA DO SCRIPT GOOGLE) =====
   function isDriveConfigured() {
     return GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes('COLE_SEU_CLIENT_ID_AQUI');
   }
 
-  function requestDriveToken(forceAccountChoice = false) {
+  function ensureGoogleGsiLoaded(timeoutMs = 8000) {
     return new Promise((resolve, reject) => {
-      if (!isDriveConfigured()) { reject(new Error('Client ID do Google ainda não configurado no index.html.')); return; }
-      if (!window.google || !google.accounts || !google.accounts.oauth2) { reject(new Error('Serviço do Google indisponível no momento. Verifique sua conexão com a internet.')); return; }
-      if (gdriveAccessToken && !forceAccountChoice) { resolve(gdriveAccessToken); return; }
+      if (window.google && google.accounts && google.accounts.oauth2) { resolve(); return; }
+      if (!navigator.onLine) { reject(new Error('Sem conexão com a internet no momento.')); return; }
+
+      const start = Date.now();
+      const oldScript = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+      const fresh = document.createElement('script');
+      fresh.src = 'https://accounts.google.com/gsi/client?t=' + Date.now();
+      fresh.async = true;
+      fresh.defer = true;
+      if (oldScript) oldScript.replaceWith(fresh);
+      else document.head.appendChild(fresh);
+
+      const timer = setInterval(() => {
+        if (window.google && google.accounts && google.accounts.oauth2) {
+          clearInterval(timer);
+          resolve();
+        } else if (Date.now() - start >= timeoutMs) {
+          clearInterval(timer);
+          reject(new Error('Serviço do Google não respondeu. Abra o app pelo Google Chrome (fora do WhatsApp) e verifique se não há bloqueador de anúncios ativo.'));
+        }
+      }, 200);
+    });
+  }
+
+  async function requestDriveToken(forceAccountChoice = false) {
+    if (!isDriveConfigured()) throw new Error('Client ID do Google ainda não configurado no index.html.');
+    if (gdriveAccessToken && !forceAccountChoice) return gdriveAccessToken;
+    await ensureGoogleGsiLoaded(8000);
+    return new Promise((resolve, reject) => {
       let settled = false;
       gdriveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
@@ -1014,7 +1019,7 @@
     let pageToken = null;
     const files = [];
     do {
-      const url = `[https://www.googleapis.com/drive/v3/files?q=$](https://www.googleapis.com/drive/v3/files?q=$){q}&pageSize=100&fields=nextPageToken,files(id,name,modifiedTime)${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=100&fields=nextPageToken,files(id,name,modifiedTime)${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
       if (!res.ok) throw new Error('Falha ao consultar Google Drive (erro ' + res.status + ').');
@@ -1026,7 +1031,7 @@
   }
 
   async function downloadDriveFileJson(token, fileId) {
-    const res = await fetch(`[https://www.googleapis.com/drive/v3/files/$](https://www.googleapis.com/drive/v3/files/$){fileId}?alt=media`, {
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     if (res.status === 401) { gdriveAccessToken = null; applyBackupPrefUI(); throw new Error('Sessão Google expirada. Tente novamente.'); }
@@ -1048,13 +1053,11 @@
         const remoteList = Array.isArray(remoteJson.atendimentos) ? remoteJson.atendimentos : [];
         const localList = Array.isArray(payloadObj.atendimentos) ? payloadObj.atendimentos : [];
 
-        // V23: bloqueia base vazia sobrescrever cópia com OS sem confirmação explícita
         if (localList.length === 0 && remoteList.length > 0) {
           if (!confirm(`⚠️ ATENÇÃO: Sua base local está VAZIA (0 OS), mas o Google Drive já possui ${remoteList.length} OS salvas.\n\nDeseja realmente substituir o backup do Drive por uma base vazia?`)) {
             throw new Error('Envio cancelado para proteger o backup existente no Drive.');
           }
         } else {
-          // V24: alerta se alguma OS finalizada no Drive iria voltar para status anterior ou perder valor
           const localMap = new Map(localList.map((x) => [x.id, x]));
           const regressions = remoteList.filter((rem) => {
             const loc = localMap.get(rem.id);
@@ -1080,8 +1083,8 @@
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
       `--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonStr}\r\n--${boundary}--`;
     const url = existing
-      ? `[https://www.googleapis.com/upload/drive/v3/files/$](https://www.googleapis.com/upload/drive/v3/files/$){existing.id}?uploadType=multipart`
-      : `[https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart](https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart)`;
+      ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
+      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
     const method = existing ? 'PATCH' : 'POST';
     const res = await fetch(url, {
       method,
@@ -1127,7 +1130,6 @@
   document.getElementById('hdrLogoSlot').innerHTML = getOfficialLogoSVG('hdr');
   document.getElementById('homeLogoSlot').innerHTML = getOfficialLogoSVG('home');
 
-  // ===== CONFIGURAÇÃO DA OFICINA, BACKUP & SEQUÊNCIA OS =====
   const CONFIG_KEY = 'oficina_shop_config_v2';
   const BACKUP_PREF_KEY = 'oficina_backup_pref_v1';
   const SEQ_KEY = 'oficina_os_seq_v1';
@@ -1212,7 +1214,7 @@
     if (mode === 'cloud') {
       if (isDriveConfigured()) {
         try {
-          gdriveAccessToken = null; // V19: força escolha explícita de conta ao conectar/trocar
+          gdriveAccessToken = null;
           await requestDriveToken(true);
           alert('✅ Conta Google conectada com sucesso! Seus backups serão salvos direto no seu Google Drive.');
         } catch (err) { alert('Aviso: ' + (err.message || err)); return; }
@@ -1231,7 +1233,6 @@
     applyBackupPrefUI(); closeBackupSetupModal();
   }
 
-  // ===== INDEXEDDB (v3 COM STORE_META PARA RECUPERAÇÃO ATÔMICA R12) =====
   const DB_NAME = 'OficinaMartelinhoDB_v3';
   const STORE_OS = 'atendimentos';
   const STORE_CLI = 'contatos';
@@ -1443,7 +1444,6 @@
     if (!silent) recalcTotalFromParts();
   }
 
-  // ===== MAPA INTERATIVO =====
   function getCarScene(body, side) {
     const glass = 'rgba(212,175,55,0.12)', line = 'rgba(212,175,55,0.55)', dim = 'rgba(161,161,170,0.35)';
     if (side === 'superior') {
@@ -1525,7 +1525,6 @@
   function setBodyType(t, el) { currentBodyType = t; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
   function setViewSide(s, el) { currentViewSide = s; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
 
-  // ===== SUB-MODAL PEÇA =====
   function openPartModal(partId, partNome) {
     activePartId = partId;
     const fullNome = PART_FULL_NAMES[partId] || partNome;
@@ -1617,7 +1616,6 @@
     const el = document.getElementById('liveDiffText'); el.className = d.cls; el.textContent = `Diferença sobre o orçado: ${d.text}`;
   }
 
-  // ===== NAVEGAÇÃO & PESQUISA =====
   function switchTab(n) {
     document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
@@ -1659,7 +1657,6 @@
   }
   function countPR(r) { const p = Object.values(r.pecas||{}); return { pecas:p.length, reparos:p.reduce((s,x)=>s+(x.reparos?x.reparos.length:0),0) }; }
 
-  // ===== SELEÇÃO EM LOTE (PERDIDOS) =====
   function getVisibleLostRecords() {
     const qO = document.getElementById('searchOrc').value;
     return allRecords.filter((r) => r.status === 'perdido' && matchesQuery(buildSearchHaystack(r), qO));
@@ -1697,7 +1694,7 @@
 
   function waLink(phone, msg) {
     const d = normPhone(phone); if (!d) return '';
-    return `[https://wa.me/$](https://wa.me/$){d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
+    return `https://wa.me/${d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
   }
 
   function findQuotesForContact(contact) {
@@ -1774,7 +1771,6 @@
       }).join('');
     }
 
-    // ===== SERVIÇOS =====
     const qS = document.getElementById('searchSrv').value;
     let srvs = allRecords.filter((r) => (r.status==='em_servico'||r.status==='finalizado') && (srvFilter==='todos'||r.status===srvFilter) && matchesQuery(buildSearchHaystack(r), qS));
 
@@ -1821,7 +1817,6 @@
     }).join('');
   }
 
-  // ===== MODAL EFETIVAR =====
   function openEfetivarModal(osId) {
     const r = allRecords.find((x) => x.id === osId); if (!r) return;
     document.getElementById('efetivarOsId').value = r.id;
@@ -1861,7 +1856,6 @@
     switchTab('servicos');
   }
 
-  // ===== MENU CLIENTES =====
   function renderClientes() {
     const q = document.getElementById('searchCli').value;
     const list = allContacts.filter((c) => c.tipo === 'cliente' && matchesQuery(normText(`${c.nome} ${c.whatsapp} ${normPhone(c.whatsapp)} ${c.obs}`), q));
@@ -1902,7 +1896,6 @@
   }
   async function deleteContact(id) { if (!confirm('Apagar este contato da lista?')) return; await dbDelete(STORE_CLI, id); await refreshData(); }
 
-  // ===== FINALIZAÇÃO COM ADVERTÊNCIA (L14) =====
   async function finalizarServico(id) {
     const r = await dbGet(STORE_OS, id); if (!r) return;
     const missing = [];
@@ -1944,7 +1937,6 @@
     selectedLostIds.delete(id); await dbDelete(STORE_OS, id); await refreshData();
   }
 
-  // ===== MODAL OS & SELETOR RÁPIDO DE CLIENTE =====
   function fillClientFromSelect(cliId) {
     if (!cliId) { document.getElementById('fNome').value = ''; document.getElementById('fWhats').value = ''; return; }
     const c = allContacts.find((x) => x.id === cliId); if (!c) return;
@@ -2036,7 +2028,6 @@
         return;
       }
 
-      // Y11: permite editar observação em OS legada com telefone antigo sem bloquear, se o telefone não foi alterado
       const phoneChanged = !preExisting || whats !== (preExisting.cliente && preExisting.cliente.whatsapp || '');
       if (whats && phoneChanged && !isValidPhone(whats)) {
         alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número ou deixe em branco.');
@@ -2066,7 +2057,6 @@
       let historico = (preExisting && Array.isArray(preExisting.historico_alteracoes)) ? [...preExisting.historico_alteracoes] : [];
       let invalidateOldSig = false;
 
-      // Parte A #1 + S16: protege assinatura em qualquer etapa (em_servico ou finalizado) e exibe valores anterior/novo
       if (preExisting && (preExisting.status === 'finalizado' || preExisting.assinatura) && contentChanged) {
         const valInfo = Math.abs(Number(preExisting.valor_final) - valorFinal) > 0.009
           ? `\nValor Final: ${fmtMoney(preExisting.valor_final)} → ${fmtMoney(valorFinal)}`
@@ -2087,7 +2077,6 @@
 
       const newSigDataUrl = (isSrv && hasSignature) ? sigCanvas.toDataURL('image/png') : null;
 
-      // Parte A #2: conferência de rev + gravação de OS e Contato na MESMA transação readwrite
       const txResult = await new Promise((resolve, reject) => {
         const tx = db.transaction([STORE_OS, STORE_CLI], 'readwrite');
         const osStore = tx.objectStore(STORE_OS);
@@ -2159,7 +2148,6 @@
     }
   }
 
-  // ===== PAINEL ADMIN =====
   function setAdminMode(m, el) { adminMode = m; el.parentElement.querySelectorAll('.chip').forEach((c)=>c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
   function getPeriodKey(ref, m) { const [a, mes] = ref.split('-'); return m==='mensal'?ref:m==='semestral'?`${a}-S${Number(mes)<=6?'1':'2'}`:a; }
   function formatPeriodLabel(k, m) {
@@ -2208,7 +2196,6 @@
       : g.map((x)=>{ const d = calcDiffInfo(x.sumOrcFin, x.sumRealizado); return `<tr><td><strong>${x.label}</strong></td><td>${x.totalOrc}</td><td>${x.fechados}</td><td><strong>${x.taxa.toFixed(1)}%</strong></td><td style="color:var(--green)">${fmtMoney(x.sumRealizado)}</td><td style="color:var(--yellow)">${fmtMoney(x.sumAndamento)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
   }
 
-  // ===== PDF A4 TIMBRADO =====
   const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w:i.width, h:i.height }); i.onerror = () => res({ w:4, h:3 }); i.src = url; });
   async function addImgFit(doc, url, x, y, bw, bh) {
     try {
@@ -2388,7 +2375,6 @@
     } catch (err) { alert('Erro ao gerar PDF: ' + (err.message || err)); }
   }
 
-  // ===== ARMAZENAMENTO, BACKUP INTELIGENTE & RESET =====
   async function updateStorageIndicator() {
     let freePct = 100, detail = 'Armazenamento local ativo.';
     if (navigator.storage && navigator.storage.estimate) {
@@ -2450,7 +2436,6 @@
     a.click();
   }
 
-  // Parte B #5: Validação rigorosa (Y06-Y10)
   function validateBackupPayload(json) {
     if (!json || typeof json !== 'object' || Array.isArray(json)) return 'Arquivo de backup inválido.';
     if (!ALLOWED_BACKUP_VERSIONS.has(Number(json.versao))) return `Versão de backup não suportada (${json.versao || 'ausente'}).`;
@@ -2493,7 +2478,6 @@
     return null;
   }
 
-  // Parte B #5 e #6: Prévia (B10, B11, G15) + Transação Atômica com STORE_META (R12)
   async function applyBackupJson(json) {
     const err = validateBackupPayload(json);
     if (err) { alert('❌ Backup recusado: ' + err); return; }
@@ -2516,7 +2500,6 @@
         }
       } else {
         countNew++;
-        // B10: conflito de numero_os com ID diferente
         if (item.numero_os && currentByNum.has(item.numero_os) && currentByNum.get(item.numero_os).id !== item.id) {
           item.numero_os_origem = item.numero_os;
           maxSeq++;
@@ -2544,7 +2527,6 @@
       const osStore = tx.objectStore(STORE_OS), cliStore = tx.objectStore(STORE_CLI), metaStore = tx.objectStore(STORE_META);
       for (const item of preparedOs) osStore.put(item);
       for (const cli of (json.contatos || [])) cliStore.put(cli);
-      // R12: grava metadados de recuperação na mesma transação
       metaStore.put({ id: 'pending_restore', config: json.config || null, os_seq: maxSeq });
       tx.oncomplete = resolve;
       tx.onerror = () => reject(tx.error || new Error('Falha ao gravar backup no banco local.'));
@@ -2586,7 +2568,6 @@
     await refreshData(); openSetupModal(true);
   }
 
-  // ===== INICIALIZAÇÃO =====
   if (!approvalTokenParam) {
     loadShopConfig();
     openDB().then(async () => {
