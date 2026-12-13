@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'martelinho-';
-const CACHE_NAME = 'martelinho-v13';
+const CACHE_NAME = 'martelinho-v14';
 
 const CORE_ASSETS = [
   './',
