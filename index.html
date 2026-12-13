@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icon-512.png" />
   <title>Martelinho de Ouro — Sistema OS</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root{
       --bg:#0b0b0d;--surface:#141418;--surface-2:#222228;--text:#ffffff;--muted:#a1a1aa;
@@ -279,12 +280,13 @@
       <button class="btn btn-primary" onclick="openSetupModal(false)">✏️ Editar Dados da Oficina</button>
     </div>
     <div class="card">
-      <div class="card-title">Destino & Backup Universal (.json)</div>
+      <div class="card-title">Backup & Sincronização Google Drive</div>
       <div class="card-sub" id="backupModeSummary" style="margin:6px 0 12px;line-height:1.5;"></div>
       <div class="card-actions">
         <button class="btn btn-primary" onclick="runSmartBackup()">💾 Salvar Backup Agora</button>
+        <button class="btn btn-green" id="btnRestoreDrive" onclick="restoreFromGoogleDrive()" style="display:none;">☁️ Restaurar do Drive</button>
         <button class="btn btn-outline" onclick="openBackupSetupModal(false)">⚙️ Trocar Destino</button>
-        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Arquivo (.json)</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
       </div>
     </div>
@@ -319,14 +321,14 @@
     <div class="backup-choice-grid">
       <button type="button" class="choice-card" onclick="selectBackupMode('cloud')">
         <span class="choice-icon">☁️</span>
-        <span class="choice-title">Google Drive / Nuvem</span>
-        <span class="choice-desc">No celular, abre o menu de compartilhamento direto para enviar o backup ao seu <strong>Google Drive</strong> em 1 toque. Ideal contra perda ou troca de aparelho.</span>
+        <span class="choice-title">Conectar Google Drive</span>
+        <span class="choice-desc">Faz login na sua conta Google e salva/restaura o backup direto na sua <strong>nuvem do Google Drive</strong> (funciona no Android, iPhone e PC).</span>
       </button>
 
       <button type="button" class="choice-card" onclick="selectBackupMode('local')">
         <span class="choice-icon">📁</span>
         <span class="choice-title" id="localChoiceTitle">Pasta no PC / Celular</span>
-        <span class="choice-desc" id="localChoiceDesc">No PC (Chrome/Edge), permite escolher uma <strong>pasta fixa</strong>. No celular (Android/iPhone), salva o arquivo direto na pasta <strong>Downloads / Arquivos</strong>.</span>
+        <span class="choice-desc" id="localChoiceDesc">No PC (Chrome/Edge), permite escolher uma <strong>pasta fixa</strong>. No celular (Android/iPhone), salva o arquivo direto em <strong>Downloads / Arquivos</strong>.</span>
       </button>
     </div>
 
@@ -518,6 +520,15 @@
 </nav>
 
 <script>
+  // =========================================================================
+  // COLE AQUI O SEU CLIENT ID DO GOOGLE CLOUD CONSOLE (mantendo as aspas):
+  // =========================================================================
+  const GOOGLE_CLIENT_ID = 'COLE_SEU_CLIENT_ID_AQUI.apps.googleusercontent.com';
+  const DRIVE_BACKUP_NAME = 'backup_martelinho_ouro.json';
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  let gdriveAccessToken = null;
+  let gdriveTokenClient = null;
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
   // ===== UTILITÁRIOS DE SEGURANÇA, TEXTO E VALIDAÇÃO =====
@@ -549,6 +560,95 @@
     return calc(12) === Number(d[12]) && calc(13) === Number(d[13]);
   }
   function isValidDoc(str) { return isValidCPF(str) || isValidCNPJ(str); }
+
+  // ===== GOOGLE DRIVE OAUTH 2.0 (LOGIN, UPLOAD E RESTORE) =====
+  function isDriveConfigured() {
+    return GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes('COLE_SEU_CLIENT_ID_AQUI');
+  }
+
+  function requestDriveToken() {
+    return new Promise((resolve, reject) => {
+      if (!isDriveConfigured()) {
+        reject(new Error('Client ID do Google ainda não configurado no index.html.'));
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        reject(new Error('Serviço do Google indisponível no momento. Verifique sua conexão com a internet.'));
+        return;
+      }
+      if (gdriveAccessToken) { resolve(gdriveAccessToken); return; }
+      gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: (resp) => {
+          if (resp && resp.access_token) {
+            gdriveAccessToken = resp.access_token;
+            resolve(gdriveAccessToken);
+          } else {
+            reject(new Error(resp && resp.error ? resp.error : 'Login Google cancelado.'));
+          }
+        }
+      });
+      gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
+    });
+  }
+
+  async function findDriveBackupFile(token) {
+    const q = encodeURIComponent(`name='${DRIVE_BACKUP_NAME}' and trashed=false`);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (res.status === 401) { gdriveAccessToken = null; throw new Error('Sessão Google expirada. Tente novamente.'); }
+    const data = await res.json();
+    return (data.files && data.files.length) ? data.files[0] : null;
+  }
+
+  async function uploadBackupToGoogleDrive(jsonStr) {
+    const token = await requestDriveToken();
+    const existing = await findDriveBackupFile(token);
+    const metadata = { name: DRIVE_BACKUP_NAME, mimeType: 'application/json' };
+    const boundary = '-------martelinho314159';
+    const body =
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonStr}\r\n--${boundary}--`;
+
+    const url = existing
+      ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
+      : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+    const method = existing ? 'PATCH' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': `multipart/related; boundary=${boundary}`
+      },
+      body
+    });
+    if (!res.ok) {
+      if (res.status === 401) gdriveAccessToken = null;
+      throw new Error('Falha ao enviar backup para o Google Drive.');
+    }
+    return true;
+  }
+
+  async function restoreFromGoogleDrive() {
+    try {
+      const token = await requestDriveToken();
+      const file = await findDriveBackupFile(token);
+      if (!file) { alert('Nenhum arquivo de backup encontrado no seu Google Drive ainda.'); return; }
+      if (!confirm(`Backup encontrado no Google Drive!\nÚltima atualização: ${new Date(file.modifiedTime).toLocaleString('pt-BR')}\n\nDeseja restaurar estes dados agora?`)) return;
+
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Erro ao baixar backup do Google Drive.');
+      const json = await res.json();
+      await applyBackupJson(json);
+    } catch (err) {
+      alert('Google Drive: ' + (err.message || err));
+    }
+  }
 
   // ===== LOGOTIPO OFICIAL =====
   function getOfficialLogoSVG(uid = 'm') {
@@ -615,15 +715,22 @@
   }
   function applyBackupPrefUI() {
     const el = document.getElementById('backupModeSummary');
+    const btnDrive = document.getElementById('btnRestoreDrive');
     if (!backupPref) {
       el.innerHTML = 'Destino ainda não definido. Escolha entre Google Drive ou pasta no aparelho.';
+      btnDrive.style.display = 'none';
       return;
     }
     if (backupPref.mode === 'cloud') {
-      el.innerHTML = 'Modo ativo: <strong>☁️ Google Drive / Nuvem</strong> (ao clicar em Salvar Backup, abre o envio direto para o Google Drive no celular ou baixa no PC).';
+      const statusTxt = isDriveConfigured()
+        ? (gdriveAccessToken ? '✅ Conectado nesta sessão' : 'Pronto para sincronizar (pede login ao salvar/restaurar)')
+        : '⚠️ Aguardando colar o GOOGLE_CLIENT_ID no código';
+      el.innerHTML = `Modo ativo: <strong>☁️ Google Drive (Nuvem)</strong><br/>Status: ${statusTxt}`;
+      btnDrive.style.display = isDriveConfigured() ? 'inline-flex' : 'none';
     } else {
       const folderTxt = pcDirHandle ? `Pasta selecionada no PC: <strong>${escAttr(pcDirHandle.name)}</strong>` : (backupPref.folderName ? `Pasta no PC: <strong>${escAttr(backupPref.folderName)}</strong> (clique em Trocar Destino se precisar reconectar)` : 'Salva direto em <strong>Downloads / Arquivos</strong> do aparelho.');
       el.innerHTML = `Modo ativo: <strong>📁 Pasta Local</strong> — ${folderTxt}`;
+      btnDrive.style.display = 'none';
     }
   }
   function applyShopConfigUI() {
@@ -665,8 +772,7 @@
     if (!isValidPhone(cfg.whatsapp)) { alert('WhatsApp inválido. Informe DDD + número com 10 ou 11 dígitos válidos.'); return; }
     if (!isValidCEP(cfg.cep)) { alert('CEP inválido. Informe um CEP com 8 dígitos válidos.'); return; }
     shopConfig = cfg; localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
-    applyShopConfigUI();
-    closeSetupModal();
+    applyShopConfigUI(); closeSetupModal();
     if (!backupPref) openBackupSetupModal(true);
   }
 
@@ -679,7 +785,21 @@
   function closeBackupSetupModal() { document.getElementById('backupSetupModal').classList.remove('open'); }
 
   async function selectBackupMode(mode) {
-    if (mode === 'local' && typeof window.showDirectoryPicker === 'function') {
+    if (mode === 'cloud') {
+      if (isDriveConfigured()) {
+        try {
+          await requestDriveToken();
+          alert('✅ Conta Google conectada com sucesso! Seus backups serão salvos direto no seu Google Drive.');
+        } catch (err) {
+          alert('Aviso: ' + (err.message || err));
+          return;
+        }
+      } else {
+        alert('Modo Google Drive selecionado! Assim que você colar seu GOOGLE_CLIENT_ID no index.html, o login automático será ativado.');
+      }
+      pcDirHandle = null;
+      backupPref = { mode: 'cloud', folderName: null };
+    } else if (mode === 'local' && typeof window.showDirectoryPicker === 'function') {
       try {
         pcDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
         backupPref = { mode: 'local', folderName: pcDirHandle.name };
@@ -689,7 +809,7 @@
       }
     } else {
       pcDirHandle = null;
-      backupPref = { mode, folderName: null };
+      backupPref = { mode: 'local', folderName: null };
     }
     localStorage.setItem(BACKUP_PREF_KEY, JSON.stringify(backupPref));
     applyBackupPrefUI();
@@ -1661,7 +1781,7 @@
 
   async function runSmartBackup() {
     const payload = {
-      versao: 10, exportado_em: new Date().toISOString(),
+      versao: 11, exportado_em: new Date().toISOString(),
       os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
       config: shopConfig, atendimentos: allRecords, contatos: allContacts
     };
@@ -1669,7 +1789,29 @@
     const fileName = `backup_oficina_${todayISO()}.json`;
     const blob = new Blob([jsonStr], { type: 'application/json' });
 
-    // 1. Modo Pasta Fixa no PC
+    // 1. Modo Google Drive (API Oficial)
+    if (backupPref && backupPref.mode === 'cloud') {
+      if (isDriveConfigured()) {
+        try {
+          await uploadBackupToGoogleDrive(jsonStr);
+          applyBackupPrefUI();
+          alert(`✅ Backup sincronizado com sucesso no seu Google Drive!\nArquivo: ${DRIVE_BACKUP_NAME}`);
+          return;
+        } catch (err) {
+          alert('Não foi possível enviar para o Google Drive: ' + (err.message || err) + '\n\nO arquivo será baixado no aparelho por segurança.');
+        }
+      } else {
+        try {
+          const file = new File([blob], fileName, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: fileName, text: 'Backup da Oficina' });
+            return;
+          }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+    }
+
+    // 2. Modo Pasta Fixa no PC
     if (backupPref && backupPref.mode === 'local' && pcDirHandle) {
       try {
         const fh = await pcDirHandle.getFileHandle(fileName, { create: true });
@@ -1678,49 +1820,39 @@
         await writable.close();
         alert(`✅ Backup salvo direto na pasta "${pcDirHandle.name}"!\nArquivo: ${fileName}`);
         return;
-      } catch (e) {
-        // Se perdeu permissão na pasta, cai para download normal
-      }
+      } catch (e) {}
     }
 
-    // 2. Modo Nuvem / Google Drive via Compartilhar no celular
-    if (backupPref && backupPref.mode === 'cloud') {
-      try {
-        const file = new File([blob], fileName, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: fileName, text: 'Backup da Oficina' });
-          return;
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-
-    // 3. Fallback universal: download direto (Downloads / Arquivos)
+    // 3. Fallback universal: download direto
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fileName;
     a.click();
   }
 
+  async function applyBackupJson(json) {
+    if (json.config) { shopConfig = json.config; localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig)); applyShopConfigUI(); }
+    if (json.os_seq) {
+      const cur = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
+      localStorage.setItem(SEQ_KEY, String(Math.max(cur, Number(json.os_seq) || 0)));
+    }
+    for (const item of (json.atendimentos||[])) await dbPut(STORE_OS, item);
+    for (const cli of (json.contatos||[])) await dbPut(STORE_CLI, cli);
+    await ensureSequentialNumbers();
+    await migrateContactsFromOS();
+    alert(`Backup restaurado com sucesso! (${(json.atendimentos||[]).length} OS importadas)`);
+    await refreshData();
+  }
+
   async function importBackup(e) {
     const file = e.target.files[0]; if (!file) return;
     try {
       const json = JSON.parse(await file.text());
-      if (json.config) { shopConfig = json.config; localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig)); applyShopConfigUI(); }
-      if (json.os_seq) {
-        const cur = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
-        localStorage.setItem(SEQ_KEY, String(Math.max(cur, Number(json.os_seq) || 0)));
-      }
-      for (const item of (json.atendimentos||[])) await dbPut(STORE_OS, item);
-      for (const cli of (json.contatos||[])) await dbPut(STORE_CLI, cli);
-      await ensureSequentialNumbers();
-      await migrateContactsFromOS();
-      alert(`Backup restaurado com sucesso! (${(json.atendimentos||[]).length} OS importadas)`);
-      await refreshData();
+      await applyBackupJson(json);
     } catch { alert('Erro ao ler backup.'); }
     e.target.value = '';
   }
+
   async function cleanOldPhotos() {
     const m = Number(document.getElementById('cleanMonths').value), lim = new Date(); lim.setMonth(lim.getMonth()-m);
     const limISO = lim.toISOString().slice(0,10); let count = 0;
@@ -1738,7 +1870,7 @@
     await dbClear(STORE_OS); await dbClear(STORE_CLI);
     localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(BACKUP_PREF_KEY);
     localStorage.removeItem(SEQ_KEY); localStorage.removeItem(MIGRATED_KEY);
-    shopConfig = null; backupPref = null; pcDirHandle = null;
+    shopConfig = null; backupPref = null; pcDirHandle = null; gdriveAccessToken = null;
     await refreshData(); openSetupModal(true);
   }
 
