@@ -1,8 +1,9 @@
-const CACHE_NAME = 'oficina-v2';
+const CACHE_NAME = 'oficina-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
 ];
 
