@@ -18,7 +18,7 @@
     body{background:var(--bg);color:var(--text);padding-bottom:84px;min-height:100vh}
     header{position:sticky;top:0;z-index:50;background:rgba(11,11,13,.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(212,175,55,.28);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
     .brand-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
-    .brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+    .brand-sub{font-size:9.5px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
     .storage-pill{display:flex;align-items:center;gap:6px;flex-shrink:0;background:var(--surface);border:1px solid var(--border);padding:6px 10px;border-radius:999px;cursor:pointer;font-size:11px}
     .mini-bar-wrap{width:34px;height:6px;background:#050506;border-radius:4px;overflow:hidden}
     .mini-bar-fill{height:100%;width:100%;background:var(--green);transition:width .3s}
@@ -35,11 +35,11 @@
     .big-menu-btn.featured .big-sub{color:rgba(11,11,13,.8)}
     .big-title{font-size:14px;font-weight:800;letter-spacing:.4px}
     .big-sub{font-size:11px;color:var(--muted);font-weight:500}
-    .home-footer-bar{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--muted)}
-    .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+    .home-footer-bar{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--muted)}
+    .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
     input,select,textarea{width:100%;background:#09090b;color:var(--text);border:1px solid var(--surface-2);border-radius:8px;padding:10px 12px;font-size:14px}
     input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
-    input[type="checkbox"]{width:18px;height:18px;accent-color:var(--gold);cursor:pointer}
+    input[type="checkbox"]{width:18px;height:18px;accent-color:var(--gold);cursor:pointer;flex-shrink:0}
     .search-input{flex:1;min-width:180px}
     .btn{border:none;border-radius:8px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#fff;background:var(--surface-2);transition:.15s;text-decoration:none}
     .btn:active{transform:scale(.98)}
@@ -60,7 +60,7 @@
     .chips{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
     .chip{background:var(--surface);border:1px solid var(--surface-2);color:var(--muted);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
     .chip.active{background:linear-gradient(135deg,var(--gold-l),var(--gold-d));color:#0b0b0d;border-color:var(--gold-l)}
-    .bulk-bar{display:none;background:rgba(185,28,28,.16);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:10px 12px;margin-bottom:12px;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .bulk-bar{display:none;background:rgba(185,28,28,.14);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:10px 12px;margin-bottom:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
     .bulk-bar.show{display:flex}
     .retro-box{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
     .retro-toggle{background:var(--surface);border:1px solid var(--surface-2);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
@@ -102,9 +102,9 @@
     .photo-slot{border:1px dashed var(--surface-2);border-radius:8px;padding:8px;text-align:center;background:rgba(20,20,24,.7);min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
     .photo-slot img{width:100%;height:100px;object-fit:cover;border-radius:6px}.photo-slot input[type="file"]{display:none}
     #sigCanvas{width:100%;height:145px;background:#fff;border-radius:8px;touch-action:none;cursor:crosshair;display:block}
-    nav.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:#101014;border-top:1px solid rgba(212,175,55,.25);display:grid;grid-template-columns:repeat(6,1fr);height:64px}
-    .nav-btn{background:none;border:none;color:var(--muted);font-size:9.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-    .nav-btn.active{color:var(--gold-l)}.nav-icon{font-size:17px}
+    nav.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:#101014;border-top:1px solid rgba(212,175,55,.25);display:grid;grid-template-columns:repeat(5,1fr);height:64px}
+    .nav-btn{background:none;border:none;color:var(--muted);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+    .nav-btn.active{color:var(--gold-l)}.nav-icon{font-size:18px}
     .empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:14px}
     .big-bar-wrap{width:100%;height:12px;background:#09090b;border-radius:8px;overflow:hidden;margin:10px 0}
     .big-bar-fill{height:100%;background:var(--green);transition:width .3s}
@@ -117,7 +117,7 @@
     <div id="hdrLogoSlot" style="width:118px;flex-shrink:0;"></div>
     <div class="brand-sub" id="hdrOwnerName">Configurar</div>
   </div>
-  <div class="storage-pill" onclick="switchTab('backup')" title="Espaço livre">
+  <div class="storage-pill" onclick="switchTab('backup')" title="Configurações e Espaço">
     <span id="pillText">💾 --%</span>
     <div class="mini-bar-wrap"><div class="mini-bar-fill" id="pillBar"></div></div>
   </div>
@@ -129,7 +129,7 @@
 </div>
 
 <main>
-  <!-- ABA 0: PAINEL INICIAL -->
+  <!-- ABA 0: INÍCIO -->
   <section id="tab-inicio" class="tab-view active">
     <div class="home-hero">
       <div id="homeLogoSlot" style="max-width:250px;margin:0 auto;"></div>
@@ -161,17 +161,14 @@
 
     <div class="home-footer-bar">
       <span id="homeAddressText">📍 Endereço não cadastrado</span>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-sm btn-outline" onclick="switchTab('clientes')">👥 Clientes</button>
-        <button class="btn btn-sm btn-outline" onclick="switchTab('backup')">⚙️ Config</button>
-      </div>
+      <button class="btn btn-sm btn-outline" onclick="switchTab('backup')">⚙️ Config / Backup</button>
     </div>
   </section>
 
   <!-- ABA 1: ORÇAMENTOS -->
   <section id="tab-orcamentos" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar placa, nome ou telefone..." oninput="renderLists()" />
+      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar placa, cliente ou telefone..." oninput="renderLists()" />
       <button class="btn btn-primary" onclick="openModal()">+ Novo Orçamento</button>
     </div>
     <div class="chips">
@@ -180,13 +177,13 @@
       <div class="chip" data-filter-orc="contatos_orc" onclick="setOrcFilter('contatos_orc', this)">Clientes de Orçamento</div>
     </div>
 
-    <!-- Barra de exclusão em lote (aparece só em Perdidos) -->
+    <!-- Barra de exclusão em lote (só aparece em Perdidos) -->
     <div class="bulk-bar" id="lostBulkBar">
-      <label style="display:flex;align-items:center;gap:8px;margin:0;color:#fff;cursor:pointer;">
+      <label style="display:flex;align-items:center;gap:8px;margin:0;color:#fff;font-size:13px;cursor:pointer;">
         <input type="checkbox" id="chkSelectAllLost" onchange="toggleSelectAllLost(this.checked)" />
-        <span>Selecionar todos os perdidos</span>
+        <span>Selecionar todos (<span id="lostSelectedCount">0</span>)</span>
       </label>
-      <button class="btn btn-sm btn-red" onclick="deleteSelectedLost()">🗑️ Deletar Selecionados (<span id="selectedLostCount">0</span>)</button>
+      <button class="btn btn-sm btn-red" onclick="deleteSelectedLost()">🗑️ Deletar Selecionados</button>
     </div>
 
     <div id="listOrcamentos"></div>
@@ -205,14 +202,14 @@
     <div id="listServicos"></div>
   </section>
 
-  <!-- ABA 3: CLIENTES (EFETIVADOS + MANUAIS) -->
+  <!-- ABA 3: CLIENTES (QUEM JÁ FECHOU SERVIÇO) -->
   <section id="tab-clientes" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchCli" placeholder="Buscar cliente por nome ou WhatsApp..." oninput="renderClientsList()" />
+      <input type="text" class="search-input" id="searchCli" placeholder="Buscar cliente por nome ou WhatsApp..." oninput="renderClientes()" />
       <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
     </div>
     <div class="card-sub" style="margin-bottom:12px;">
-      Lista oficial de clientes que já efetivaram serviço ou foram cadastrados manualmente.
+      Lista oficial de clientes que já realizaram serviço ou foram cadastrados manualmente.
     </div>
     <div id="listClientes"></div>
   </section>
@@ -253,7 +250,7 @@
     </div>
   </section>
 
-  <!-- ABA 5: CONFIG & BACKUP -->
+  <!-- ABA 5: CONFIG & BACKUP (ACESSÍVEL PELO TOPO E PELA HOME) -->
   <section id="tab-backup" class="tab-view">
     <div class="card">
       <div class="card-title">Dados da Oficina (Impressos no PDF)</div>
@@ -267,7 +264,7 @@
     </div>
     <div class="card">
       <div class="card-title">Backup Universal (.json)</div>
-      <div class="card-sub" style="margin-bottom:12px;">Inclui orçamentos, serviços, fotos, lista de clientes e dados da oficina.</div>
+      <div class="card-sub" style="margin-bottom:12px;">Inclui orçamentos, serviços, listas de contatos e dados da oficina.</div>
       <div class="card-actions">
         <button class="btn btn-primary" onclick="exportBackup()">⬇️ Baixar Backup (.json)</button>
         <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
@@ -285,6 +282,24 @@
     </div>
   </section>
 </main>
+
+<!-- MODAL CADASTRO MANUAL DE CLIENTE -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal-box" style="max-width:480px;margin-top:30px;">
+    <div class="modal-top">
+      <h3 id="clientModalTitle" style="color:var(--gold-l);">Novo Cliente</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeClientModal()">Fechar ✕</button>
+    </div>
+    <input type="hidden" id="editClientId" />
+    <div style="margin-bottom:10px;"><label>Nome Completo *</label><input id="cliNome" placeholder="Ex: Carlos Eduardo" /></div>
+    <div style="margin-bottom:10px;"><label>WhatsApp / Telefone *</label><input id="cliWhats" placeholder="(51) 99999-9999" /></div>
+    <div style="margin-bottom:10px;"><label>Observações (opcional)</label><textarea id="cliObs" rows="2" placeholder="Veículos habituais, preferências..."></textarea></div>
+    <div class="card-actions" style="justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeClientModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveManualClient()">💾 Salvar Cliente</button>
+    </div>
+  </div>
+</div>
 
 <!-- CADASTRO INICIAL DA OFICINA -->
 <div class="modal-overlay setup-layer" id="setupModal">
@@ -314,24 +329,6 @@
   </div>
 </div>
 
-<!-- MODAL DE CLIENTE MANUAL -->
-<div class="modal-overlay" id="clientModal">
-  <div class="modal-box" style="max-width:480px;margin-top:24px;">
-    <div class="modal-top">
-      <h3 id="clientModalTitle" style="color:var(--gold-l);">Novo Cliente</h3>
-      <button class="btn btn-sm btn-outline" onclick="closeClientModal()">Fechar ✕</button>
-    </div>
-    <input type="hidden" id="editClientId" />
-    <div style="margin-bottom:10px;"><label>Nome Completo *</label><input id="cliNome" placeholder="Ex: João Silva" /></div>
-    <div style="margin-bottom:10px;"><label>WhatsApp / Telefone *</label><input id="cliWhats" placeholder="(51) 99999-9999" /></div>
-    <div style="margin-bottom:10px;"><label>Observações (opcional)</label><textarea id="cliObs" rows="2" placeholder="Ex: Cliente antigo, tem 2 carros..."></textarea></div>
-    <div class="card-actions" style="justify-content:flex-end;margin-top:14px;">
-      <button class="btn btn-outline" onclick="closeClientModal()">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveClientManual()">💾 Salvar Cliente</button>
-    </div>
-  </div>
-</div>
-
 <!-- MODAL DA OS -->
 <div class="modal-overlay" id="osModal">
   <div class="modal-box">
@@ -343,7 +340,7 @@
     <div class="section-title">1. Cliente e Veículo</div>
     <div class="form-grid">
       <div><label>Nome do Cliente *</label><input id="fNome" placeholder="Ex: João Silva" /></div>
-      <div><label>WhatsApp *</label><input id="fWhats" placeholder="(51) 99999-9999" /></div>
+      <div><label>WhatsApp</label><input id="fWhats" placeholder="(51) 99999-9999" /></div>
       <div><label>Placa *</label><input id="fPlaca" placeholder="ABC1D23" style="text-transform:uppercase" /></div>
       <div><label>Modelo / Marca *</label><input id="fModelo" placeholder="Ex: Mustang / Corolla" /></div>
       <div><label>Cor</label><input id="fCor" placeholder="Ex: Preto" /></div>
@@ -379,4 +376,973 @@
     </div>
     <div class="car-stage">
       <div class="car-svg-wrap" id="carSvgContainer"></div>
-      <div class="card-sub" style="text-align:center;margin-top:6px;">Toque em qualquer painel acima para lançar reparos e
+      <div class="card-sub" style="text-align:center;margin-top:6px;">Toque em qualquer painel acima para lançar reparos e fotos.</div>
+      <div class="part-summary-list" id="partSummaryList"></div>
+    </div>
+
+    <div class="section-title">3. Resumo Financeiro</div>
+    <div class="form-grid">
+      <div>
+        <label>Valor Orçado Total (R$)</label>
+        <input type="number" step="0.01" id="fValorOrcado" readonly style="opacity:.9;font-weight:700;" />
+        <small id="retroBreakdownText" style="font-size:11px;color:var(--gold-l);display:block;margin-top:4px;"></small>
+      </div>
+      <div id="wrapValorFinal" style="display:none;">
+        <label>Valor Final Cobrado (R$) — Editável</label>
+        <input type="number" step="0.01" id="fValorFinal" oninput="updateLiveDiff()" />
+        <small id="liveDiffText" style="font-size:11px;display:block;margin-top:4px;"></small>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;"><label>Observações Gerais</label><textarea id="fObs" rows="2" placeholder="Prazo de entrega, observações..."></textarea></div>
+    <div id="wrapAssinatura" style="display:none;">
+      <div class="section-title"><span>4. Assinatura do Cliente (Entrega)</span><button class="btn btn-sm btn-outline" type="button" onclick="clearSignature()">Limpar</button></div>
+      <canvas id="sigCanvas" width="600" height="145"></canvas>
+    </div>
+    <div class="card-actions" style="margin-top:18px;justify-content:flex-end;">
+      <button class="btn btn-outline" type="button" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" type="button" onclick="saveRecord()">💾 Salvar OS</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUB-MODAL DA PEÇA -->
+<div class="modal-overlay top-layer" id="partModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div><h3 id="partModalTitle" style="color:var(--gold-l);">Peça</h3><small style="color:var(--muted);">Defeitos/reparos encontrados nesta peça</small></div>
+      <button class="btn btn-sm btn-outline" onclick="closePartModal()">Concluir ✕</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span id="partTotalBadge" style="font-size:13px;font-weight:700;">Total da peça: R$ 0,00</span>
+      <button class="btn btn-sm btn-primary" type="button" onclick="addReparoToPart()">+ Adicionar Reparo</button>
+    </div>
+    <div id="partReparosContainer"></div>
+    <div class="card-actions" style="justify-content:flex-end;margin-top:14px;">
+      <button class="btn btn-primary" type="button" onclick="closePartModal()">✅ Salvar Peça e Voltar</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-inicio" onclick="switchTab('inicio')"><span class="nav-icon">🏠</span><span>Início</span></button>
+  <button class="nav-btn" id="nav-orcamentos" onclick="switchTab('orcamentos')"><span class="nav-icon">📋</span><span>Orçamentos</span></button>
+  <button class="nav-btn" id="nav-servicos" onclick="switchTab('servicos')"><span class="nav-icon">🔧</span><span>Serviços</span></button>
+  <button class="nav-btn" id="nav-clientes" onclick="switchTab('clientes')"><span class="nav-icon">👥</span><span>Clientes</span></button>
+  <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')"><span class="nav-icon">📊</span><span>Admin</span></button>
+</nav>
+
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+  // ===== LOGOTIPO OFICIAL (OURO METÁLICO + LATARIA BRANCA) =====
+  function getOfficialLogoSVG(uid = 'm') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" style="width:100%;height:auto;display:block;">
+      <defs>
+        <linearGradient id="gOuro_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff4b8"/><stop offset="28%" stop-color="#f3c94b"/>
+          <stop offset="58%" stop-color="#d4af37"/><stop offset="82%" stop-color="#f7dc7a"/><stop offset="100%" stop-color="#8c6912"/>
+        </linearGradient>
+        <linearGradient id="gBranco_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#f4f6f9"/>
+          <stop offset="52%" stop-color="#d6dce5"/><stop offset="100%" stop-color="#ffffff"/>
+        </linearGradient>
+      </defs>
+      <path d="M48,158 C88,128 134,118 176,112 C232,76 310,68 380,96 C410,108 424,122 454,122 C508,120 538,132 554,158 C524,138 486,134 432,138 C382,141 334,145 290,148 C340,136 376,130 400,124 C346,90 258,86 196,120 C236,122 268,126 288,134 C210,132 126,128 48,158 Z" fill="url(#gOuro_${uid})"/>
+      <g transform="translate(362, 12) rotate(31)">
+        <rect x="0" y="0" width="32" height="74" rx="13" fill="url(#gOuro_${uid})"/>
+        <line x1="25" y1="12" x2="25" y2="62" stroke="#fff8d6" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+        <rect x="32" y="29" width="46" height="16" fill="url(#gOuro_${uid})"/>
+        <path d="M84,27 L116,24 L116,50 L84,47 Z" fill="url(#gOuro_${uid})"/>
+        <path d="M122,23 L134,22 L134,52 L122,51 Z" fill="url(#gOuro_${uid})"/>
+        <path d="M140,21 L156,21 C172,21 178,28 178,37 C178,46 172,53 156,53 L140,53 Z" fill="url(#gOuro_${uid})"/>
+      </g>
+      <text x="300" y="228" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="72" letter-spacing="2" fill="url(#gBranco_${uid})">MARTELINHO</text>
+      <text x="300" y="318" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="104" letter-spacing="2" fill="url(#gOuro_${uid})">DE OURO</text>
+      <rect x="140" y="336" width="320" height="10" rx="2" fill="url(#gOuro_${uid})"/>
+    </svg>`;
+  }
+
+  let cachedLogoPng = null;
+  function getLogoPngForPDF() {
+    if (cachedLogoPng) return Promise.resolve(cachedLogoPng);
+    return new Promise((resolve) => {
+      const blob = new Blob([getOfficialLogoSVG('pdf')], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = 600; c.height = 350;
+        c.getContext('2d').drawImage(img, 0, 0, 600, 350);
+        URL.revokeObjectURL(url); cachedLogoPng = c.toDataURL('image/png'); resolve(cachedLogoPng);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+  document.getElementById('hdrLogoSlot').innerHTML = getOfficialLogoSVG('hdr');
+  document.getElementById('homeLogoSlot').innerHTML = getOfficialLogoSVG('home');
+
+  // ===== CONFIGURAÇÃO DA OFICINA =====
+  const CONFIG_KEY = 'oficina_shop_config_v2';
+  let shopConfig = null;
+  function loadShopConfig() { try { shopConfig = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null'); } catch { shopConfig = null; } }
+  function applyShopConfigUI() {
+    if (!shopConfig) return;
+    document.title = `${shopConfig.nomeOficina} — Sistema OS`;
+    document.getElementById('hdrOwnerName').textContent = shopConfig.responsavel;
+    document.getElementById('homeShopSub').textContent = `${shopConfig.responsavel} • ${shopConfig.cidade}`;
+    const endFull = `${shopConfig.endereco}${shopConfig.bairro ? ' • ' + shopConfig.bairro : ''} • ${shopConfig.cidade}`;
+    document.getElementById('homeAddressText').textContent = `📍 ${endFull}`;
+    document.getElementById('configSummaryText').innerHTML = `<strong>${shopConfig.nomeOficina}</strong> (${shopConfig.responsavel})<br/>CNPJ/CPF: ${shopConfig.cnpj} • WhatsApp: ${shopConfig.whatsapp}<br/>${endFull} • CEP: ${shopConfig.cep}${(shopConfig.instagram || shopConfig.facebook) ? `<br/>Redes: ${[shopConfig.instagram, shopConfig.facebook].filter(Boolean).join(' • ')}` : ''}`;
+  }
+  function openSetupModal(mandatory = false) {
+    document.getElementById('btnCloseSetup').style.display = mandatory ? 'none' : 'inline-flex';
+    const c = shopConfig || {};
+    ['NomeOficina','Responsavel','Cnpj','Whatsapp','Endereco','Bairro','Cidade','Cep','Instagram','Facebook'].forEach((k) => {
+      document.getElementById('c' + k).value = c[k.charAt(0).toLowerCase() + k.slice(1)] || '';
+    });
+    document.getElementById('setupModal').classList.add('open');
+  }
+  function closeSetupModal() { document.getElementById('setupModal').classList.remove('open'); }
+  function saveShopConfig() {
+    const cfg = {
+      nomeOficina: document.getElementById('cNomeOficina').value.trim(),
+      responsavel: document.getElementById('cResponsavel').value.trim(),
+      cnpj: document.getElementById('cCnpj').value.trim(),
+      whatsapp: document.getElementById('cWhatsapp').value.trim(),
+      endereco: document.getElementById('cEndereco').value.trim(),
+      bairro: document.getElementById('cBairro').value.trim(),
+      cidade: document.getElementById('cCidade').value.trim(),
+      cep: document.getElementById('cCep').value.trim(),
+      instagram: document.getElementById('cInstagram').value.trim(),
+      facebook: document.getElementById('cFacebook').value.trim()
+    };
+    if (!cfg.nomeOficina || !cfg.responsavel || !cfg.cnpj || !cfg.whatsapp || !cfg.endereco || !cfg.cidade || !cfg.cep) {
+      alert('Preencha todos os campos obrigatórios (*) para sair completo no PDF.'); return;
+    }
+    shopConfig = cfg; localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); applyShopConfigUI(); closeSetupModal();
+  }
+
+  // ===== INDEXEDDB (ATENDIMENTOS + CONTATOS) =====
+  const DB_NAME = 'OficinaMartelinhoDB_v3';
+  const STORE_OS = 'atendimentos';
+  const STORE_CLI = 'contatos';
+  let db, allRecords = [], allContacts = [];
+  let orcFilter = 'orcamento', srvFilter = 'todos', adminMode = 'mensal';
+  let modalStatus = 'orcamento', currentBodyType = 'sedan', currentViewSide = 'superior';
+  let isRetro = false, modalPecas = {}, activePartId = null, lastPartsTotal = 0;
+  let selectedLostIds = new Set();
+
+  function openDB() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE_OS)) d.createObjectStore(STORE_OS, { keyPath: 'id' });
+        if (!d.objectStoreNames.contains(STORE_CLI)) d.createObjectStore(STORE_CLI, { keyPath: 'id' });
+      };
+      req.onsuccess = (e) => { db = e.target.result; res(db); };
+      req.onerror = (e) => rej(e.target.error);
+    });
+  }
+  const dbGetAll = (st) => new Promise((res, rej) => { const r = db.transaction(st, 'readonly').objectStore(st).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+  const dbPut = (st, obj) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).put(obj); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  const dbDelete = (st, id) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  const dbClear = (st) => new Promise((res, rej) => { const tx = db.transaction(st, 'readwrite'); tx.objectStore(st).clear(); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+
+  const fmtMoney = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmtDate = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '-';
+  const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const normPhone = (p) => String(p || '').replace(/\D/g, '');
+  const normName = (n) => String(n || '').trim().toLowerCase();
+
+  // ===== REGRA DE CONTATOS (ZERO DUPLICIDADE + MIGRAÇÃO AUTOMÁTICA) =====
+  // targetType: 'orcamento' ou 'cliente'
+  async function syncContactRecord(nome, whatsapp, targetType, obs = '', editId = null) {
+    const cleanName = (nome || '').trim();
+    const cleanWhats = (whatsapp || '').trim();
+    const phoneDigits = normPhone(cleanWhats);
+    if (!cleanName) return { ok: true };
+
+    const contacts = await dbGetAll(STORE_CLI);
+
+    // 1. Verifica conflito de número pertencente a outro nome
+    if (phoneDigits) {
+      const samePhone = contacts.find((c) => normPhone(c.whatsapp) === phoneDigits && c.id !== editId);
+      if (samePhone) {
+        if (normName(samePhone.nome) !== normName(cleanName)) {
+          alert(`⚠️ Este número de contato (${cleanWhats}) já está cadastrado no cliente:\n\n"${samePhone.nome}"\n\nNão é possível cadastrar outro nome com o mesmo número.`);
+          return { ok: false, conflict: samePhone };
+        }
+        // Mesmo nome e mesmo número: não duplica; se virou cliente, promove automaticamente
+        if (targetType === 'cliente' && samePhone.tipo !== 'cliente') {
+          samePhone.tipo = 'cliente';
+          samePhone.atualizado_em = new Date().toISOString();
+          await dbPut(STORE_CLI, samePhone);
+        } else if (obs && !samePhone.obs) {
+          samePhone.obs = obs;
+          await dbPut(STORE_CLI, samePhone);
+        }
+        return { ok: true, contact: samePhone };
+      }
+    }
+
+    // 2. Se for edição manual de um contato existente
+    if (editId) {
+      const existing = contacts.find((c) => c.id === editId);
+      if (existing) {
+        existing.nome = cleanName;
+        existing.whatsapp = cleanWhats;
+        existing.obs = obs;
+        existing.atualizado_em = new Date().toISOString();
+        await dbPut(STORE_CLI, existing);
+        return { ok: true, contact: existing };
+      }
+    }
+
+    // 3. Se já existe exatamente o mesmo nome sem telefone cadastrado ainda, atualiza
+    const sameName = contacts.find((c) => normName(c.nome) === normName(cleanName));
+    if (sameName && (!phoneDigits || !normPhone(sameName.whatsapp))) {
+      if (phoneDigits) sameName.whatsapp = cleanWhats;
+      if (targetType === 'cliente') sameName.tipo = 'cliente';
+      if (obs) sameName.obs = obs;
+      sameName.atualizado_em = new Date().toISOString();
+      await dbPut(STORE_CLI, sameName);
+      return { ok: true, contact: sameName };
+    }
+
+    // 4. Novo contato (se o mesmo nome mudou o número, cria novo registro conforme solicitado)
+    const novo = {
+      id: 'CLI-' + Date.now() + Math.random().toString(16).slice(2, 5),
+      nome: cleanName,
+      whatsapp: cleanWhats,
+      tipo: targetType, // 'cliente' ou 'orcamento'
+      obs: obs || '',
+      criado_em: new Date().toISOString(),
+      atualizado_em: new Date().toISOString()
+    };
+    await dbPut(STORE_CLI, novo);
+    return { ok: true, contact: novo };
+  }
+
+  // Regra automática de 15 dias para orçamentos em aberto irem para Perdidos/Recusados
+  async function autoExpireOldQuotes(records) {
+    const now = new Date();
+    const limitMs = 15 * 24 * 60 * 60 * 1000;
+    let changed = false;
+    for (const r of records) {
+      if (r.status === 'orcamento' && r.criado_em) {
+        const dt = new Date(r.criado_em);
+        if (!isNaN(dt) && (now - dt) > limitMs) {
+          r.status = 'perdido';
+          r.perdido_auto = true;
+          await dbPut(STORE_OS, r);
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  function calcDiffInfo(orc, fin) {
+    const diff = Number(fin) - Number(orc), pct = orc > 0 ? (diff / orc) * 100 : 0;
+    const cls = diff > 0.009 ? 'diff-pos' : diff < -0.009 ? 'diff-neg' : 'diff-neu';
+    const s = diff > 0 ? '+' : '';
+    return { diff, pct, cls, text: `${s}${fmtMoney(diff)} (${s}${pct.toFixed(1)}%)` };
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1000; let w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = reject; img.src = e.target.result;
+      };
+      r.onerror = reject; r.readAsDataURL(file);
+    });
+  }
+
+  function getPartsTotals() {
+    let baseSum = 0;
+    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum += parseFloat(r.valor) || 0; }));
+    const pct = isRetro ? (parseFloat(document.getElementById('fRetroPct').value) || 0) : 0;
+    const acrescimo = baseSum * (pct / 100);
+    return { baseSum, pct, acrescimo, total: baseSum + acrescimo };
+  }
+
+  function toggleRetro(forceState = null, silent = false) {
+    isRetro = forceState !== null ? forceState : !isRetro;
+    document.getElementById('btnRetro').classList.toggle('on', isRetro);
+    document.getElementById('retroIcon').textContent = isRetro ? '✅' : '⬜';
+    document.getElementById('retroPctWrap').classList.toggle('show', isRetro);
+    if (!silent) recalcTotalFromParts();
+  }
+
+  // ===== MAPA INTERATIVO (6 CARROCERIAS × 5 LADOS) =====
+  function getCarScene(body, side) {
+    const glass = 'rgba(212,175,55,0.12)', line = 'rgba(212,175,55,0.55)', dim = 'rgba(161,161,170,0.35)';
+    if (side === 'superior') {
+      const isP = body === 'pickup', isW = body === 'perua', isS = body === 'suv', isH = body === 'hatch', isC = body === 'cupe';
+      const xR = isH ? 412 : isP ? 444 : (isW || isS) ? 436 : 434;
+      const rE = isP ? 276 : (isW || isS) ? 380 : isH ? 346 : isC ? 302 : 316;
+      const rS = isC ? 202 : isP ? 166 : 182;
+      const bg = `<path d="M142,36 C144,20 156,16 164,22 L158,38 Z M142,174 C144,190 156,194 164,188 L158,172 Z" fill="#141418" stroke="${line}" stroke-width="1.4"/><path d="M144,48 L${rS},56 L${rS},154 L144,162 C134,132 134,78 144,48 Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>${!isP ? `<path d="M${rE},56 L${rE+32},50 C${rE+40},78 ${rE+40},132 ${rE+32},160 L${rE},154 Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/>` : ''}`;
+      const parts = [
+        { id:'capo', nome:'Capô', lx:84, ly:108, bx:126, by:62, d:`M28,60 C20,82 20,128 28,150 L142,158 C134,130 134,80 142,52 Z` },
+        { id:'teto', nome:'Teto', lx:(rS+rE)/2, ly:108, bx:rE-12, by:66, d:`M${rS},56 L${rE},56 L${rE},154 L${rS},154 Z` },
+        { id:isP?'cacamba_sup':'porta_malas', nome:isP?'Caçamba':(isH||isS||isW)?'Tampa':'P-Malas', lx:isP?360:(rE+34+xR)/2, ly:108, bx:xR-16, by:66, d:isP?`M284,48 L${xR-6},48 C${xR},72 ${xR},138 ${xR-6},162 L284,162 Z`:`M${rE+34},50 L${xR-8},54 C${xR},78 ${xR},132 ${xR-8},156 L${rE+34},160 Z` },
+        { id:'paralama_de', nome:'P-Lama D.E.', lx:88, ly:39, bx:132, by:36, d:`M34,54 C40,32 66,28 144,32 L144,50 Z` },
+        { id:'paralama_dd', nome:'P-Lama D.D.', lx:88, ly:175, bx:132, by:172, d:`M34,156 C40,178 66,182 144,178 L144,160 Z` },
+        { id:'porta_de', nome:'Lat. Esq.', lx:220, ly:38, bx:280, by:36, d:`M146,32 L308,32 L308,52 L146,50 Z` },
+        { id:'porta_dd', nome:'Lat. Dir.', lx:220, ly:176, bx:280, by:174, d:`M146,178 L308,178 L308,158 L146,160 Z` },
+        { id:'lateral_te', nome:'Lat. T.E.', lx:364, ly:39, bx:xR-18, by:38, d:`M310,32 L${xR-14},34 C${xR-4},38 ${xR-4},46 ${xR-8},52 L310,52 Z` },
+        { id:'lateral_td', nome:'Lat. T.D.', lx:364, ly:175, bx:xR-18, by:172, d:`M310,178 L${xR-14},176 C${xR-4},172 ${xR-4},164 ${xR-8},158 L310,158 Z` }
+      ];
+      return { bg, parts, mirror: false };
+    }
+    if (side === 'lat_esq' || side === 'lat_dir') {
+      const s = side === 'lat_esq' ? 'Esq.' : 'Dir.', pfx = side === 'lat_esq' ? 'e' : 'd';
+      const isC = body === 'cupe', isP = body === 'pickup', isS = body === 'suv', isW = body === 'perua', isH = body === 'hatch';
+      const wR = (isS||isP)?28:24, wY = (isS||isP)?158:160, tY = (isS||isP)?44:isC?64:58, bY = (isS||isP)?88:96;
+      const rBX = isP?286:(isS||isW)?392:isH?350:isC?296:304, rX = isH?406:isP?440:434;
+      const bg = `<path d="M138,${bY} L178,${tY+6} L${rBX-8},${tY+6} L${isP?284:rBX+30},${bY} Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/><circle cx="102" cy="${wY}" r="${wR}" fill="#09090b" stroke="${line}" stroke-width="2.2"/><circle cx="102" cy="${wY}" r="${wR*.52}" fill="none" stroke="${dim}" stroke-width="1.4"/><circle cx="358" cy="${wY}" r="${wR}" fill="#09090b" stroke="${line}" stroke-width="2.2"/><circle cx="358" cy="${wY}" r="${wR*.52}" fill="none" stroke="${dim}" stroke-width="1.4"/>`;
+      const parts = [
+        { id:`paralama_d${pfx}`, nome:`P-Lama D.`, lx:78, ly:bY+26, bx:118, by:bY+12, d:`M24,${wY-4} L24,${bY+18} C28,${bY+4} 52,${bY-2} 138,${bY} L138,${wY-4} L130,${wY-4} A30,30 0 0,0 74,${wY-4} Z` },
+        { id:`porta_d${pfx}`, nome:isC?`Porta ${s}`:`Porta D.`, lx:isC?204:184, ly:bY+30, bx:isC?258:220, by:bY+12, d:`M138,${bY} L${isC?272:230},${bY} L${isC?272:230},${wY-8} L138,${wY-8} Z` },
+        { id:`coluna_${pfx}`, nome:`Coluna / Arco`, lx:(168+rBX)/2, ly:tY+2, bx:rBX-16, by:tY+2, d:`M134,${bY} L174,${tY} L${rBX},${tY} L${isP?290:rBX+38},${bY} L${isP?284:rBX+26},${bY} L${rBX-8},${tY+8} L178,${tY+8} L144,${bY} Z` },
+        { id:`caixa_ar_${pfx}`, nome:`Caixa de Ar`, lx:230, ly:wY+5, bx:310, by:wY, d:`M134,${wY-8} L326,${wY-8} L326,${wY+8} L134,${wY+8} Z` }
+      ];
+      if (!isC) { const p2 = isP?290:322; parts.push({ id:`porta_t${pfx}`, nome:`Porta T.`, lx:(230+p2)/2, ly:bY+30, bx:p2-10, by:bY+12, d:`M230,${bY} L${p2},${bY} L${p2},${wY-8} L230,${wY-8} Z` }); }
+      const rSt = isP?290:isC?272:322;
+      parts.push({ id:`lateral_t${pfx}`, nome:isP?`Caçamba`:`Lat. Tras.`, lx:(rSt+rX)/2, ly:bY+26, bx:rX-18, by:bY+12, d:`M${rSt},${bY} L${rX-10},${bY+4} C${rX},${bY+12} ${rX},${bY+30} ${rX},${wY-4} L386,${wY-4} A30,30 0 0,0 330,${wY-4} L${rSt},${wY-4} Z` });
+      return { bg, parts, mirror: side === 'lat_dir' };
+    }
+    const isT = body==='suv'||body==='pickup', isL = body==='cupe', isP = body==='pickup';
+    const tY = isT?26:isL?46:36, rW = isT?230:isL?196:212, rX = (460-rW)/2;
+    const bg = `<rect x="64" y="152" width="32" height="34" rx="6" fill="#09090b" stroke="${line}" stroke-width="1.8"/><rect x="364" y="152" width="32" height="34" rx="6" fill="#09090b" stroke="${line}" stroke-width="1.8"/><path d="M${rX},${tY} L${rX+rW},${tY} L374,84 L86,84 Z" fill="${glass}" stroke="${line}" stroke-width="1.6"/><path d="M44,74 L74,76 L72,88 L46,88 Z M416,74 L386,76 L388,88 L414,88 Z" fill="#141418" stroke="${line}" stroke-width="1.4"/>`;
+    if (side === 'frente') return { bg, mirror:false, parts:[
+      { id:'capo', nome:'Capô', lx:230, ly:100, bx:350, by:94, d:`M82,84 L378,84 L394,112 L66,112 Z` },
+      { id:'farol_e', nome:'Farol E.', lx:96, ly:127, bx:120, by:120, d:`M62,114 L132,116 L128,136 L58,134 Z` },
+      { id:'grade_diant', nome:'Grade Frontal', lx:230, ly:128, bx:314, by:120, d:`M136,116 L324,116 L318,138 L142,138 Z` },
+      { id:'farol_d', nome:'Farol D.', lx:364, ly:127, bx:388, by:120, d:`M328,116 L398,114 L402,134 L332,136 Z` },
+      { id:'parachoque_diant', nome:'Para-choque Dianteiro', lx:230, ly:158, bx:386, by:150, d:`M56,138 L404,138 L408,164 C408,172 398,176 384,176 L76,176 C62,176 52,172 52,164 Z` }
+    ]};
+    return { bg, mirror:false, parts:[
+      { id:isP?'tampa_cacamba':'porta_malas', nome:isP?'Tampa Caçamba':'Tampa Traseira', lx:230, ly:116, bx:318, by:96, d:`M126,86 L334,86 L342,138 L118,138 Z` },
+      { id:'lanterna_e', nome:'Lanterna E.', lx:88, ly:116, bx:112, by:100, d:`M66,92 L124,90 L118,136 L58,134 Z` },
+      { id:'lanterna_d', nome:'Lanterna D.', lx:372, ly:116, bx:394, by:100, d:`M336,90 L394,92 L402,134 L342,136 Z` },
+      { id:'parachoque_tras', nome:'Para-choque Traseiro', lx:230, ly:158, bx:386, by:150, d:`M56,140 L404,140 L408,164 C408,172 398,176 384,176 L76,176 C62,176 52,172 52,164 Z` }
+    ]};
+  }
+
+  function renderCarSVG() {
+    const scene = getCarScene(currentBodyType, currentViewSide);
+    const bL = { sedan:'SEDAN', hatch:'HATCH', perua:'PERUA', suv:'SUV', pickup:'PICKUP', cupe:'CUPÊ' }[currentBodyType];
+    const sL = { superior:'VISTA SUPERIOR', lat_esq:'LATERAL ESQUERDA', lat_dir:'LATERAL DIREITA', frente:'FRENTE', traseira:'TRASEIRA' }[currentViewSide];
+    const hotspots = scene.parts.map((p) => {
+      const data = modalPecas[p.id], count = data ? data.reparos.length : 0;
+      const done = count > 0 && data.reparos.every((r) => !!r.fotoDepois);
+      const cls = done ? 'part-hotspot has-done' : count > 0 ? 'part-hotspot has-damage' : 'part-hotspot';
+      const lx = scene.mirror ? 460 - p.lx : p.lx, bx = scene.mirror ? 460 - p.bx : p.bx;
+      const sh = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)"><path class="part-shape" d="${p.d}"/></g>` : `<path class="part-shape" d="${p.d}"/>`;
+      const bd = count > 0 ? `<circle cx="${bx}" cy="${p.by}" r="8.5" fill="${done?'#22c55e':'#f3d06b'}"/><text x="${bx}" y="${p.by+3.5}" class="part-count">${count}</text>` : '';
+      return `<g class="${cls}" onclick="openPartModal('${p.id}','${p.nome}')">${sh}<text x="${lx}" y="${p.ly}" class="part-label">${p.nome}</text>${bd}</g>`;
+    }).join('');
+    const bgG = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)">${scene.bg}</g>` : scene.bg;
+    document.getElementById('carSvgContainer').innerHTML = `<svg viewBox="0 0 460 205"><text x="230" y="14" fill="rgba(212,175,55,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">${bL}${isRetro?' (RETRÔ)':''} • ${sL}</text>${bgG}${hotspots}</svg>`;
+    const entries = Object.values(modalPecas).filter((p) => p.reparos && p.reparos.length > 0);
+    document.getElementById('partSummaryList').innerHTML = !entries.length ? '' : entries.map((p) => {
+      const tot = p.reparos.reduce((s, r) => s + Number(r.valor || 0), 0), done = p.reparos.every((r) => !!r.fotoDepois);
+      return `<div class="part-pill ${done?'done':''}" onclick="openPartModal('${p.id}','${p.nome}')">${p.nome}: ${p.reparos.length} rep. (${fmtMoney(tot)})</div>`;
+    }).join('');
+  }
+  function setBodyType(t, el) { currentBodyType = t; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
+  function setViewSide(s, el) { currentViewSide = s; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
+
+  // ===== SUB-MODAL PEÇA =====
+  function openPartModal(partId, partNome) {
+    activePartId = partId;
+    if (!modalPecas[partId]) modalPecas[partId] = { id: partId, nome: partNome, reparos: [] };
+    if (!modalPecas[partId].reparos.length) addReparoToPart(false);
+    document.getElementById('partModalTitle').textContent = partNome;
+    renderPartReparos();
+    document.getElementById('partModal').classList.add('open');
+  }
+  function closePartModal() {
+    if (activePartId && modalPecas[activePartId] && !modalPecas[activePartId].reparos.length) delete modalPecas[activePartId];
+    document.getElementById('partModal').classList.remove('open');
+    recalcTotalFromParts(); renderCarSVG();
+  }
+  function addReparoToPart(ren = true) {
+    modalPecas[activePartId].reparos.push({ id:'rep_'+Date.now()+Math.random().toString(16).slice(2,5), desc:'', qtd:1, valor:'', tirarPeca:false, tirarPainel:false, abrirOutra:false, pintar:false, fotoAntes:null, fotoDepois:null });
+    if (ren) renderPartReparos();
+  }
+  function toggleReparoFlag(i, f) { modalPecas[activePartId].reparos[i][f] = !modalPecas[activePartId].reparos[i][f]; renderPartReparos(); }
+  function changeReparoQtd(i, d) { const r = modalPecas[activePartId].reparos[i]; r.qtd = Math.max(1, (Number(r.qtd)||1)+d); renderPartReparos(); }
+  async function handleReparoPhoto(e, i, f) { const file = e.target.files[0]; if (!file) return; modalPecas[activePartId].reparos[i][f] = await compressImage(file); renderPartReparos(); }
+
+  function renderPartReparos() {
+    const list = modalPecas[activePartId].reparos, isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
+    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(list.reduce((s, r) => s + (parseFloat(r.valor)||0), 0))}`;
+    const cont = document.getElementById('partReparosContainer');
+    if (!list.length) { cont.innerHTML = `<div class="empty">Nenhum reparo nesta peça.</div>`; return; }
+    cont.innerHTML = list.map((r, idx) => `
+      <div class="reparo-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:13px;color:var(--gold-l);">Defeito / Reparo #${idx+1}</strong>
+          <button type="button" class="btn btn-sm btn-red" onclick="modalPecas[activePartId].reparos.splice(${idx},1);renderPartReparos();">🗑️ Remover</button>
+        </div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div><label>Descrição</label><input type="text" placeholder="Ex: Amassado no vinco" value="${r.desc}" oninput="modalPecas[activePartId].reparos[${idx}].desc=this.value"/></div>
+          <div><label>Valor (R$)</label><input type="number" step="0.01" placeholder="0,00" value="${r.valor}" oninput="modalPecas[activePartId].reparos[${idx}].valor=this.value;updatePartTotalHeader();"/></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--muted);">Qtd. pontos:</span>
+          <button type="button" class="btn btn-sm btn-outline" onclick="changeReparoQtd(${idx},-1)">−</button>
+          <strong style="min-width:20px;text-align:center;">${r.qtd||1}</strong>
+          <button type="button" class="btn btn-sm btn-outline" onclick="changeReparoQtd(${idx},1)">+</button>
+        </div>
+        <div class="toggle-grid">
+          <button type="button" class="toggle-btn ${r.tirarPeca?'on':''}" onclick="toggleReparoFlag(${idx},'tirarPeca')">${r.tirarPeca?'✅':'⬜'} Tirar peça do lugar</button>
+          <button type="button" class="toggle-btn ${r.tirarPainel?'on':''}" onclick="toggleReparoFlag(${idx},'tirarPainel')">${r.tirarPainel?'✅':'⬜'} Tirar painel / forro</button>
+          <button type="button" class="toggle-btn ${r.abrirOutra?'on':''}" onclick="toggleReparoFlag(${idx},'abrirOutra')">${r.abrirOutra?'✅':'⬜'} Abrir outra peça p/ acesso</button>
+          <button type="button" class="toggle-btn ${r.pintar?'on':''}" onclick="toggleReparoFlag(${idx},'pintar')">${r.pintar?'✅':'⬜'} Precisa pintar</button>
+        </div>
+        <div class="photo-pair">
+          <div class="photo-slot"><small style="color:var(--muted)">FOTO ANTES</small>${r.fotoAntes?`<img src="${r.fotoAntes}"/>`:''}<label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📷 ${r.fotoAntes?'Trocar':'Câmera (Antes)'}<input type="file" accept="image/*" capture="environment" onchange="handleReparoPhoto(event,${idx},'fotoAntes')"/></label></div>
+          <div class="photo-slot" style="${!isSrv?'opacity:.45':''}"><small style="color:var(--muted)">FOTO DEPOIS</small>${r.fotoDepois?`<img src="${r.fotoDepois}"/>`:''}${isSrv?`<label class="btn btn-sm btn-green" style="margin:0;cursor:pointer;">📷 ${r.fotoDepois?'Trocar':'Câmera (Depois)'}<input type="file" accept="image/*" capture="environment" onchange="handleReparoPhoto(event,${idx},'fotoDepois')"/></label>`:`<small style="font-size:11px;color:var(--muted)">Libera após efetivar</small>`}</div>
+        </div>
+      </div>`).join('');
+  }
+  function updatePartTotalHeader() { document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(modalPecas[activePartId].reparos.reduce((s, r) => s + (parseFloat(r.valor)||0), 0))}`; }
+
+  function recalcTotalFromParts() {
+    const t = getPartsTotals();
+    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
+    const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
+    if (!isSrv) { document.getElementById('fValorOrcado').value = t.total.toFixed(2); }
+    else {
+      const delta = t.total - lastPartsTotal;
+      if (Math.abs(delta) > 0.009) {
+        const cur = parseFloat(document.getElementById('fValorFinal').value) || 0;
+        document.getElementById('fValorFinal').value = Math.max(0, cur + delta).toFixed(2);
+        updateLiveDiff();
+      }
+    }
+    lastPartsTotal = t.total;
+    renderCarSVG();
+  }
+  function updateLiveDiff() {
+    const d = calcDiffInfo(parseFloat(document.getElementById('fValorOrcado').value)||0, parseFloat(document.getElementById('fValorFinal').value)||0);
+    const el = document.getElementById('liveDiffText'); el.className = d.cls; el.textContent = `Diferença sobre o orçado: ${d.text}`;
+  }
+
+  // ===== NAVEGAÇÃO & LISTAS =====
+  function switchTab(n) {
+    document.querySelectorAll('.tab-view').forEach((s) => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+    document.getElementById('tab-'+n).classList.add('active');
+    const nb = document.getElementById('nav-'+n); if (nb) nb.classList.add('active');
+    if (n === 'admin') populateAdminPeriods();
+    if (n === 'backup') updateStorageIndicator();
+    if (n === 'clientes') renderClientes();
+  }
+  function setOrcFilter(v, el) {
+    orcFilter = v;
+    selectedLostIds.clear();
+    document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active'));
+    el.classList.add('active');
+    renderLists();
+  }
+  function setSrvFilter(v, el) { srvFilter = v; document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
+
+  async function refreshData() {
+    const recs = await dbGetAll(STORE_OS);
+    await autoExpireOldQuotes(recs);
+    allRecords = (await dbGetAll(STORE_OS)).sort((a, b) => (b.criado_em||'').localeCompare(a.criado_em||''));
+    allContacts = (await dbGetAll(STORE_CLI)).sort((a, b) => (a.nome||'').localeCompare(b.nome||''));
+    document.getElementById('homeCountOrc').textContent = `${allRecords.filter((r)=>r.status==='orcamento').length} em aberto`;
+    document.getElementById('homeCountSrv').textContent = `${allRecords.filter((r)=>r.status==='em_servico').length} em andamento`;
+    renderLists(); renderClientes(); populateAdminPeriods(); updateStorageIndicator();
+  }
+  function countPR(r) { const p = Object.values(r.pecas||{}); return { pecas:p.length, reparos:p.reduce((s,x)=>s+(x.reparos?x.reparos.length:0),0) }; }
+
+  // ===== SELEÇÃO EM LOTE (PERDIDOS) =====
+  function toggleLostCheck(id, checked) {
+    if (checked) selectedLostIds.add(id); else selectedLostIds.delete(id);
+    updateLostBulkUI();
+  }
+  function toggleSelectAllLost(checked) {
+    const lost = allRecords.filter((r) => r.status === 'perdido');
+    selectedLostIds.clear();
+    if (checked) lost.forEach((r) => selectedLostIds.add(r.id));
+    renderLists();
+  }
+  function updateLostBulkUI() {
+    const lostCount = allRecords.filter((r) => r.status === 'perdido').length;
+    document.getElementById('lostSelectedCount').textContent = selectedLostIds.size;
+    document.getElementById('chkSelectAllLost').checked = lostCount > 0 && selectedLostIds.size === lostCount;
+  }
+  async function deleteSelectedLost() {
+    if (!selectedLostIds.size) { alert('Selecione pelo menos um orçamento perdido para deletar.'); return; }
+    if (!confirm(`Deletar permanentemente ${selectedLostIds.size} orçamento(s) perdido(s) selecionado(s)?`)) return;
+    for (const id of selectedLostIds) await dbDelete(STORE_OS, id);
+    selectedLostIds.clear();
+    await refreshData();
+  }
+
+  function waLink(phone, msg) {
+    const d = normPhone(phone);
+    if (!d) return '';
+    const num = d.length <= 11 ? '55' + d : d;
+    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function renderLists() {
+    const qO = (document.getElementById('searchOrc').value||'').toLowerCase();
+    const bulkBar = document.getElementById('lostBulkBar');
+
+    // Sub-aba: CLIENTES DE ORÇAMENTO (nunca fecharam serviço)
+    if (orcFilter === 'contatos_orc') {
+      bulkBar.classList.remove('show');
+      const prospects = allContacts.filter((c) => c.tipo === 'orcamento' && `${c.nome} ${c.whatsapp}`.toLowerCase().includes(qO));
+      document.getElementById('listOrcamentos').innerHTML = !prospects.length
+        ? `<div class="empty">Nenhum cliente de orçamento pendente de resgate.</div>`
+        : prospects.map((c) => {
+            const msg = `Olá ${c.nome}! Aqui é da ${shopConfig ? shopConfig.nomeOficina : 'oficina'}. Estamos com uma condição especial para realizarmos o reparo do seu veículo!`;
+            const link = waLink(c.whatsapp, msg);
+            return `<div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">${c.nome}</div>
+                  <div class="card-sub">📱 ${c.whatsapp || 'Sem telefone'} • Orçamento em ${fmtDate(c.criado_em)}</div>
+                </div>
+                <span class="badge badge-orc">Só Orçamento</span>
+              </div>
+              <div class="card-actions">
+                ${link ? `<a class="btn btn-sm btn-green" href="${link}" target="_blank">💬 Enviar Promoção WhatsApp</a>` : ''}
+                <button class="btn btn-sm btn-red" onclick="deleteContact('${c.id}')">🗑️</button>
+              </div>
+            </div>`;
+          }).join('');
+    } else {
+      const orcs = allRecords.filter((r)=>r.status===orcFilter && `${r.cliente.nome} ${r.cliente.whatsapp} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase().includes(qO));
+      bulkBar.classList.toggle('show', orcFilter === 'perdido' && orcs.length > 0);
+      if (orcFilter === 'perdido') updateLostBulkUI();
+
+      document.getElementById('listOrcamentos').innerHTML = !orcs.length ? `<div class="empty">Nenhum orçamento encontrado.</div>` : orcs.map((r) => {
+        const c = countPR(r), rt = r.veiculo.retro ? `<span class="badge badge-retro">RETRÔ +${r.veiculo.retro_pct||0}%</span>` : '';
+        const chk = orcFilter === 'perdido' ? `<input type="checkbox" ${selectedLostIds.has(r.id)?'checked':''} onchange="toggleLostCheck('${r.id}', this.checked)" style="margin-top:2px;"/>` : '';
+        return `<div class="card">
+          <div class="card-header">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              ${chk}
+              <div>
+                <div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${rt}</div>
+                <div class="card-sub">${r.cliente.nome} ${r.cliente.whatsapp?'• '+r.cliente.whatsapp:''} • ${fmtDate(r.criado_em)} ${r.perdido_auto?'• (Expirou 15d)':''}</div>
+              </div>
+            </div>
+            <span class="badge ${r.status==='orcamento'?'badge-orc':'badge-per'}">${r.status==='orcamento'?'Orçamento':'Perdido'}</span>
+          </div>
+          <div class="price-row"><span><strong>Orçado:</strong> ${fmtMoney(r.valor_orcado)}</span><span>🚗 ${c.pecas} peça(s) • ${c.reparos} reparo(s)</span></div>
+          <div class="card-actions">
+            ${r.status==='orcamento'?`<button class="btn btn-sm btn-green" onclick="efetivarServico('${r.id}')">✅ Efetivar</button>`:''}
+            <button class="btn btn-sm btn-primary" onclick="generatePDF('${r.id}','orcamento')">📄 PDF Orçamento</button>
+            <button class="btn btn-sm btn-outline" onclick="openModal('${r.id}')">✏️ Editar</button>
+            ${r.status==='orcamento'?`<button class="btn btn-sm btn-outline" onclick="setStatus('${r.id}','perdido')">✖ Perdido</button>`:`<button class="btn btn-sm btn-outline" onclick="setStatus('${r.id}','orcamento')">↩ Reabrir</button>`}
+            <button class="btn btn-sm btn-red" onclick="deleteRecord('${r.id}')">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Serviços
+    const qS = (document.getElementById('searchSrv').value||'').toLowerCase();
+    const srvs = allRecords.filter((r)=>(r.status==='em_servico'||r.status==='finalizado')&&(srvFilter==='todos'||r.status===srvFilter)&&`${r.cliente.nome} ${r.veiculo.placa} ${r.veiculo.modelo}`.toLowerCase().includes(qS));
+    document.getElementById('listServicos').innerHTML = !srvs.length ? `<div class="empty">Nenhum serviço efetivado ainda.</div>` : srvs.map((r) => {
+      const d = calcDiffInfo(r.valor_orcado, r.valor_final), rt = r.veiculo.retro ? `<span class="badge badge-retro">RETRÔ +${r.veiculo.retro_pct||0}%</span>` : '';
+      return `<div class="card"><div class="card-header"><div><div class="card-title">${r.veiculo.placa} — ${r.veiculo.modelo} ${rt}</div><div class="card-sub">${r.cliente.nome} • Orç: ${fmtDate(r.criado_em)} • Fech: ${fmtDate(r.data_fechamento)}</div></div><span class="badge ${r.status==='finalizado'?'badge-fin':'badge-srv'}">${r.status==='finalizado'?'Finalizado':'Em Serviço'}</span></div><div class="price-row"><span>Orçado: <strong>${fmtMoney(r.valor_orcado)}</strong></span><span>Final: <strong>${fmtMoney(r.valor_final)}</strong></span><span class="${d.cls}">${d.text}</span></div><div class="card-actions"><button class="btn btn-sm btn-outline" onclick="openModal('${r.id}')">✏️ Fotos Depois / Valores</button><button class="btn btn-sm btn-primary" onclick="generatePDF('${r.id}','entrega')">📄 PDF Entrega</button>${r.status==='em_servico'?`<button class="btn btn-sm btn-green" onclick="finalizarServico('${r.id}')">🏁 Finalizar</button>`:''}<button class="btn btn-sm btn-red" onclick="deleteRecord('${r.id}')">🗑️</button></div></div>`;
+    }).join('');
+  }
+
+  // ===== MENU CLIENTES (MANUAL + AUTOMÁTICO) =====
+  function renderClientes() {
+    const q = (document.getElementById('searchCli').value || '').toLowerCase();
+    const list = allContacts.filter((c) => c.tipo === 'cliente' && `${c.nome} ${c.whatsapp} ${c.obs}`.toLowerCase().includes(q));
+    document.getElementById('listClientes').innerHTML = !list.length
+      ? `<div class="empty">Nenhum cliente cadastrado ainda. Clientes entram aqui automaticamente ao efetivar um serviço ou clicando em "+ Novo Cliente".</div>`
+      : list.map((c) => {
+          const link = waLink(c.whatsapp, `Olá ${c.nome}!`);
+          return `<div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">${c.nome}</div>
+                <div class="card-sub">📱 ${c.whatsapp || 'Sem telefone'}${c.obs ? ' • ' + c.obs : ''}</div>
+              </div>
+              <span class="badge badge-fin">Cliente</span>
+            </div>
+            <div class="card-actions">
+              ${link ? `<a class="btn btn-sm btn-green" href="${link}" target="_blank">💬 WhatsApp</a>` : ''}
+              <button class="btn btn-sm btn-outline" onclick="openClientModal('${c.id}')">✏️ Editar</button>
+              <button class="btn btn-sm btn-red" onclick="deleteContact('${c.id}')">🗑️</button>
+            </div>
+          </div>`;
+        }).join('');
+  }
+
+  function openClientModal(id = null) {
+    const c = id ? allContacts.find((x) => x.id === id) : null;
+    document.getElementById('editClientId').value = c ? c.id : '';
+    document.getElementById('clientModalTitle').textContent = c ? 'Editar Cliente' : 'Novo Cliente';
+    document.getElementById('cliNome').value = c ? c.nome : '';
+    document.getElementById('cliWhats').value = c ? c.whatsapp : '';
+    document.getElementById('cliObs').value = c ? (c.obs || '') : '';
+    document.getElementById('clientModal').classList.add('open');
+  }
+  function closeClientModal() { document.getElementById('clientModal').classList.remove('open'); }
+  async function saveManualClient() {
+    const nome = document.getElementById('cliNome').value.trim();
+    const whats = document.getElementById('cliWhats').value.trim();
+    const obs = document.getElementById('cliObs').value.trim();
+    const editId = document.getElementById('editClientId').value || null;
+    if (!nome || !whats) { alert('Preencha Nome e WhatsApp.'); return; }
+    const res = await syncContactRecord(nome, whats, 'cliente', obs, editId);
+    if (!res.ok) return;
+    closeClientModal();
+    await refreshData();
+  }
+  async function deleteContact(id) {
+    if (!confirm('Apagar este contato da lista?')) return;
+    await dbDelete(STORE_CLI, id);
+    await refreshData();
+  }
+
+  // ===== TRANSIÇÕES DE OS =====
+  async function efetivarServico(id) {
+    const r = allRecords.find((x)=>x.id===id);
+    if (!r || !confirm(`Efetivar serviço de ${r.cliente.nome} (${r.veiculo.placa})?\n\nO contato será transferido automaticamente para a lista de Clientes.`)) return;
+    r.status = 'em_servico'; r.data_fechamento = todayISO(); r.valor_final = r.valor_orcado;
+    await dbPut(STORE_OS, r);
+    // Transfere automaticamente para a lista de Clientes (e sai de Clientes de Orçamento)
+    await syncContactRecord(r.cliente.nome, r.cliente.whatsapp, 'cliente');
+    await refreshData();
+    switchTab('servicos');
+  }
+  async function finalizarServico(id) { const r = allRecords.find((x)=>x.id===id); if (!r) return; r.status='finalizado'; r.data_finalizacao=todayISO(); await dbPut(STORE_OS, r); await refreshData(); }
+  async function setStatus(id, s) { const r = allRecords.find((x)=>x.id===id); if (!r) return; r.status=s; if(s==='orcamento'){ r.criado_em=todayISO()+'T12:00:00.000Z'; r.perdido_auto=false; } await dbPut(STORE_OS, r); await refreshData(); }
+  async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(STORE_OS, id); await refreshData(); }
+
+  function openModal(id = null) {
+    const rec = id ? allRecords.find((r)=>r.id===id) : null;
+    document.getElementById('editId').value = rec ? rec.id : '';
+    modalStatus = rec ? rec.status : 'orcamento';
+    const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
+    document.getElementById('modalTitle').textContent = rec ? (isSrv?'Serviço & Fotos Depois':'Editar Orçamento') : 'Novo Orçamento';
+    document.getElementById('fNome').value = rec ? rec.cliente.nome : '';
+    document.getElementById('fWhats').value = rec ? rec.cliente.whatsapp : '';
+    document.getElementById('fPlaca').value = rec ? rec.veiculo.placa : '';
+    document.getElementById('fModelo').value = rec ? rec.veiculo.modelo : '';
+    document.getElementById('fCor').value = rec ? rec.veiculo.cor : '';
+    document.getElementById('fData').value = rec ? rec.criado_em.slice(0,10) : todayISO();
+    document.getElementById('fObs').value = rec ? (rec.observacoes||'') : '';
+    currentBodyType = (rec&&rec.veiculo&&rec.veiculo.carroceria)||'sedan';
+    currentViewSide = 'superior';
+    document.querySelectorAll('#bodyTypeChips .chip').forEach((c)=>c.classList.toggle('active', c.getAttribute('onclick').includes(`'${currentBodyType}'`)));
+    document.querySelectorAll('#viewSideChips .chip').forEach((c,i)=>c.classList.toggle('active', i===0));
+    modalPecas = rec&&rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
+    document.getElementById('fRetroPct').value = (rec&&rec.veiculo&&rec.veiculo.retro_pct!=null)?rec.veiculo.retro_pct:30;
+    toggleRetro(Boolean(rec&&rec.veiculo&&rec.veiculo.retro), true);
+    const t = getPartsTotals(); lastPartsTotal = t.total;
+    document.getElementById('retroBreakdownText').textContent = isRetro ? `Base: ${fmtMoney(t.baseSum)} + Retrô (${t.pct}%): ${fmtMoney(t.acrescimo)}` : '';
+    document.getElementById('fValorOrcado').value = rec ? Number(rec.valor_orcado).toFixed(2) : '0.00';
+    document.getElementById('wrapValorFinal').style.display = isSrv ? 'block' : 'none';
+    if (isSrv) { document.getElementById('fValorFinal').value = Number(rec.valor_final).toFixed(2); updateLiveDiff(); }
+    renderCarSVG();
+    document.getElementById('wrapAssinatura').style.display = isSrv ? 'block' : 'none';
+    clearSignature();
+    if (isSrv && rec && rec.assinatura) { const img = new Image(); img.onload = () => sigCtx.drawImage(img,0,0,sigCanvas.width,sigCanvas.height); img.src = rec.assinatura; }
+    document.getElementById('osModal').classList.add('open');
+  }
+  function closeModal() { document.getElementById('osModal').classList.remove('open'); }
+
+  const sigCanvas = document.getElementById('sigCanvas'), sigCtx = sigCanvas.getContext('2d');
+  let drawing = false, hasSignature = false;
+  function getPos(e) { const r = sigCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(sigCanvas.width/r.width), y:(e.clientY-r.top)*(sigCanvas.height/r.height) }; }
+  sigCanvas.addEventListener('pointerdown', (e) => { drawing=true; hasSignature=true; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); sigCtx.lineWidth=2.5; sigCtx.lineCap='round'; sigCtx.strokeStyle='#0b0b0d'; });
+  sigCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); });
+  window.addEventListener('pointerup', () => { drawing = false; });
+  function clearSignature() { sigCtx.fillStyle='#ffffff'; sigCtx.fillRect(0,0,sigCanvas.width,sigCanvas.height); hasSignature=false; }
+
+  async function saveRecord() {
+    const nome = document.getElementById('fNome').value.trim(), whats = document.getElementById('fWhats').value.trim();
+    const placa = document.getElementById('fPlaca').value.trim().toUpperCase(), modelo = document.getElementById('fModelo').value.trim();
+    if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
+
+    const editId = document.getElementById('editId').value, existing = editId ? allRecords.find((r)=>r.id===editId) : null;
+    const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
+
+    // Valida e sincroniza contato antes de salvar (bloqueia se número pertencer a outro nome)
+    const syncRes = await syncContactRecord(nome, whats, isSrv ? 'cliente' : 'orcamento');
+    if (!syncRes.ok) return;
+
+    const dataInput = document.getElementById('fData').value || todayISO();
+    const rec = {
+      id: existing ? existing.id : 'OS-'+Date.now(),
+      criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
+      data_fechamento: existing ? existing.data_fechamento : null, data_finalizacao: existing ? existing.data_finalizacao : null,
+      status: existing ? existing.status : 'orcamento',
+      cliente: { nome, whatsapp: whats },
+      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: isRetro ? (parseFloat(document.getElementById('fRetroPct').value)||0) : 0 },
+      pecas: modalPecas,
+      valor_orcado: isSrv ? existing.valor_orcado : (parseFloat(document.getElementById('fValorOrcado').value)||0),
+      valor_final: isSrv ? (parseFloat(document.getElementById('fValorFinal').value)||0) : (parseFloat(document.getElementById('fValorOrcado').value)||0),
+      observacoes: document.getElementById('fObs').value.trim(),
+      assinatura: isSrv ? (hasSignature ? sigCanvas.toDataURL('image/png') : existing.assinatura) : null
+    };
+    await dbPut(STORE_OS, rec); closeModal(); await refreshData();
+  }
+
+  // ===== ADMIN =====
+  function setAdminMode(m, el) { adminMode = m; el.parentElement.querySelectorAll('.chip').forEach((c)=>c.classList.remove('active')); el.classList.add('active'); populateAdminPeriods(); }
+  function getPeriodKey(ref, m) { const [a, mes] = ref.split('-'); return m==='mensal'?ref:m==='semestral'?`${a}-S${Number(mes)<=6?'1':'2'}`:a; }
+  function formatPeriodLabel(k, m) {
+    if (m==='mensal') { const [a, mes] = k.split('-'); return `${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][Number(mes)-1]}/${a}`; }
+    if (m==='semestral') { const [a, s] = k.split('-'); return s==='S1'?`1º Sem/${a} (Jan–Jun)`:`2º Sem/${a} (Jul–Dez)`; }
+    return `Ano ${k}`;
+  }
+  function buildGroups(m) {
+    const map = {};
+    allRecords.forEach((r) => { const k = getPeriodKey(r.mes_referencia||todayISO().slice(0,7), m); if (!map[k]) map[k]=[]; map[k].push(r); });
+    return Object.keys(map).sort().reverse().map((key) => {
+      const list = map[key], fech = list.filter((r)=>r.status==='em_servico'||r.status==='finalizado');
+      return { key, label: formatPeriodLabel(key, m), totalOrc: list.length, fechados: fech.length, taxa: list.length?(fech.length/list.length)*100:0, sumOrc: fech.reduce((s,r)=>s+Number(r.valor_orcado||0),0), sumFin: fech.reduce((s,r)=>s+Number(r.valor_final||0),0) };
+    });
+  }
+  function populateAdminPeriods() {
+    const g = buildGroups(adminMode);
+    document.getElementById('adminPeriodSelect').innerHTML = g.length ? g.map((x)=>`<option value="${x.key}">${x.label}</option>`).join('') : `<option value="">Sem dados</option>`;
+    renderAdmin(g);
+  }
+  function renderAdmin(gp) {
+    const g = gp || buildGroups(adminMode), cur = g.find((x)=>x.key===document.getElementById('adminPeriodSelect').value) || { totalOrc:0, fechados:0, taxa:0, sumOrc:0, sumFin:0 };
+    document.getElementById('kpiTaxa').textContent = `${cur.taxa.toFixed(1)}%`;
+    document.getElementById('kpiContagem').textContent = `${cur.fechados} fechados de ${cur.totalOrc} orçados`;
+    document.getElementById('kpiFaturamento').textContent = fmtMoney(cur.sumFin);
+    document.getElementById('kpiOrcadoBase').textContent = `Orçado base: ${fmtMoney(cur.sumOrc)}`;
+    const diff = calcDiffInfo(cur.sumOrc, cur.sumFin), k = document.getElementById('kpiDiferenca');
+    k.className = 'kpi-val ' + diff.cls; k.textContent = diff.text;
+    document.getElementById('adminTableBody').innerHTML = !g.length ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Sem registros ainda.</td></tr>` : g.map((x)=>{ const d = calcDiffInfo(x.sumOrc, x.sumFin); return `<tr><td><strong>${x.label}</strong></td><td>${x.totalOrc}</td><td>${x.fechados}</td><td><strong>${x.taxa.toFixed(1)}%</strong></td><td>${fmtMoney(x.sumFin)}</td><td class="${d.cls}">${d.text}</td></tr>`; }).join('');
+  }
+
+  // ===== PDF A4 TIMBRADO COM LOGOTIPO OFICIAL =====
+  const getImgDims = (url) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w:i.width, h:i.height }); i.onerror = () => res({ w:4, h:3 }); i.src = url; });
+  async function addImgFit(doc, url, x, y, bw, bh) {
+    try {
+      const { w, h } = await getImgDims(url), r = Math.min(bw/w, bh/h);
+      doc.setDrawColor(212,175,55); doc.setLineWidth(0.3); doc.rect(x, y, bw, bh);
+      doc.addImage(url, 'JPEG', x+(bw-w*r)/2, y+(bh-h*r)/2, w*r, h*r);
+    } catch (e) {}
+  }
+
+  function drawLetterheadPage(doc, tipo, rec, pageNum, logoPng) {
+    const c = shopConfig || { nomeOficina:'MARTELINHO DE OURO', responsavel:'', cnpj:'', whatsapp:'', endereco:'', bairro:'', cidade:'', cep:'', instagram:'', facebook:'' };
+    doc.setFillColor(11,11,13); doc.rect(0, 0, 210, 36, 'F');
+    doc.setFillColor(212,175,55); doc.rect(0, 36, 210, 1.5, 'F');
+    if (logoPng) { try { doc.addImage(logoPng, 'PNG', 12, 4, 46, 27); } catch (e) {} }
+    const tx = logoPng ? 64 : 14;
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(13);
+    doc.text((c.nomeOficina || 'MARTELINHO DE OURO').toUpperCase(), tx, 13);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(235,235,240); doc.setFontSize(8.5);
+    doc.text(`${c.responsavel}   |   CNPJ/CPF: ${c.cnpj}`, tx, 19);
+    doc.text(`WhatsApp: ${c.whatsapp}`, tx, 24.5);
+    doc.setTextColor(175,175,180); doc.setFontSize(8);
+    doc.text(tipo==='orcamento' ? 'ORÇAMENTO TÉCNICO DE REPARO' : 'RELATÓRIO DE ENTREGA DE SERVIÇO', tx, 30.5);
+    doc.setFont('helvetica', 'bold'); doc.setTextColor(243,208,107); doc.setFontSize(8.5);
+    doc.text(`OS: ${rec.id}`, 196, 13, { align:'right' });
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(220,220,225); doc.setFontSize(8);
+    doc.text(`Emissão: ${fmtDate(todayISO())}`, 196, 19, { align:'right' });
+    doc.text(`Pág. ${pageNum}`, 196, 25, { align:'right' });
+    doc.setDrawColor(212,175,55); doc.setLineWidth(0.5); doc.line(14, 280, 196, 280);
+    doc.setTextColor(50,50,55); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+    doc.text(`${c.endereco}${c.bairro ? ' • ' + c.bairro : ''} • ${c.cidade} • CEP: ${c.cep}`, 105, 285.5, { align:'center' });
+    doc.setFont('helvetica', 'normal');
+    const redes = [c.whatsapp ? `WhatsApp: ${c.whatsapp}` : '', c.instagram ? `IG: ${c.instagram}` : '', c.facebook ? `FB: ${c.facebook}` : ''].filter(Boolean).join('   •   ');
+    doc.text(redes, 105, 290.5, { align:'center' });
+  }
+
+  async function generatePDF(id, tipo) {
+    try {
+      if (!window.jspdf || !window.jspdf.jsPDF) { alert('Biblioteca de PDF carregando. Verifique a internet e tente novamente.'); return; }
+      const rec = allRecords.find((r)=>r.id===id); if (!rec) return;
+      const logoPng = await getLogoPngForPDF();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:'mm', format:'a4' });
+      let pageNum = 1;
+      drawLetterheadPage(doc, tipo, rec, pageNum, logoPng);
+      let y = 46;
+      const ensureSpace = (need) => { if (y + need > 274) { doc.addPage(); pageNum++; drawLetterheadPage(doc, tipo, rec, pageNum, logoPng); y = 46; } };
+
+      doc.setFillColor(248,248,250); doc.setDrawColor(212,175,55); doc.setLineWidth(0.35);
+      doc.roundedRect(14, y-4, 182, 23, 2, 2, 'FD');
+      doc.setTextColor(20,20,24); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+      doc.text('DADOS DO CLIENTE E VEÍCULO', 18, y+1);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      doc.text(`Cliente: ${rec.cliente.nome}    |    WhatsApp: ${rec.cliente.whatsapp||'-'}`, 18, y+8);
+      const retroTxt = rec.veiculo.retro ? `   |   RETRÔ (+${rec.veiculo.retro_pct||0}%)` : '';
+      doc.text(`Veículo: ${rec.veiculo.modelo}   |   Placa: ${rec.veiculo.placa}   |   Cor: ${rec.veiculo.cor||'-'}   |   ${(rec.veiculo.carroceria||'Sedan').toUpperCase()}${retroTxt}`, 18, y+14.5);
+      y += 27;
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,24);
+      doc.text('DISCRIMINAÇÃO DOS SERVIÇOS POR PEÇA', 14, y); y += 2;
+      doc.setDrawColor(212,175,55); doc.line(14, y, 196, y); y += 6;
+
+      const pecasList = Object.values(rec.pecas||{}), fotos = [];
+      let baseSum = 0;
+      pecasList.forEach((p) => {
+        (p.reparos||[]).forEach((rep, idx) => {
+          ensureSpace(14);
+          baseSum += parseFloat(rep.valor)||0;
+          const tags = [];
+          if (rep.tirarPeca) tags.push('Desmontar peça');
+          if (rep.tirarPainel) tags.push('Retirar painel/forro');
+          if (rep.abrirOutra) tags.push('Abrir outra peça p/ acesso');
+          if (rep.pintar) tags.push('Pintura');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.2); doc.setTextColor(20,20,24);
+          doc.text(`• ${p.nome} (${rep.qtd||1}x) — ${rep.desc||'Reparo #'+(idx+1)}`, 14, y);
+          doc.text(fmtMoney(rep.valor), 196, y, { align:'right' }); y += 4.8;
+          if (tags.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(95,95,100); doc.text(`   Procedimentos: ${tags.join(' • ')}`, 14, y); y += 4.8; }
+          if (rep.fotoAntes || rep.fotoDepois) fotos.push({ titulo:`${p.nome} — ${rep.desc||'Reparo #'+(idx+1)}`, antes:rep.fotoAntes, depois:rep.fotoDepois });
+        });
+      });
+
+      if (rec.veiculo.retro && rec.veiculo.retro_pct > 0) {
+        ensureSpace(8);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(154,119,28);
+        doc.text(`• Acréscimo Lataria Retrô (+${rec.veiculo.retro_pct}%)`, 14, y);
+        doc.text(fmtMoney(baseSum*(rec.veiculo.retro_pct/100)), 196, y, { align:'right' }); y += 6;
+      }
+
+      ensureSpace(18); y += 2;
+      doc.setFillColor(11,11,13); doc.roundedRect(14, y, 182, 11, 2, 2, 'F');
+      doc.setTextColor(243,208,107); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.text(tipo==='orcamento' ? 'VALOR TOTAL DO ORÇAMENTO' : 'VALOR FINAL DO SERVIÇO', 18, y+7.2);
+      doc.setTextColor(255,255,255); doc.text(fmtMoney(tipo==='orcamento'?rec.valor_orcado:rec.valor_final), 192, y+7.2, { align:'right' });
+      y += 17;
+
+      if (rec.observacoes) {
+        ensureSpace(14); doc.setTextColor(40,40,45); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8);
+        const lines = doc.splitTextToSize(`Observações: ${rec.observacoes}`, 182);
+        doc.text(lines, 14, y); y += lines.length*4.5 + 5;
+      }
+
+      if (fotos.length) {
+        ensureSpace(78); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,24);
+        doc.text(tipo==='orcamento' ? 'REGISTRO FOTOGRÁFICO (ANTES)' : 'COMPARATIVO ANTES × DEPOIS', 14, y);
+        y += 2; doc.setDrawColor(212,175,55); doc.line(14, y, 196, y); y += 6;
+        for (const f of fotos) {
+          ensureSpace(70); doc.setFontSize(9.2); doc.setFont('helvetica', 'bold'); doc.setTextColor(20,20,24); doc.text(f.titulo, 14, y); y += 4;
+          if (tipo==='orcamento') { if (f.antes) await addImgFit(doc, f.antes, 14, y, 86, 58); y += 64; }
+          else {
+            doc.setFontSize(8); doc.setFont('helvetica', 'bold'); doc.setTextColor(120,95,20);
+            doc.text('ANTES', 14, y+3); doc.text('DEPOIS', 108, y+3); y += 5;
+            if (f.antes) await addImgFit(doc, f.antes, 14, y, 88, 56);
+            if (f.depois) await addImgFit(doc, f.depois, 108, y, 88, 56);
+            y += 62;
+          }
+        }
+      }
+
+      if (tipo==='entrega') {
+        ensureSpace(40); y += 4; doc.setFontSize(8.8); doc.setFont('helvetica', 'normal'); doc.setTextColor(40,40,45);
+        doc.text('Declaro ter recebido o veículo revisado e de acordo com os serviços descritos acima.', 14, y); y += 6;
+        if (rec.assinatura) { try { doc.addImage(rec.assinatura, 'PNG', 14, y, 75, 22); } catch(e){} }
+        y += 24; doc.setDrawColor(80); doc.line(14, y, 95, y);
+        doc.text(`Assinatura do Cliente: ${rec.cliente.nome}`, 14, y+5);
+      }
+
+      const fileName = `${tipo}_${rec.veiculo.placa}_${todayISO()}.pdf`;
+      const blob = doc.output('blob');
+      try {
+        const file = new File([blob], fileName, { type:'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files:[file] })) {
+          await navigator.share({ files:[file], title:fileName });
+          return;
+        }
+      } catch (e) {}
+      doc.save(fileName);
+    } catch (err) {
+      alert('Erro ao gerar PDF: ' + (err.message || err));
+    }
+  }
+
+  // ===== ARMAZENAMENTO, BACKUP & RESET =====
+  async function updateStorageIndicator() {
+    let freePct = 100, detail = 'Armazenamento local ativo.';
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      const usedPct = Math.min(100, ((est.usage||0)/(est.quota||1))*100);
+      freePct = Math.max(0, 100 - usedPct);
+      detail = `Local no aparelho: ${((est.usage||0)/1048576).toFixed(1)} MB usados de ${((est.quota||1)/1073741824).toFixed(1)} GB (${freePct.toFixed(0)}% livre)`;
+    }
+    const color = freePct<=20?'var(--red)':freePct<=40?'var(--yellow)':'var(--green)';
+    document.getElementById('pillText').textContent = `💾 ${freePct.toFixed(0)}%`;
+    document.getElementById('pillBar').style.width = `${freePct}%`; document.getElementById('pillBar').style.background = color;
+    document.getElementById('bigBar').style.width = `${freePct}%`; document.getElementById('bigBar').style.background = color;
+    document.getElementById('storageDetailText').textContent = detail;
+    document.getElementById('lowSpaceBanner').classList.toggle('show', freePct<=20);
+  }
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify({ versao:6, exportado_em:new Date().toISOString(), config:shopConfig, atendimentos:allRecords, contatos:allContacts })], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_oficina_${todayISO()}.json`; a.click();
+  }
+  async function importBackup(e) {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const json = JSON.parse(await file.text());
+      if (json.config) { shopConfig = json.config; localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig)); applyShopConfigUI(); }
+      for (const item of (json.atendimentos||[])) await dbPut(STORE_OS, item);
+      for (const cli of (json.contatos||[])) await dbPut(STORE_CLI, cli);
+      alert(`Backup restaurado! (${(json.atendimentos||[]).length} OS e ${(json.contatos||[]).length} contatos)`);
+      await refreshData();
+    } catch { alert('Erro ao ler backup.'); }
+    e.target.value = '';
+  }
+  async function cleanOldPhotos() {
+    const m = Number(document.getElementById('cleanMonths').value), lim = new Date(); lim.setMonth(lim.getMonth()-m);
+    const limISO = lim.toISOString().slice(0,10); let count = 0;
+    for (const r of allRecords) {
+      if (r.status==='finalizado' && (r.data_finalizacao||r.criado_em).slice(0,10)<limISO && r.pecas) {
+        let ch = false;
+        Object.values(r.pecas).forEach((p)=>(p.reparos||[]).forEach((rep)=>{ if (rep.fotoAntes||rep.fotoDepois){ rep.fotoAntes=null; rep.fotoDepois=null; ch=true; } }));
+        if (ch) { await dbPut(STORE_OS, r); count++; }
+      }
+    }
+    alert(`Limpeza concluída! Fotos removidas de ${count} serviço(s).`); await refreshData();
+  }
+  async function resetAllData() {
+    if (!confirm('ATENÇÃO: Isso vai apagar TODOS os orçamentos, serviços, listas de contatos e o cadastro da oficina. Deseja continuar?')) return;
+    await dbClear(STORE_OS);
+    await dbClear(STORE_CLI);
+    localStorage.removeItem(CONFIG_KEY);
+    shopConfig = null;
+    await refreshData();
+    openSetupModal(true);
+  }
+
+  // ===== INICIALIZAÇÃO =====
+  loadShopConfig();
+  openDB().then(async () => {
+    await refreshData();
+    if (!shopConfig) openSetupModal(true);
+    else applyShopConfigUI();
+  });
+</script>
+</body>
+</html>
