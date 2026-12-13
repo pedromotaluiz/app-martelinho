@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'martelinho-';
-const CACHE_NAME = 'martelinho-v12';
+const CACHE_NAME = 'martelinho-v13';
 
 const CORE_ASSETS = [
   './',
@@ -41,10 +41,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca interceptar login ou API do Google Drive
+  // Nunca interceptar login, API do Google Drive ou Firebase (links de aprovação)
   if (
     url.hostname.includes('accounts.google.com') ||
-    url.hostname.includes('googleapis.com')
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('firebasedatabase.app')
   ) {
     return;
   }
