@@ -106,7 +106,7 @@
     .part-hotspot:hover .part-shape{fill:rgba(212,175,55,.24);stroke:#f3d06b;stroke-width:2}
     .part-hotspot.has-damage .part-shape{fill:rgba(245,158,11,.36);stroke:#fbbf24;stroke-width:2}
     .part-hotspot.has-done .part-shape{fill:rgba(34,197,94,.34);stroke:#22c55e;stroke-width:2}
-    .part-label{fill:#e4e4e7;font-size:9px;font-weight:700;pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#09090b;stroke-width:2.5px;stroke-linejoin:round}
+    .part-label{fill:#e4e4e7;font-size:8.5px;font-weight:700;pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#09090b;stroke-width:2.5px;stroke-linejoin:round}
     .part-count{fill:#0b0b0d;font-size:9.5px;font-weight:900;pointer-events:none;text-anchor:middle}
     .part-summary-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
     .part-pill{background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.5);color:var(--gold-l);padding:5px 10px;border-radius:999px;font-size:11px;cursor:pointer}
@@ -186,7 +186,7 @@
   <!-- ABA 1: ORÇAMENTOS -->
   <section id="tab-orcamentos" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar nº OS, placa, cliente, obs..." oninput="renderLists()" />
+      <input type="text" class="search-input" id="searchOrc" placeholder="Buscar nº OS, placa, cliente, telefone, obs..." oninput="onSearchOrcInput()" />
       <button class="btn btn-primary" onclick="openModal()">+ Novo Orçamento</button>
     </div>
     <div class="chips">
@@ -198,7 +198,7 @@
     <div class="bulk-bar" id="lostBulkBar">
       <label style="display:flex;align-items:center;gap:8px;margin:0;color:#fff;font-size:13px;cursor:pointer;">
         <input type="checkbox" id="chkSelectAllLost" onchange="toggleSelectAllLost(this.checked)" />
-        <span>Selecionar todos (<span id="lostSelectedCount">0</span>)</span>
+        <span>Selecionar visíveis (<span id="lostSelectedCount">0</span>)</span>
       </label>
       <button class="btn btn-sm btn-red" onclick="deleteSelectedLost()">🗑️ Deletar Selecionados</button>
     </div>
@@ -209,7 +209,7 @@
   <!-- ABA 2: SERVIÇOS -->
   <section id="tab-servicos" class="tab-view">
     <div class="toolbar">
-      <input type="text" class="search-input" id="searchSrv" placeholder="Buscar nº OS, placa, cliente, obs..." oninput="renderLists()" />
+      <input type="text" class="search-input" id="searchSrv" placeholder="Buscar nº OS, placa, cliente, telefone, obs..." oninput="renderLists()" />
     </div>
     <div class="chips">
       <div class="chip active" data-filter-srv="em_servico" onclick="setSrvFilter('em_servico', this)">Fila a Fazer (Prazo)</div>
@@ -350,7 +350,7 @@
     </div>
     <input type="hidden" id="efetivarOsId" />
     <div class="form-grid">
-      <div><label>Prazo em dias</label><input type="number" id="efPrazoDias" min="0" max="180" value="3" oninput="sanitizeNonNegInput(this);syncDateFromDays()" /></div>
+      <div><label>Prazo em dias (0 a 180)</label><input type="number" id="efPrazoDias" min="0" max="180" value="3" oninput="sanitizeRangeInput(this,0,180);syncDateFromDays()" /></div>
       <div><label>Data Prevista de Entrega *</label><input type="date" id="efDataEntrega" oninput="syncDaysFromDate()" /></div>
     </div>
     <div class="card-sub" style="margin-bottom:14px;">
@@ -438,8 +438,8 @@
     <div class="retro-box">
       <button type="button" class="retro-toggle" id="btnRetro" onclick="toggleRetro()"><span id="retroIcon">⬜</span> Retrô (Lataria Antiga / Espessa)</button>
       <div class="retro-pct-wrap" id="retroPctWrap">
-        <span style="font-size:12px;color:var(--gold-l);font-weight:600;">Acréscimo (%):</span>
-        <input type="number" id="fRetroPct" min="0" max="300" step="1" value="30" oninput="sanitizeNonNegInput(this);recalcTotalFromParts()" />
+        <span style="font-size:12px;color:var(--gold-l);font-weight:600;">Acréscimo (0–300%):</span>
+        <input type="number" id="fRetroPct" min="0" max="300" step="1" value="30" oninput="sanitizeRangeInput(this,0,300);recalcTotalFromParts()" />
         <span style="font-size:12px;color:var(--gold-l);font-weight:700;">%</span>
       </div>
     </div>
@@ -488,7 +488,7 @@
     </div>
     <div class="card-actions" style="margin-top:18px;justify-content:flex-end;">
       <button class="btn btn-outline" type="button" onclick="closeModal()">Cancelar</button>
-      <button class="btn btn-primary" type="button" onclick="saveRecord()">💾 Salvar OS</button>
+      <button class="btn btn-primary" type="button" id="btnSaveOs" onclick="saveRecord()">💾 Salvar OS</button>
     </div>
   </div>
 </div>
@@ -525,6 +525,7 @@
   const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   let gdriveAccessToken = null;
   let gdriveTokenClient = null;
+  let isSavingRecord = false;
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
@@ -532,12 +533,24 @@
   const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const normPhone = (p) => String(p || '').replace(/\D/g, '');
   const escAttr = (s) => String(s || '').replace(/[&"'<>]/g, (c) => ({ '&': '\x26amp;', '"': '\x26quot;', "'": '\x26#39;', '<': '\x26lt;', '>': '\x26gt;' }[c]));
-  const clampNonNeg = (v) => { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; };
+  const roundMoney = (v) => Math.round((Number(v) || 0) * 100) / 100;
+  const clampNonNeg = (v) => { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : roundMoney(n); };
   function sanitizeNonNegInput(el) { if (parseFloat(el.value) < 0) el.value = 0; }
+  function sanitizeRangeInput(el, min, max) {
+    if (el.value === '') return;
+    const v = parseFloat(el.value);
+    if (isNaN(v) || v < min) el.value = min;
+    else if (v > max) el.value = max;
+  }
 
   const isRepeatedDigits = (d) => /^(\d)\1+$/.test(d);
   function isValidCEP(str) { const d = normPhone(str); return d.length === 8 && !isRepeatedDigits(d); }
-  function isValidPhone(str) { const d = normPhone(str); return (d.length === 10 || d.length === 11) && !isRepeatedDigits(d); }
+  function isValidPhone(str) {
+    const d = normPhone(str);
+    if ((d.length !== 10 && d.length !== 11) || isRepeatedDigits(d)) return false;
+    const ddd = parseInt(d.slice(0, 2), 10);
+    return ddd >= 11 && ddd <= 99;
+  }
   function isValidCPF(str) {
     const d = normPhone(str);
     if (d.length !== 11 || isRepeatedDigits(d)) return false;
@@ -557,6 +570,38 @@
     return calc(12) === Number(d[12]) && calc(13) === Number(d[13]);
   }
   function isValidDoc(str) { return isValidCPF(str) || isValidCNPJ(str); }
+
+  // ===== NOMES DE PEÇAS PADRONIZADOS (MAPA E PDF) =====
+  const PART_FULL_NAMES = {
+    capo: 'Capô',
+    teto: 'Teto',
+    porta_malas: 'Tampa Traseira / P-Malas',
+    cacamba_sup: 'Caçamba',
+    tampa_cacamba: 'Tampa da Caçamba',
+    paralama_de: 'Para-lama Diant. Esq.',
+    paralama_dd: 'Para-lama Diant. Dir.',
+    porta_de: 'Porta Diant. Esq.',
+    porta_dd: 'Porta Diant. Dir.',
+    porta_te: 'Porta Tras. Esq.',
+    porta_td: 'Porta Tras. Dir.',
+    lateral_te: 'Lateral Tras. Esq.',
+    lateral_td: 'Lateral Tras. Dir.',
+    coluna_e: 'Coluna / Arco Esq.',
+    coluna_d: 'Coluna / Arco Dir.',
+    caixa_ar_e: 'Caixa de Ar Esq.',
+    caixa_ar_d: 'Caixa de Ar Dir.',
+    farol_e: 'Farol Esquerdo',
+    farol_d: 'Farol Direito',
+    grade_diant: 'Grade Frontal',
+    parachoque_diant: 'Para-choque Dianteiro',
+    lanterna_e: 'Lanterna Esquerda',
+    lanterna_d: 'Lanterna Direita',
+    parachoque_tras: 'Para-choque Traseiro'
+  };
+  function getPartDisplayName(part) {
+    if (!part) return 'Peça';
+    return PART_FULL_NAMES[part.id] || part.nome || part.id;
+  }
 
   // ===== GOOGLE DRIVE OAUTH 2.0 (LOGIN, UPLOAD E RESTORE) =====
   function isDriveConfigured() {
@@ -725,7 +770,7 @@
       el.innerHTML = `Modo ativo: <strong>☁️ Google Drive (Nuvem)</strong><br/>Status: ${statusTxt}`;
       btnDrive.style.display = isDriveConfigured() ? 'inline-flex' : 'none';
     } else {
-      const folderTxt = pcDirHandle ? `Pasta selecionada no PC: <strong>${escAttr(pcDirHandle.name)}</strong>` : (backupPref.folderName ? `Pasta no PC: <strong>${escAttr(backupPref.folderName)}</strong> (clique em Trocar Destino se precisar reconectar)` : 'Salva direto em <strong>Downloads / Arquivos</strong> do aparelho.');
+      const folderTxt = pcDirHandle ? `Pasta selecionada no PC: <strong>${escAttr(pcDirHandle.name)}</strong>` : (backupPref.folderName ? `Pasta no PC: <strong>${escAttr(backupPref.folderName)}</strong> (clique em Trocar Destino para reconectar)` : 'Salva direto em <strong>Downloads / Arquivos</strong> do aparelho.');
       el.innerHTML = `Modo ativo: <strong>📁 Pasta Local</strong> — ${folderTxt}`;
       btnDrive.style.display = 'none';
     }
@@ -766,7 +811,7 @@
       alert('Preencha Nome da Oficina, Responsável, Endereço e Cidade/UF.'); return;
     }
     if (!isValidDoc(cfg.cnpj)) { alert('CNPJ ou CPF inválido. Informe um documento válido (sem números zerados ou repetidos).'); return; }
-    if (!isValidPhone(cfg.whatsapp)) { alert('WhatsApp inválido. Informe DDD + número com 10 ou 11 dígitos válidos.'); return; }
+    if (!isValidPhone(cfg.whatsapp)) { alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número com 10 ou 11 dígitos.'); return; }
     if (!isValidCEP(cfg.cep)) { alert('CEP inválido. Informe um CEP com 8 dígitos válidos.'); return; }
     shopConfig = cfg; localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
     applyShopConfigUI(); closeSetupModal();
@@ -883,7 +928,7 @@
       const nameNorm = normText(r.cliente.nome);
 
       let match = phoneDigits ? contacts.find((c) => normPhone(c.whatsapp) === phoneDigits) : null;
-      if (!match) match = contacts.find((c) => normText(c.nome) === nameNorm);
+      if (!match && !phoneDigits) match = contacts.find((c) => normText(c.nome) === nameNorm && !normPhone(c.whatsapp));
 
       if (match) {
         let changed = false;
@@ -917,6 +962,7 @@
         }
         if (targetType === 'cliente' && samePhone.tipo !== 'cliente') {
           samePhone.tipo = 'cliente'; samePhone.atualizado_em = new Date().toISOString();
+          if (obs && !samePhone.obs) samePhone.obs = obs;
           await dbPut(STORE_CLI, samePhone);
         } else if (obs && !samePhone.obs) {
           samePhone.obs = obs; await dbPut(STORE_CLI, samePhone);
@@ -931,11 +977,11 @@
         await dbPut(STORE_CLI, existing); return { ok: true, contact: existing };
       }
     }
-    const sameName = contacts.find((c) => normText(c.nome) === normText(cleanName));
-    if (sameName && (!phoneDigits || !normPhone(sameName.whatsapp))) {
+    const sameName = contacts.find((c) => normText(c.nome) === normText(cleanName) && (!phoneDigits || !normPhone(c.whatsapp)));
+    if (sameName) {
       if (phoneDigits) sameName.whatsapp = cleanWhats;
       if (targetType === 'cliente') sameName.tipo = 'cliente';
-      if (obs) sameName.obs = obs;
+      if (obs && !sameName.obs) sameName.obs = obs;
       sameName.atualizado_em = new Date().toISOString();
       await dbPut(STORE_CLI, sameName); return { ok: true, contact: sameName };
     }
@@ -958,9 +1004,14 @@
   }
 
   function calcDiffInfo(orc, fin) {
-    const diff = Number(fin) - Number(orc), pct = orc > 0 ? (diff / orc) * 100 : 0;
+    const o = roundMoney(orc), f = roundMoney(fin);
+    const diff = roundMoney(f - o);
     const cls = diff > 0.009 ? 'diff-pos' : diff < -0.009 ? 'diff-neg' : 'diff-neu';
     const s = diff > 0 ? '+' : '';
+    if (o <= 0) {
+      return { diff, pct: null, cls, text: `${s}${fmtMoney(diff)} (s/ base %)` };
+    }
+    const pct = (diff / o) * 100;
     return { diff, pct, cls, text: `${s}${fmtMoney(diff)} (${s}${pct.toFixed(1)}%)` };
   }
 
@@ -985,10 +1036,13 @@
 
   function getPartsTotals() {
     let baseSum = 0;
-    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum += clampNonNeg(r.valor); }));
-    const pct = isRetro ? clampNonNeg(document.getElementById('fRetroPct').value) : 0;
-    const acrescimo = baseSum * (pct / 100);
-    return { baseSum, pct, acrescimo, total: baseSum + acrescimo };
+    Object.values(modalPecas).forEach((p) => (p.reparos || []).forEach((r) => { baseSum = roundMoney(baseSum + clampNonNeg(r.valor)); }));
+    let rawPct = parseFloat(document.getElementById('fRetroPct').value);
+    if (isNaN(rawPct) || rawPct < 0) rawPct = 0;
+    if (rawPct > 300) rawPct = 300;
+    const pct = isRetro ? rawPct : 0;
+    const acrescimo = roundMoney(baseSum * (pct / 100));
+    return { baseSum, pct, acrescimo, total: roundMoney(baseSum + acrescimo) };
   }
 
   function toggleRetro(forceState = null, silent = false) {
@@ -996,9 +1050,9 @@
     document.getElementById('btnRetro').classList.toggle('on', isRetro);
     document.getElementById('retroIcon').textContent = isRetro ? '✅' : '⬜';
     document.getElementById('retroPctWrap').classList.toggle('show', isRetro);
-    if (isRetro) {
+    if (isRetro && forceState === null) {
       const inp = document.getElementById('fRetroPct');
-      if (!inp.value || parseFloat(inp.value) <= 0) inp.value = 30;
+      if (inp.value === '' || isNaN(parseFloat(inp.value))) inp.value = 30;
     }
     if (!silent) recalcTotalFromParts();
   }
@@ -1018,8 +1072,8 @@
         { id:isP?'cacamba_sup':'porta_malas', nome:isP?'Caçamba':(isH||isS||isW)?'Tampa':'P-Malas', lx:isP?360:(rE+34+xR)/2, ly:108, bx:xR-16, by:66, d:isP?`M284,48 L${xR-6},48 C${xR},72 ${xR},138 ${xR-6},162 L284,162 Z`:`M${rE+34},50 L${xR-8},54 C${xR},78 ${xR},132 ${xR-8},156 L${rE+34},160 Z` },
         { id:'paralama_de', nome:'P-Lama D.E.', lx:88, ly:39, bx:132, by:36, d:`M34,54 C40,32 66,28 144,32 L144,50 Z` },
         { id:'paralama_dd', nome:'P-Lama D.D.', lx:88, ly:175, bx:132, by:172, d:`M34,156 C40,178 66,182 144,178 L144,160 Z` },
-        { id:'porta_de', nome:'Lat. Esq.', lx:220, ly:38, bx:280, by:36, d:`M146,32 L308,32 L308,52 L146,50 Z` },
-        { id:'porta_dd', nome:'Lat. Dir.', lx:220, ly:176, bx:280, by:174, d:`M146,178 L308,178 L308,158 L146,160 Z` },
+        { id:'porta_de', nome:'Porta D.E.', lx:220, ly:38, bx:280, by:36, d:`M146,32 L308,32 L308,52 L146,50 Z` },
+        { id:'porta_dd', nome:'Porta D.D.', lx:220, ly:176, bx:280, by:174, d:`M146,178 L308,178 L308,158 L146,160 Z` },
         { id:'lateral_te', nome:'Lat. T.E.', lx:364, ly:39, bx:xR-18, by:38, d:`M310,32 L${xR-14},34 C${xR-4},38 ${xR-4},46 ${xR-8},52 L310,52 Z` },
         { id:'lateral_td', nome:'Lat. T.D.', lx:364, ly:175, bx:xR-18, by:172, d:`M310,178 L${xR-14},176 C${xR-4},172 ${xR-4},164 ${xR-8},158 L310,158 Z` }
       ];
@@ -1032,14 +1086,14 @@
       const rBX = isP?286:(isS||isW)?392:isH?350:isC?296:304, rX = isH?406:isP?440:434;
       const bg = `<path d="M138,${bY} L178,${tY+6} L${rBX-8},${tY+6} L${isP?284:rBX+30},${bY} Z" fill="${glass}" stroke="${line}" stroke-width="1.3"/><circle cx="102" cy="${wY}" r="${wR}" fill="#09090b" stroke="${line}" stroke-width="2.2"/><circle cx="102" cy="${wY}" r="${wR*.52}" fill="none" stroke="${dim}" stroke-width="1.4"/><circle cx="358" cy="${wY}" r="${wR}" fill="#09090b" stroke="${line}" stroke-width="2.2"/><circle cx="358" cy="${wY}" r="${wR*.52}" fill="none" stroke="${dim}" stroke-width="1.4"/>`;
       const parts = [
-        { id:`paralama_d${pfx}`, nome:`P-Lama D.`, lx:78, ly:bY+26, bx:118, by:bY+12, d:`M24,${wY-4} L24,${bY+18} C28,${bY+4} 52,${bY-2} 138,${bY} L138,${wY-4} L130,${wY-4} A30,30 0 0,0 74,${wY-4} Z` },
-        { id:`porta_d${pfx}`, nome:isC?`Porta ${s}`:`Porta D.`, lx:isC?204:184, ly:bY+30, bx:isC?258:220, by:bY+12, d:`M138,${bY} L${isC?272:230},${bY} L${isC?272:230},${wY-8} L138,${wY-8} Z` },
-        { id:`coluna_${pfx}`, nome:`Coluna / Arco`, lx:(168+rBX)/2, ly:tY+2, bx:rBX-16, by:tY+2, d:`M134,${bY} L174,${tY} L${rBX},${tY} L${isP?290:rBX+38},${bY} L${isP?284:rBX+26},${bY} L${rBX-8},${tY+8} L178,${tY+8} L144,${bY} Z` },
-        { id:`caixa_ar_${pfx}`, nome:`Caixa de Ar`, lx:230, ly:wY+5, bx:310, by:wY, d:`M134,${wY-8} L326,${wY-8} L326,${wY+8} L134,${wY+8} Z` }
+        { id:`paralama_d${pfx}`, nome:`P-Lama ${s}`, lx:78, ly:bY+26, bx:118, by:bY+12, d:`M24,${wY-4} L24,${bY+18} C28,${bY+4} 52,${bY-2} 138,${bY} L138,${wY-4} L130,${wY-4} A30,30 0 0,0 74,${wY-4} Z` },
+        { id:`porta_d${pfx}`, nome:isC?`Porta ${s}`:`Porta D. ${s}`, lx:isC?204:184, ly:bY+30, bx:isC?258:220, by:bY+12, d:`M138,${bY} L${isC?272:230},${bY} L${isC?272:230},${wY-8} L138,${wY-8} Z` },
+        { id:`coluna_${pfx}`, nome:`Coluna ${s}`, lx:(168+rBX)/2, ly:tY+2, bx:rBX-16, by:tY+2, d:`M134,${bY} L174,${tY} L${rBX},${tY} L${isP?290:rBX+38},${bY} L${isP?284:rBX+26},${bY} L${rBX-8},${tY+8} L178,${tY+8} L144,${bY} Z` },
+        { id:`caixa_ar_${pfx}`, nome:`Caixa Ar ${s}`, lx:230, ly:wY+5, bx:310, by:wY, d:`M134,${wY-8} L326,${wY-8} L326,${wY+8} L134,${wY+8} Z` }
       ];
-      if (!isC) { const p2 = isP?290:322; parts.push({ id:`porta_t${pfx}`, nome:`Porta T.`, lx:(230+p2)/2, ly:bY+30, bx:p2-10, by:bY+12, d:`M230,${bY} L${p2},${bY} L${p2},${wY-8} L230,${wY-8} Z` }); }
+      if (!isC) { const p2 = isP?290:322; parts.push({ id:`porta_t${pfx}`, nome:`Porta T. ${s}`, lx:(230+p2)/2, ly:bY+30, bx:p2-10, by:bY+12, d:`M230,${bY} L${p2},${bY} L${p2},${wY-8} L230,${wY-8} Z` }); }
       const rSt = isP?290:isC?272:322;
-      parts.push({ id:`lateral_t${pfx}`, nome:isP?`Caçamba`:`Lat. Tras.`, lx:(rSt+rX)/2, ly:bY+26, bx:rX-18, by:bY+12, d:`M${rSt},${bY} L${rX-10},${bY+4} C${rX},${bY+12} ${rX},${bY+30} ${rX},${wY-4} L386,${wY-4} A30,30 0 0,0 330,${wY-4} L${rSt},${wY-4} Z` });
+      parts.push({ id:`lateral_t${pfx}`, nome:isP?`Caçamba ${s}`:`Lat. T. ${s}`, lx:(rSt+rX)/2, ly:bY+26, bx:rX-18, by:bY+12, d:`M${rSt},${bY} L${rX-10},${bY+4} C${rX},${bY+12} ${rX},${bY+30} ${rX},${wY-4} L386,${wY-4} A30,30 0 0,0 330,${wY-4} L${rSt},${wY-4} Z` });
       return { bg, parts, mirror: side === 'lat_dir' };
     }
     const isT = body==='suv'||body==='pickup', isL = body==='cupe', isP = body==='pickup';
@@ -1071,14 +1125,15 @@
       const lx = scene.mirror ? 460 - p.lx : p.lx, bx = scene.mirror ? 460 - p.bx : p.bx;
       const sh = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)"><path class="part-shape" d="${p.d}"/></g>` : `<path class="part-shape" d="${p.d}"/>`;
       const bd = count > 0 ? `<circle cx="${bx}" cy="${p.by}" r="8.5" fill="${done?'#22c55e':'#f3d06b'}"/><text x="${bx}" y="${p.by+3.5}" class="part-count">${count}</text>` : '';
-      return `<g class="${cls}" onclick="openPartModal('${p.id}','${p.nome}')">${sh}<text x="${lx}" y="${p.ly}" class="part-label">${p.nome}</text>${bd}</g>`;
+      return `<g class="${cls}" onclick="openPartModal('${p.id}','${escAttr(p.nome)}')"><title>${escAttr(getPartDisplayName(p))}</title>${sh}<text x="${lx}" y="${p.ly}" class="part-label">${p.nome}</text>${bd}</g>`;
     }).join('');
     const bgG = scene.mirror ? `<g transform="translate(460,0) scale(-1,1)">${scene.bg}</g>` : scene.bg;
     document.getElementById('carSvgContainer').innerHTML = `<svg viewBox="0 0 460 205"><text x="230" y="14" fill="rgba(212,175,55,0.85)" font-size="9.5" font-weight="700" text-anchor="middle">${bL}${isRetro?' (RETRÔ)':''} • ${sL}</text>${bgG}${hotspots}</svg>`;
     const entries = Object.values(modalPecas).filter((p) => p.reparos && p.reparos.length > 0);
     document.getElementById('partSummaryList').innerHTML = !entries.length ? '' : entries.map((p) => {
-      const tot = p.reparos.reduce((s, r) => s + clampNonNeg(r.valor), 0), done = p.reparos.every((r) => !!r.fotoDepois);
-      return `<div class="part-pill ${done?'done':''}" onclick="openPartModal('${p.id}','${p.nome}')">${escAttr(p.nome)}: ${p.reparos.length} rep. (${fmtMoney(tot)})</div>`;
+      const tot = roundMoney(p.reparos.reduce((s, r) => s + clampNonNeg(r.valor), 0)), done = p.reparos.every((r) => !!r.fotoDepois);
+      const dispName = getPartDisplayName(p);
+      return `<div class="part-pill ${done?'done':''}" onclick="openPartModal('${p.id}','${escAttr(dispName)}')">${escAttr(dispName)}: ${p.reparos.length} rep. (${fmtMoney(tot)})</div>`;
     }).join('');
   }
   function setBodyType(t, el) { currentBodyType = t; el.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderCarSVG(); }
@@ -1087,14 +1142,23 @@
   // ===== SUB-MODAL PEÇA =====
   function openPartModal(partId, partNome) {
     activePartId = partId;
-    if (!modalPecas[partId]) modalPecas[partId] = { id: partId, nome: partNome, reparos: [] };
+    const fullNome = PART_FULL_NAMES[partId] || partNome;
+    if (!modalPecas[partId]) modalPecas[partId] = { id: partId, nome: fullNome, reparos: [] };
+    else modalPecas[partId].nome = fullNome;
     if (!modalPecas[partId].reparos.length) addReparoToPart(false);
-    document.getElementById('partModalTitle').textContent = partNome;
+    document.getElementById('partModalTitle').textContent = fullNome;
     renderPartReparos();
     document.getElementById('partModal').classList.add('open');
   }
+  function isReparoCompletelyEmpty(r) {
+    return !(r.desc && r.desc.trim()) && (r.valor === '' || r.valor === null || Number(r.valor) === 0) &&
+      !r.fotoAntes && !r.fotoDepois && !r.tirarPeca && !r.tirarPainel && !r.abrirOutra && !r.pintar;
+  }
   function closePartModal() {
-    if (activePartId && modalPecas[activePartId] && !modalPecas[activePartId].reparos.length) delete modalPecas[activePartId];
+    if (activePartId && modalPecas[activePartId]) {
+      modalPecas[activePartId].reparos = (modalPecas[activePartId].reparos || []).filter((r) => !isReparoCompletelyEmpty(r));
+      if (!modalPecas[activePartId].reparos.length) delete modalPecas[activePartId];
+    }
     document.getElementById('partModal').classList.remove('open');
     recalcTotalFromParts(); renderCarSVG();
   }
@@ -1113,7 +1177,7 @@
 
   function renderPartReparos() {
     const list = modalPecas[activePartId].reparos, isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
-    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(list.reduce((s, r) => s + clampNonNeg(r.valor), 0))}`;
+    document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(roundMoney(list.reduce((s, r) => s + clampNonNeg(r.valor), 0)))}`;
     const cont = document.getElementById('partReparosContainer');
     if (!list.length) { cont.innerHTML = `<div class="empty">Nenhum reparo nesta peça.</div>`; return; }
     cont.innerHTML = list.map((r, idx) => `
@@ -1144,7 +1208,7 @@
         </div>
       </div>`).join('');
   }
-  function updatePartTotalHeader() { document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(modalPecas[activePartId].reparos.reduce((s, r) => s + clampNonNeg(r.valor), 0))}`; }
+  function updatePartTotalHeader() { document.getElementById('partTotalBadge').textContent = `Total da peça: ${fmtMoney(roundMoney(modalPecas[activePartId].reparos.reduce((s, r) => s + clampNonNeg(r.valor), 0)))}`; }
 
   function recalcTotalFromParts() {
     const t = getPartsTotals();
@@ -1152,10 +1216,10 @@
     const isSrv = modalStatus==='em_servico'||modalStatus==='finalizado';
     if (!isSrv) { document.getElementById('fValorOrcado').value = t.total.toFixed(2); }
     else {
-      const delta = t.total - lastPartsTotal;
+      const delta = roundMoney(t.total - lastPartsTotal);
       if (Math.abs(delta) > 0.009) {
         const cur = clampNonNeg(document.getElementById('fValorFinal').value);
-        document.getElementById('fValorFinal').value = Math.max(0, cur + delta).toFixed(2);
+        document.getElementById('fValorFinal').value = Math.max(0, roundMoney(cur + delta)).toFixed(2);
         updateLiveDiff();
       }
     }
@@ -1177,12 +1241,23 @@
     if (n === 'backup') { updateStorageIndicator(); applyBackupPrefUI(); }
     if (n === 'clientes') renderClientes();
   }
+  function onSearchOrcInput() {
+    selectedLostIds.clear();
+    renderLists();
+  }
   function setOrcFilter(v, el) { orcFilter = v; selectedLostIds.clear(); document.querySelectorAll('[data-filter-orc]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
   function setSrvFilter(v, el) { srvFilter = v; document.querySelectorAll('[data-filter-srv]').forEach((c) => c.classList.remove('active')); el.classList.add('active'); renderLists(); }
 
   function buildSearchHaystack(r) {
-    const partsTxt = Object.values(r.pecas || {}).map((p) => `${p.nome} ${(p.reparos || []).map((x) => x.desc).join(' ')}`).join(' ');
-    return normText(`${r.numero_os || ''} ${r.id || ''} ${r.cliente.nome} ${r.cliente.whatsapp} ${r.veiculo.placa} ${r.veiculo.modelo} ${r.veiculo.cor} ${r.observacoes || ''} ${partsTxt}`);
+    const partsTxt = Object.values(r.pecas || {}).map((p) => `${getPartDisplayName(p)} ${(p.reparos || []).map((x) => x.desc).join(' ')}`).join(' ');
+    return normText(`${r.numero_os || ''} ${r.id || ''} ${r.cliente.nome} ${r.cliente.whatsapp} ${normPhone(r.cliente.whatsapp)} ${r.veiculo.placa} ${r.veiculo.modelo} ${r.veiculo.cor} ${r.observacoes || ''} ${partsTxt}`);
+  }
+  function matchesQuery(haystack, rawQuery) {
+    const q = normText(rawQuery);
+    if (!q) return true;
+    if (haystack.includes(q)) return true;
+    const qDigits = normPhone(rawQuery);
+    return qDigits.length >= 3 && haystack.includes(qDigits);
   }
 
   async function refreshData() {
@@ -1198,20 +1273,40 @@
   function countPR(r) { const p = Object.values(r.pecas||{}); return { pecas:p.length, reparos:p.reduce((s,x)=>s+(x.reparos?x.reparos.length:0),0) }; }
 
   // ===== SELEÇÃO EM LOTE (PERDIDOS) =====
+  function getVisibleLostRecords() {
+    const qO = document.getElementById('searchOrc').value;
+    return allRecords.filter((r) => r.status === 'perdido' && matchesQuery(buildSearchHaystack(r), qO));
+  }
   function toggleLostCheck(id, checked) { if (checked) selectedLostIds.add(id); else selectedLostIds.delete(id); updateLostBulkUI(); }
   function toggleSelectAllLost(checked) {
-    const lost = allRecords.filter((r) => r.status === 'perdido');
-    selectedLostIds.clear(); if (checked) lost.forEach((r) => selectedLostIds.add(r.id)); renderLists();
+    const visibleLost = getVisibleLostRecords();
+    selectedLostIds.clear();
+    if (checked) visibleLost.forEach((r) => selectedLostIds.add(r.id));
+    renderLists();
   }
   function updateLostBulkUI() {
-    const lostCount = allRecords.filter((r) => r.status === 'perdido').length;
+    const visibleLost = getVisibleLostRecords();
+    const visibleIds = new Set(visibleLost.map((r) => r.id));
+    for (const id of Array.from(selectedLostIds)) { if (!visibleIds.has(id)) selectedLostIds.delete(id); }
     document.getElementById('lostSelectedCount').textContent = selectedLostIds.size;
-    document.getElementById('chkSelectAllLost').checked = lostCount > 0 && selectedLostIds.size === lostCount;
+    document.getElementById('chkSelectAllLost').checked = visibleLost.length > 0 && selectedLostIds.size === visibleLost.length;
   }
   async function deleteSelectedLost() {
+    updateLostBulkUI();
     if (!selectedLostIds.size) { alert('Selecione pelo menos um orçamento perdido para deletar.'); return; }
-    if (!confirm(`⚠️ Deletar permanentemente ${selectedLostIds.size} orçamento(s) perdido(s)?\n\nAviso: apagar orçamentos perdidos altera o cálculo da Taxa de Efetivação no Painel Admin.`)) return;
-    for (const id of selectedLostIds) await dbDelete(STORE_OS, id);
+    const idsToDelete = Array.from(selectedLostIds);
+    const freshRecords = await dbGetAll(STORE_OS);
+    const freshMap = new Map(freshRecords.map((r) => [r.id, r]));
+    const conflict = idsToDelete.some((id) => !freshMap.has(id) || freshMap.get(id).status !== 'perdido');
+    if (conflict) {
+      alert('⚠️ A lista foi alterada (alguma OS selecionada foi reaberta ou modificada). A exclusão foi cancelada para proteger seus dados. Selecione novamente.');
+      selectedLostIds.clear();
+      await refreshData();
+      return;
+    }
+    const labels = idsToDelete.map((id) => freshMap.get(id).numero_os || id).join(', ');
+    if (!confirm(`⚠️ Deletar permanentemente ${idsToDelete.length} orçamento(s) perdido(s)?\n(${labels})\n\nAviso: apagar orçamentos perdidos altera o cálculo da Taxa de Efetivação no Painel Admin.`)) return;
+    for (const id of idsToDelete) await dbDelete(STORE_OS, id);
     selectedLostIds.clear(); await refreshData();
   }
 
@@ -1220,40 +1315,45 @@
     return `https://wa.me/${d.length <= 11 ? '55' + d : d}?text=${encodeURIComponent(msg)}`;
   }
 
-  function findQuoteForContact(contact) {
+  function findQuotesForContact(contact) {
     const p = normPhone(contact.whatsapp), n = normText(contact.nome);
-    return allRecords.find((r) => (r.status === 'orcamento' || r.status === 'perdido') && ((p && normPhone(r.cliente.whatsapp) === p) || normText(r.cliente.nome) === n));
+    const openOrLost = allRecords.filter((r) => r.status === 'orcamento' || r.status === 'perdido');
+    if (p) {
+      return openOrLost.filter((r) => normPhone(r.cliente.whatsapp) === p);
+    }
+    return openOrLost.filter((r) => !normPhone(r.cliente.whatsapp) && normText(r.cliente.nome) === n);
   }
 
   function renderLists() {
-    const qO = normText(document.getElementById('searchOrc').value);
+    const qO = document.getElementById('searchOrc').value;
     const bulkBar = document.getElementById('lostBulkBar');
 
     if (orcFilter === 'contatos_orc') {
       bulkBar.classList.remove('show');
-      const prospects = allContacts.filter((c) => c.tipo === 'orcamento' && normText(`${c.nome} ${c.whatsapp} ${c.obs}`).includes(qO));
+      const prospects = allContacts.filter((c) => c.tipo === 'orcamento' && matchesQuery(normText(`${c.nome} ${c.whatsapp} ${normPhone(c.whatsapp)} ${c.obs}`), qO));
       document.getElementById('listOrcamentos').innerHTML = !prospects.length
         ? `<div class="empty">Nenhum cliente de orçamento pendente de resgate.</div>`
         : prospects.map((c) => {
             const msg = `Olá ${c.nome}! Aqui é da ${shopConfig ? shopConfig.nomeOficina : 'oficina'}. Estamos com uma condição especial para realizarmos o reparo do seu veículo!`;
-            const link = waLink(c.whatsapp, msg), quote = findQuoteForContact(c);
+            const link = waLink(c.whatsapp, msg), quotes = findQuotesForContact(c);
+            const quoteButtons = quotes.map((q) => `<button class="btn btn-sm btn-primary" onclick="openEfetivarModal('${q.id}')">✅ Efetivar ${escAttr(q.numero_os)} (${escAttr(q.veiculo.placa)})</button>`).join('');
             return `<div class="card">
               <div class="card-header">
                 <div>
                   <div class="card-title">${escAttr(c.nome)}</div>
-                  <div class="card-sub">📱 ${escAttr(c.whatsapp || 'Sem telefone')} • Orçamento em ${fmtDate(c.criado_em)}${quote ? ` • ${escAttr(quote.numero_os)} (${escAttr(quote.veiculo.placa)})` : ''}</div>
+                  <div class="card-sub">📱 ${escAttr(c.whatsapp || 'Sem telefone')} • Orçamento em ${fmtDate(c.criado_em)}${quotes.length ? ` • ${quotes.map((q) => `${escAttr(q.numero_os)} (${escAttr(q.veiculo.placa)})`).join(', ')}` : ''}</div>
                 </div>
                 <span class="badge badge-orc">Só Orçamento</span>
               </div>
               <div class="card-actions">
-                ${quote ? `<button class="btn btn-sm btn-primary" onclick="openEfetivarModal('${quote.id}')">✅ Efetivar Serviço</button>` : ''}
+                ${quoteButtons}
                 ${link ? `<a class="btn btn-sm btn-green" href="${link}" target="_blank">💬 WhatsApp Promoção</a>` : ''}
                 <button class="btn btn-sm btn-red" onclick="deleteContact('${c.id}')">🗑️</button>
               </div>
             </div>`;
           }).join('');
     } else {
-      const orcs = allRecords.filter((r) => r.status === orcFilter && (!qO || buildSearchHaystack(r).includes(qO)));
+      const orcs = allRecords.filter((r) => r.status === orcFilter && matchesQuery(buildSearchHaystack(r), qO));
       bulkBar.classList.toggle('show', orcFilter === 'perdido' && orcs.length > 0);
       if (orcFilter === 'perdido') updateLostBulkUI();
 
@@ -1284,8 +1384,8 @@
     }
 
     // ===== SERVIÇOS =====
-    const qS = normText(document.getElementById('searchSrv').value);
-    let srvs = allRecords.filter((r) => (r.status==='em_servico'||r.status==='finalizado') && (srvFilter==='todos'||r.status===srvFilter) && (!qS || buildSearchHaystack(r).includes(qS)));
+    const qS = document.getElementById('searchSrv').value;
+    let srvs = allRecords.filter((r) => (r.status==='em_servico'||r.status==='finalizado') && (srvFilter==='todos'||r.status===srvFilter) && matchesQuery(buildSearchHaystack(r), qS));
 
     srvs.sort((a, b) => {
       if (a.status !== b.status) return a.status === 'em_servico' ? -1 : 1;
@@ -1334,19 +1434,29 @@
     document.getElementById('efetivarOsId').value = r.id;
     document.getElementById('efetivarSub').textContent = `${r.numero_os} • ${r.cliente.nome} • ${r.veiculo.placa} — ${fmtMoney(r.valor_orcado)}`;
     document.getElementById('efPrazoDias').value = 3;
-    document.getElementById('efDataEntrega').value = addDaysISO(3);
+    const minDate = todayISO(), maxDate = addDaysISO(180);
+    const inpDate = document.getElementById('efDataEntrega');
+    inpDate.min = minDate; inpDate.max = maxDate;
+    inpDate.value = addDaysISO(3);
     document.getElementById('efetivarModal').classList.add('open');
   }
   function closeEfetivarModal() { document.getElementById('efetivarModal').classList.remove('open'); }
-  function syncDateFromDays() { const days = parseInt(document.getElementById('efPrazoDias').value, 10); if (!isNaN(days) && days >= 0) document.getElementById('efDataEntrega').value = addDaysISO(days); }
+  function syncDateFromDays() {
+    const days = parseInt(document.getElementById('efPrazoDias').value, 10);
+    if (!isNaN(days) && days >= 0 && days <= 180) document.getElementById('efDataEntrega').value = addDaysISO(days);
+  }
   function syncDaysFromDate() {
     const val = document.getElementById('efDataEntrega').value; if (!val) return;
     const t = new Date(todayISO() + 'T00:00:00'), e = new Date(val + 'T00:00:00');
-    document.getElementById('efPrazoDias').value = Math.max(0, Math.round((e - t) / 86400000));
+    document.getElementById('efPrazoDias').value = Math.round((e - t) / 86400000);
   }
   async function confirmEfetivarServico() {
     const id = document.getElementById('efetivarOsId').value, dataEntrega = document.getElementById('efDataEntrega').value;
     if (!dataEntrega) { alert('Informe a data prevista de entrega.'); return; }
+    const t = new Date(todayISO() + 'T00:00:00'), e = new Date(dataEntrega + 'T00:00:00');
+    const diffDays = Math.round((e - t) / 86400000);
+    if (diffDays < 0) { alert('A data prevista de entrega não pode ser anterior a hoje.'); return; }
+    if (diffDays > 180) { alert('O prazo máximo permitido é de 180 dias.'); return; }
     const r = allRecords.find((x) => x.id === id); if (!r) return;
     r.status = 'em_servico'; r.data_fechamento = todayISO(); r.data_entrega = dataEntrega; r.valor_final = clampNonNeg(r.valor_orcado);
     await dbPut(STORE_OS, r);
@@ -1359,8 +1469,8 @@
 
   // ===== MENU CLIENTES =====
   function renderClientes() {
-    const q = normText(document.getElementById('searchCli').value);
-    const list = allContacts.filter((c) => c.tipo === 'cliente' && (!q || normText(`${c.nome} ${c.whatsapp} ${c.obs}`).includes(q)));
+    const q = document.getElementById('searchCli').value;
+    const list = allContacts.filter((c) => c.tipo === 'cliente' && matchesQuery(normText(`${c.nome} ${c.whatsapp} ${normPhone(c.whatsapp)} ${c.obs}`), q));
     document.getElementById('listClientes').innerHTML = !list.length
       ? `<div class="empty">Nenhum cliente cadastrado ainda. Clientes entram aqui automaticamente ao efetivar um serviço ou clicando em "+ Novo Cliente".</div>`
       : list.map((c) => {
@@ -1391,7 +1501,7 @@
   async function saveManualClient() {
     const nome = document.getElementById('cliNome').value.trim(), whats = document.getElementById('cliWhats').value.trim(), obs = document.getElementById('cliObs').value.trim(), editId = document.getElementById('editClientId').value || null;
     if (!nome) { alert('Preencha o Nome do cliente.'); return; }
-    if (!isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD + número com 10 ou 11 dígitos válidos.'); return; }
+    if (!isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número com 10 ou 11 dígitos.'); return; }
     const res = await syncContactRecord(nome, whats, 'cliente', obs, editId);
     if (!res.ok) return;
     closeClientModal(); await refreshData();
@@ -1418,14 +1528,22 @@
   async function setStatus(id, s) {
     const r = allRecords.find((x)=>x.id===id); if (!r) return;
     r.status = s;
-    if (s === 'orcamento') { r.reaberto_em = todayISO() + 'T12:00:00.000Z'; r.perdido_auto = false; }
+    if (s === 'orcamento') {
+      r.reaberto_em = todayISO() + 'T12:00:00.000Z';
+      r.perdido_auto = false;
+      selectedLostIds.delete(id);
+    }
     await dbPut(STORE_OS, r); await refreshData();
   }
-  async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; await dbDelete(STORE_OS, id); await refreshData(); }
+  async function deleteRecord(id) { if (!confirm('Apagar este registro permanentemente?')) return; selectedLostIds.delete(id); await dbDelete(STORE_OS, id); await refreshData(); }
 
   // ===== MODAL OS & SELETOR RÁPIDO DE CLIENTE =====
   function fillClientFromSelect(cliId) {
-    if (!cliId) return;
+    if (!cliId) {
+      document.getElementById('fNome').value = '';
+      document.getElementById('fWhats').value = '';
+      return;
+    }
     const c = allContacts.find((x) => x.id === cliId); if (!c) return;
     document.getElementById('fNome').value = c.nome || '';
     document.getElementById('fWhats').value = c.whatsapp || '';
@@ -1434,8 +1552,16 @@
   const sigCanvas = document.getElementById('sigCanvas'), sigCtx = sigCanvas.getContext('2d');
   let drawing = false, hasSignature = false, signatureCleared = false;
   function getPos(e) { const r = sigCanvas.getBoundingClientRect(); return { x:(e.clientX-r.left)*(sigCanvas.width/r.width), y:(e.clientY-r.top)*(sigCanvas.height/r.height) }; }
-  sigCanvas.addEventListener('pointerdown', (e) => { drawing=true; hasSignature=true; signatureCleared=false; const p=getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x,p.y); sigCtx.lineWidth=2.5; sigCtx.lineCap='round'; sigCtx.strokeStyle='#0b0b0d'; });
-  sigCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p=getPos(e); sigCtx.lineTo(p.x,p.y); sigCtx.stroke(); });
+  sigCanvas.addEventListener('pointerdown', (e) => {
+    drawing = true;
+    const p = getPos(e);
+    sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); sigCtx.lineWidth = 2.5; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0b0b0d';
+  });
+  sigCanvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    hasSignature = true; signatureCleared = false;
+    const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
+  });
   window.addEventListener('pointerup', () => { drawing = false; });
   function clearSignature(isUserClick = true) {
     sigCtx.fillStyle='#ffffff'; sigCtx.fillRect(0,0,sigCanvas.width,sigCanvas.height);
@@ -1472,7 +1598,9 @@
     modalPecas = rec&&rec.pecas ? JSON.parse(JSON.stringify(rec.pecas)) : {};
 
     const wasRetro = Boolean(rec && rec.veiculo && rec.veiculo.retro);
-    document.getElementById('fRetroPct').value = (wasRetro && rec.veiculo.retro_pct > 0) ? rec.veiculo.retro_pct : 30;
+    const savedPct = (rec && rec.veiculo && rec.veiculo.retro_pct !== undefined && rec.veiculo.retro_pct !== null && rec.veiculo.retro_pct !== '')
+      ? Number(rec.veiculo.retro_pct) : 30;
+    document.getElementById('fRetroPct').value = wasRetro ? savedPct : 30;
     toggleRetro(wasRetro, true);
 
     const t = getPartsTotals(); lastPartsTotal = t.total;
@@ -1489,51 +1617,72 @@
   function closeModal() { document.getElementById('osModal').classList.remove('open'); }
 
   async function saveRecord() {
-    const nome = document.getElementById('fNome').value.trim(), whats = document.getElementById('fWhats').value.trim();
-    const placa = document.getElementById('fPlaca').value.trim().toUpperCase(), modelo = document.getElementById('fModelo').value.trim();
-    if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
-    if (whats && !isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD + número válido ou deixe em branco.'); return; }
+    if (isSavingRecord) return;
+    isSavingRecord = true;
+    const btn = document.getElementById('btnSaveOs');
+    if (btn) btn.disabled = true;
+    try {
+      const nome = document.getElementById('fNome').value.trim(), whats = document.getElementById('fWhats').value.trim();
+      const placa = document.getElementById('fPlaca').value.trim().toUpperCase(), modelo = document.getElementById('fModelo').value.trim();
+      if (!nome || !placa || !modelo) { alert('Preencha Nome do Cliente, Placa e Modelo.'); return; }
+      if (whats && !isValidPhone(whats)) { alert('WhatsApp inválido. Informe DDD válido (11 a 99) + número ou deixe em branco.'); return; }
 
-    const editId = document.getElementById('editId').value, existing = editId ? allRecords.find((r)=>r.id===editId) : null;
-    const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
+      const editId = document.getElementById('editId').value, existing = editId ? allRecords.find((r)=>r.id===editId) : null;
+      const isSrv = existing && (existing.status==='em_servico'||existing.status==='finalizado');
 
-    const valorOrcado = isSrv ? clampNonNeg(existing.valor_orcado) : clampNonNeg(document.getElementById('fValorOrcado').value);
-    const valorFinal = isSrv ? clampNonNeg(document.getElementById('fValorFinal').value) : valorOrcado;
-    const retroPct = isRetro ? clampNonNeg(document.getElementById('fRetroPct').value) : 0;
+      const valorOrcado = isSrv ? clampNonNeg(existing.valor_orcado) : clampNonNeg(document.getElementById('fValorOrcado').value);
+      const valorFinal = isSrv ? clampNonNeg(document.getElementById('fValorFinal').value) : valorOrcado;
+      let retroPct = isRetro ? parseFloat(document.getElementById('fRetroPct').value) : 0;
+      if (isNaN(retroPct) || retroPct < 0) retroPct = 0;
+      if (retroPct > 300) { alert('O acréscimo Retrô não pode ultrapassar 300%.'); return; }
 
-    let historico = (existing && Array.isArray(existing.historico_alteracoes)) ? [...existing.historico_alteracoes] : [];
-    if (existing && existing.status === 'finalizado') {
-      const mudouValor = Math.abs(Number(existing.valor_final) - valorFinal) > 0.009;
-      const msg = mudouValor
-        ? `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO.\n\nValor Final anterior: ${fmtMoney(existing.valor_final)}\nNovo Valor Final: ${fmtMoney(valorFinal)}\n\nConfirmar alteração no faturamento?`
-        : `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO.\n\nDeseja salvar as alterações realizadas?`;
-      if (!confirm(msg)) return;
-      historico.push({ data: new Date().toISOString(), valor_anterior: Number(existing.valor_final), valor_novo: valorFinal });
+      let historico = (existing && Array.isArray(existing.historico_alteracoes)) ? [...existing.historico_alteracoes] : [];
+      let invalidateOldSig = false;
+      if (existing && existing.status === 'finalizado') {
+        const mudouValor = Math.abs(Number(existing.valor_final) - valorFinal) > 0.009;
+        const mudouPlaca = (existing.veiculo.placa || '').toUpperCase() !== placa;
+        if (mudouValor || mudouPlaca) {
+          const msg = `⚠️ Este serviço (${existing.numero_os}) JÁ ESTÁ FINALIZADO.\n` +
+            (mudouValor ? `\nValor Final: ${fmtMoney(existing.valor_final)} → ${fmtMoney(valorFinal)}` : '') +
+            (mudouPlaca ? `\nPlaca: ${existing.veiculo.placa} → ${placa}` : '') +
+            `\n\nAo confirmar, a assinatura antiga será removida para exigir novo aceite do cliente. Continuar?`;
+          if (!confirm(msg)) return;
+          if (!hasSignature) invalidateOldSig = true;
+          historico.push({ data: new Date().toISOString(), valor_anterior: Number(existing.valor_final), valor_novo: valorFinal, placa_anterior: existing.veiculo.placa, placa_nova: placa });
+        }
+      }
+
+      const syncRes = await syncContactRecord(nome, whats, isSrv ? 'cliente' : 'orcamento');
+      if (!syncRes.ok) return;
+
+      const dataInput = document.getElementById('fData').value || todayISO();
+      const assinaturaFinal = isSrv
+        ? (hasSignature ? sigCanvas.toDataURL('image/png') : ((signatureCleared || invalidateOldSig) ? null : existing.assinatura))
+        : null;
+
+      const rec = {
+        id: existing ? existing.id : 'OS-'+Date.now(),
+        numero_os: existing && existing.numero_os ? existing.numero_os : getNextOsNumber(),
+        criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
+        reaberto_em: existing ? (existing.reaberto_em || null) : null,
+        data_fechamento: existing ? existing.data_fechamento : null,
+        data_entrega: isSrv ? (document.getElementById('fDataEntrega').value || existing.data_entrega) : null,
+        data_finalizacao: existing ? existing.data_finalizacao : null,
+        status: existing ? existing.status : 'orcamento',
+        cliente: { nome, whatsapp: whats },
+        veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: retroPct },
+        pecas: modalPecas,
+        valor_orcado: valorOrcado,
+        valor_final: valorFinal,
+        observacoes: document.getElementById('fObs').value.trim(),
+        assinatura: assinaturaFinal,
+        historico_alteracoes: historico
+      };
+      await dbPut(STORE_OS, rec); closeModal(); await refreshData();
+    } finally {
+      isSavingRecord = false;
+      if (btn) btn.disabled = false;
     }
-
-    const syncRes = await syncContactRecord(nome, whats, isSrv ? 'cliente' : 'orcamento');
-    if (!syncRes.ok) return;
-
-    const dataInput = document.getElementById('fData').value || todayISO();
-    const rec = {
-      id: existing ? existing.id : 'OS-'+Date.now(),
-      numero_os: existing && existing.numero_os ? existing.numero_os : getNextOsNumber(),
-      criado_em: dataInput+'T12:00:00.000Z', mes_referencia: dataInput.slice(0,7),
-      reaberto_em: existing ? (existing.reaberto_em || null) : null,
-      data_fechamento: existing ? existing.data_fechamento : null,
-      data_entrega: isSrv ? (document.getElementById('fDataEntrega').value || existing.data_entrega) : null,
-      data_finalizacao: existing ? existing.data_finalizacao : null,
-      status: existing ? existing.status : 'orcamento',
-      cliente: { nome, whatsapp: whats },
-      veiculo: { placa, modelo, cor: document.getElementById('fCor').value.trim(), carroceria: currentBodyType, retro: isRetro, retro_pct: retroPct },
-      pecas: modalPecas,
-      valor_orcado: valorOrcado,
-      valor_final: valorFinal,
-      observacoes: document.getElementById('fObs').value.trim(),
-      assinatura: isSrv ? (hasSignature ? sigCanvas.toDataURL('image/png') : (signatureCleared ? null : existing.assinatura)) : null,
-      historico_alteracoes: historico
-    };
-    await dbPut(STORE_OS, rec); closeModal(); await refreshData();
   }
 
   // ===== PAINEL ADMIN =====
@@ -1552,12 +1701,12 @@
       const gOrc = ensure(kOrc);
       gOrc.totalOrc++;
       if (r.status === 'em_servico' || r.status === 'finalizado') gOrc.fechados++;
-      if (r.status === 'em_servico') { gOrc.sumAndamento += clampNonNeg(r.valor_final); gOrc.andCount++; }
+      if (r.status === 'em_servico') { gOrc.sumAndamento = roundMoney(gOrc.sumAndamento + clampNonNeg(r.valor_final)); gOrc.andCount++; }
       if (r.status === 'finalizado') {
         const finRef = (r.data_finalizacao || r.mes_referencia || todayISO()).slice(0,7);
         const gFin = ensure(getPeriodKey(finRef, m));
-        gFin.sumOrcFin += clampNonNeg(r.valor_orcado);
-        gFin.sumRealizado += clampNonNeg(r.valor_final);
+        gFin.sumOrcFin = roundMoney(gFin.sumOrcFin + clampNonNeg(r.valor_orcado));
+        gFin.sumRealizado = roundMoney(gFin.sumRealizado + clampNonNeg(r.valor_final));
       }
     });
     return Object.keys(map).sort().reverse().map((key) => {
@@ -1658,8 +1807,10 @@
       const pecasList = Object.values(rec.pecas||{}), fotos = [];
       let baseSum = 0;
       pecasList.forEach((p) => {
+        const partName = getPartDisplayName(p);
         (p.reparos||[]).forEach((rep, idx) => {
-          baseSum += clampNonNeg(rep.valor);
+          const val = clampNonNeg(rep.valor);
+          baseSum = roundMoney(baseSum + val);
           const tags = [];
           if (rep.tirarPeca) tags.push('Desmontar peça');
           if (rep.tirarPainel) tags.push('Retirar painel/forro');
@@ -1667,23 +1818,23 @@
           if (rep.pintar) tags.push('Pintura');
 
           doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-          const itemLines = doc.splitTextToSize(`• ${p.nome} (${rep.qtd||1}x) — ${rep.desc||'Reparo #'+(idx+1)}`, 148);
+          const itemLines = doc.splitTextToSize(`• ${partName} (${rep.qtd||1}x) — ${rep.desc||'Reparo #'+(idx+1)}`, 148);
           const tagLines = tags.length ? doc.splitTextToSize(`   Procedimentos: ${tags.join(' • ')}`, 148) : [];
           ensureSpace((itemLines.length + tagLines.length) * 4.6 + 4);
 
           doc.setTextColor(20,20,24);
           doc.text(itemLines, 14, y);
-          doc.text(fmtMoney(clampNonNeg(rep.valor)), 196, y, { align:'right' });
+          doc.text(fmtMoney(val), 196, y, { align:'right' });
           y += itemLines.length * 4.6;
           if (tagLines.length) {
             doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(95,95,100);
             doc.text(tagLines, 14, y); y += tagLines.length * 4.2 + 1;
           }
-          if (rep.fotoAntes || rep.fotoDepois) fotos.push({ titulo:`${p.nome} — ${rep.desc||'Reparo #'+(idx+1)}`, antes:rep.fotoAntes, depois:rep.fotoDepois });
+          if (rep.fotoAntes || rep.fotoDepois) fotos.push({ titulo:`${partName} — ${rep.desc||'Reparo #'+(idx+1)}`, antes:rep.fotoAntes, depois:rep.fotoDepois });
         });
       });
 
-      const retroExtra = (rec.veiculo.retro && rec.veiculo.retro_pct > 0) ? baseSum * (rec.veiculo.retro_pct / 100) : 0;
+      const retroExtra = (rec.veiculo.retro && rec.veiculo.retro_pct > 0) ? roundMoney(baseSum * (rec.veiculo.retro_pct / 100)) : 0;
       if (retroExtra > 0) {
         ensureSpace(8);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(154,119,28);
@@ -1692,8 +1843,8 @@
       }
 
       if (tipo === 'entrega') {
-        const expected = baseSum + retroExtra;
-        const ajuste = clampNonNeg(rec.valor_final) - expected;
+        const expected = roundMoney(baseSum + retroExtra);
+        const ajuste = roundMoney(clampNonNeg(rec.valor_final) - expected);
         if (Math.abs(ajuste) > 0.009) {
           ensureSpace(8);
           doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
@@ -1714,8 +1865,12 @@
       if (rec.observacoes) {
         doc.setTextColor(40,40,45); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8);
         const lines = doc.splitTextToSize(`Observações: ${rec.observacoes}`, 182);
-        ensureSpace(lines.length * 4.5 + 6);
-        doc.text(lines, 14, y); y += lines.length*4.5 + 5;
+        for (const line of lines) {
+          ensureSpace(5);
+          doc.text(line, 14, y);
+          y += 4.5;
+        }
+        y += 4;
       }
 
       if (fotos.length) {
@@ -1778,7 +1933,7 @@
 
   async function runSmartBackup() {
     const payload = {
-      versao: 11, exportado_em: new Date().toISOString(),
+      versao: 12, exportado_em: new Date().toISOString(),
       os_seq: parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0,
       config: shopConfig, atendimentos: allRecords, contatos: allContacts
     };
@@ -1786,7 +1941,6 @@
     const fileName = `backup_oficina_${todayISO()}.json`;
     const blob = new Blob([jsonStr], { type: 'application/json' });
 
-    // 1. Modo Google Drive (API Oficial)
     if (backupPref && backupPref.mode === 'cloud') {
       if (isDriveConfigured()) {
         try {
@@ -1808,7 +1962,6 @@
       }
     }
 
-    // 2. Modo Pasta Fixa no PC
     if (backupPref && backupPref.mode === 'local' && pcDirHandle) {
       try {
         const fh = await pcDirHandle.getFileHandle(fileName, { create: true });
@@ -1817,27 +1970,59 @@
         await writable.close();
         alert(`✅ Backup salvo direto na pasta "${pcDirHandle.name}"!\nArquivo: ${fileName}`);
         return;
-      } catch (e) {}
+      } catch (e) {
+        alert('⚠️ Não foi possível gravar na pasta selecionada (permissão expirada). O arquivo será baixado em Downloads.');
+      }
     }
 
-    // 3. Fallback universal: download direto
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fileName;
     a.click();
   }
 
+  function validateBackupPayload(json) {
+    if (!json || typeof json !== 'object' || Array.isArray(json)) return 'Arquivo de backup inválido.';
+    if (!json.versao || !Array.isArray(json.atendimentos)) return 'Estrutura de backup não reconhecida (faltam versão ou lista de atendimentos).';
+    for (let i = 0; i < json.atendimentos.length; i++) {
+      const item = json.atendimentos[i];
+      if (!item || !item.id || !item.cliente || !item.cliente.nome || !item.veiculo || !item.veiculo.placa || !item.veiculo.modelo) {
+        return `Ordem #${i + 1} (${item && item.id ? item.id : 'sem ID'}) está incompleta (faltam cliente ou veículo).`;
+      }
+      if (Number(item.valor_orcado) < 0 || Number(item.valor_final) < 0) {
+        return `Ordem ${item.numero_os || item.id} possui valor negativo inválido.`;
+      }
+      for (const p of Object.values(item.pecas || {})) {
+        for (const rep of (p.reparos || [])) {
+          if (Number(rep.valor) < 0) return `Ordem ${item.numero_os || item.id} possui reparo com valor negativo.`;
+        }
+      }
+    }
+    return null;
+  }
+
   async function applyBackupJson(json) {
+    const err = validateBackupPayload(json);
+    if (err) { alert('❌ Backup recusado: ' + err); return; }
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_OS, STORE_CLI], 'readwrite');
+      const osStore = tx.objectStore(STORE_OS);
+      const cliStore = tx.objectStore(STORE_CLI);
+      for (const item of json.atendimentos) osStore.put(item);
+      for (const cli of (json.contatos || [])) { if (cli && cli.id) cliStore.put(cli); }
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error('Falha ao gravar backup no banco local.'));
+    });
+
     if (json.config) { shopConfig = json.config; localStorage.setItem(CONFIG_KEY, JSON.stringify(shopConfig)); applyShopConfigUI(); }
     if (json.os_seq) {
       const cur = parseInt(localStorage.getItem(SEQ_KEY) || '0', 10) || 0;
       localStorage.setItem(SEQ_KEY, String(Math.max(cur, Number(json.os_seq) || 0)));
     }
-    for (const item of (json.atendimentos||[])) await dbPut(STORE_OS, item);
-    for (const cli of (json.contatos||[])) await dbPut(STORE_CLI, cli);
     await ensureSequentialNumbers();
-    await migrateContactsFromOS();
-    alert(`Backup restaurado com sucesso! (${(json.atendimentos||[]).length} OS importadas)`);
+    if (!Array.isArray(json.contatos)) await migrateContactsFromOS();
+    alert(`Backup restaurado com sucesso! (${json.atendimentos.length} OS importadas)`);
     await refreshData();
   }
 
@@ -1846,7 +2031,7 @@
     try {
       const json = JSON.parse(await file.text());
       await applyBackupJson(json);
-    } catch { alert('Erro ao ler backup.'); }
+    } catch { alert('❌ Erro ao ler arquivo de backup (JSON inválido ou corrompido).'); }
     e.target.value = '';
   }
 
