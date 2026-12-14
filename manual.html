@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Manual Rápido — Martelinho de Ouro</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141418;
+      --surface-2: #1f1f26;
+      --text: #ffffff;
+      --muted: #b4b4be;
+      --gold: #d4af37;
+      --gold-l: #f3d06b;
+      --gold-d: #9a771c;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --border: #2a2a33;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px; }
+
+    /* Topo fixo */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 11, 13, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .hdr-title { font-size: 15px; font-weight: 900; letter-spacing: 0.5px; color: var(--gold-l); }
+    .hdr-sub { font-size: 11px; color: var(--muted); }
+    .btn-app {
+      background: linear-gradient(135deg, var(--gold-l), var(--gold-d));
+      color: #0b0b0d; text-decoration: none; font-size: 12px; font-weight: 800;
+      padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+    }
+
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    /* Capa */
+    .hero {
+      text-align: center; padding: 26px 18px; margin-bottom: 18px;
+      background: radial-gradient(circle at top, rgba(212, 175, 55, 0.18), rgba(20, 20, 24, 0.96) 72%);
+      border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 18px;
+    }
+    .hero h1 { font-size: 22px; font-weight: 900; color: var(--gold-l); margin-top: 8px; }
+    .hero p { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+    /* Menu rápido */
+    .quick-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .q-pill {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      text-decoration: none; font-size: 12px; font-weight: 700; padding: 8px 13px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .q-pill:hover { border-color: var(--gold); color: var(--gold-l); }
+
+    /* Blocos de Passo */
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 16px; margin-bottom: 18px;
+    }
+    .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .step-num {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--gold-l), var(--gold-d));
+      color: #0b0b0d; font-size: 16px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-title { font-size: 17px; font-weight: 800; color: #fff; }
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .step-list li {
+      font-size: 14px; color: #e4e4e7; padding-left: 22px; position: relative;
+    }
+    .step-list li::before {
+      content: "✔"; position: absolute; left: 0; top: 0; color: var(--gold-l); font-weight: 900;
+    }
+    .tip-box {
+      background: rgba(212, 175, 55, 0.1); border-left: 3px solid var(--gold);
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; color: #fef08a; margin-top: 12px;
+    }
+
+    /* Moldura das Ilustrações */
+    .mockup {
+      background: #09090b; border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px; padding: 14px; margin-top: 10px;
+    }
+    .mockup-cap {
+      text-align: center; font-size: 11px; color: var(--muted); margin-top: 8px;
+    }
+
+    /* Componentes das Ilustrações */
+    .mock-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-size: 12px; font-weight: 800; color: var(--gold-l);
+    }
+    .mock-pill-green {
+      background: rgba(34, 197, 94, 0.15); border: 1px solid var(--green);
+      color: #86efac; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+    }
+    .mock-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mock-btn {
+      background: #16161c; border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px; padding: 14px 8px; text-align: center;
+    }
+    .mock-btn.gold {
+      background: linear-gradient(145deg, var(--gold-l), var(--gold-d));
+      color: #0b0b0d; border-color: var(--gold-l);
+    }
+    .mock-btn strong { display: block; font-size: 12px; margin-top: 4px; }
+    .mock-btn span { display: block; font-size: 10px; opacity: 0.8; margin-top: 2px; }
+
+    .mock-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 10px; color: var(--muted);
+    }
+    .mock-nav .act { color: var(--gold-l); font-weight: 800; }
+
+    .mock-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mock-chip {
+      background: #18181f; border: 1px solid var(--border); color: var(--muted);
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .mock-chip.act { background: var(--gold); color: #0b0b0d; border-color: var(--gold-l); }
+
+    .mock-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .mock-btn-green {
+      background: #15803d; color: #fff; text-align: center; font-weight: 800;
+      font-size: 13px; padding: 12px; border-radius: 10px; margin-top: 10px;
+    }
+    .mock-badge-ok {
+      background: rgba(34, 197, 94, 0.16); border: 1px solid var(--green);
+      color: #86efac; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      display: flex; justify-content: space-between; margin-top: 8px;
+    }
+    .mock-dl {
+      padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      display: flex; justify-content: space-between; margin-top: 6px;
+    }
+    .dl-red { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--red); color: #fca5a5; }
+    .dl-amber { background: rgba(245, 158, 11, 0.2); border: 1px solid var(--yellow); color: #fde68a; }
+    .dl-green { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--green); color: #86efac; }
+
+    .mock-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .mock-photo-box {
+      background: #141418; border: 1px dashed var(--gold); border-radius: 10px;
+      padding: 14px 8px; text-align: center; font-size: 12px;
+    }
+    .mock-photo-box.done { border-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+
+    .big-cta {
+      display: block; text-align: center; text-decoration: none;
+      background: linear-gradient(135deg, var(--gold-l), var(--gold-d));
+      color: #0b0b0d; font-size: 16px; font-weight: 900; padding: 16px;
+      border-radius: 14px; margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="hdr-title">MARTELINHO DE OURO</div>
+    <div class="hdr-sub">Guia Rápido da Oficina</div>
+  </div>
+  <a class="btn-app" href="./index.html">⬅️ Abrir o App</a>
+</header>
+
+<main>
+  <!-- CAPA -->
+  <section class="hero">
+    <svg width="70" height="42" viewBox="0 0 120 70">
+      <defs>
+        <linearGradient id="gHero" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f3d06b"/><stop offset="100%" stop-color="#9a771c"/>
+        </linearGradient>
+      </defs>
+      <path d="M8,52 C28,44 48,30 72,30 C92,30 104,42 114,48 C96,44 82,38 66,38 C46,38 28,48 8,52 Z" fill="url(#gHero)"/>
+      <g transform="translate(64,10) rotate(24)">
+        <rect x="0" y="0" width="8" height="20" rx="2.5" fill="url(#gHero)"/>
+        <rect x="8" y="7" width="32" height="6" rx="3" fill="url(#gHero)"/>
+      </g>
+    </svg>
+    <h1>Manual Fácil do Aplicativo</h1>
+    <p>Tudo explicado de forma simples, passo a passo, para usar no dia a dia da oficina.</p>
+  </section>
+
+  <!-- ATALHOS RÁPIDOS -->
+  <nav class="quick-nav">
+    <a class="q-pill" href="#p1">1. Instalar</a>
+    <a class="q-pill" href="#p2">2. Cadastro</a>
+    <a class="q-pill" href="#p3">3. Tela Inicial</a>
+    <a class="q-pill" href="#p4">4. Orçamento</a>
+    <a class="q-pill" href="#p5">5. WhatsApp</a>
+    <a class="q-pill" href="#p6">6. Fila</a>
+    <a class="q-pill" href="#p7">7. Entrega</a>
+    <a class="q-pill" href="#p8">8. Dinheiro</a>
+    <a class="q-pill" href="#p9">9. Backup</a>
+  </nav>
+
+  <!-- PASSO 1 -->
+  <section class="step-card" id="p1">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Colocar o App na Tela do Celular</div>
+    </div>
+    <ul class="step-list">
+      <li><strong>No Android (Chrome):</strong> Abra o link, toque nos <strong>3 pontinhos (⋮)</strong> lá em cima e toque em <strong>Adicionar à tela inicial</strong>.</li>
+      <li><strong>No iPhone (Safari):</strong> Abra o link no Safari, toque no botão <strong>Compartilhar (⬆️)</strong> embaixo e escolha <strong>Adicionar à Tela de Início</strong>.</li>
+      <li>Pronto! O ícone vai ficar junto com seus outros aplicativos e abre em tela cheia.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-grid-2">
+        <div class="mock-btn">
+          <div style="font-size:26px;">🤖</div>
+          <strong>Android (Chrome)</strong>
+          <span>3 pontinhos (⋮) → Adicionar à tela inicial</span>
+        </div>
+        <div class="mock-btn">
+          <div style="font-size:26px;">🍎</div>
+          <strong>iPhone (Safari)</strong>
+          <span>Botão (⬆️) → Adicionar à Tela de Início</span>
+        </div>
+      </div>
+      <div class="mockup-cap">Ilustração 1 — Como salvar o ícone no celular</div>
+    </div>
+
+    <div class="tip-box">
+      💡 <strong>Dica importante:</strong> Sempre abra o app pelo ícone salvo na tela. Evite abrir por dentro do WhatsApp.
+    </div>
+  </section>
+
+  <!-- PASSO 2 -->
+  <section class="step-card" id="p2">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Primeiro Acesso (Você só faz 1 vez)</div>
+    </div>
+    <ul class="step-list">
+      <li><strong>Dados da Oficina:</strong> Preencha nome, responsável, CPF/CNPJ, WhatsApp, endereço e CEP.</li>
+      <li>Esses dados saem prontos no topo e no rodapé de todos os seus PDFs.</li>
+      <li><strong>Onde guardar cópias:</strong> Logo depois, escolha <strong>Conectar Google Drive</strong> e entre com sua conta do Google.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-top"><span>Onde deseja salvar seus Backups?</span></div>
+      <div class="mock-grid-2">
+        <div class="mock-btn gold">
+          <div style="font-size:24px;">☁️</div>
+          <strong>Conectar Google Drive</strong>
+          <span>Recomendado (salva na nuvem)</span>
+        </div>
+        <div class="mock-btn">
+          <div style="font-size:24px;">📁</div>
+          <strong>Pasta no Celular / PC</strong>
+          <span>Salva arquivo em Downloads</span>
+        </div>
+      </div>
+      <div class="mockup-cap">Ilustração 2 — Escolha onde guardar sua cópia de segurança</div>
+    </div>
+  </section>
+
+  <!-- PASSO 3 -->
+  <section class="step-card" id="p3">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-title">Conhecendo a Tela Inicial</div>
+    </div>
+    <ul class="step-list">
+      <li>A tela principal tem <strong>4 botões grandes</strong> para você não perder tempo na oficina.</li>
+      <li>No canto de cima à direita fica a <strong>barrinha de espaço</strong> do celular.</li>
+      <li>Verde = tranquilo. Amarela = hora de limpar fotos antigas. Vermelha = espaço quase cheio.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-top">
+        <span>MARTELINHO DE OURO</span>
+        <span class="mock-pill-green">💾 88% livre</span>
+      </div>
+      <div class="mock-grid-2">
+        <div class="mock-btn gold">
+          <div style="font-size:22px;">➕</div>
+          <strong>NOVO ORÇAMENTO</strong>
+          <span>Avaliar carro e gerar PDF</span>
+        </div>
+        <div class="mock-btn">
+          <div style="font-size:22px;">📋</div>
+          <strong>ORÇAMENTOS</strong>
+          <span>Em aberto e perdidos</span>
+        </div>
+        <div class="mock-btn">
+          <div style="font-size:22px;">🔧</div>
+          <strong>SERVIÇOS</strong>
+          <span>Carros na fila de entrega</span>
+        </div>
+        <div class="mock-btn">
+          <div style="font-size:22px;">📊</div>
+          <strong>PAINEL ADMIN</strong>
+          <span>Dinheiro e fechamentos</span>
+        </div>
+      </div>
+      <div class="mock-nav">
+        <span class="act">🏠 Início</span>
+        <span>📋 Orç.</span>
+        <span>🔧 Serv.</span>
+        <span>👥 Cli.</span>
+        <span>📊 Admin</span>
+      </div>
+      <div class="mockup-cap">Ilustração 3 — Tela principal e menu inferior</div>
+    </div>
+  </section>
+
+  <!-- PASSO 4 -->
+  <section class="step-card" id="p4">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div class="step-title">Como Fazer um Novo Orçamento</div>
+    </div>
+    <ul class="step-list">
+      <li>Toque no botão dourado <strong>NOVO ORÇAMENTO</strong>.</li>
+      <li>Digite o nome do cliente, WhatsApp, placa e modelo do carro.</li>
+      <li><strong>Carro antigo (lata grossa)?</strong> Toque no botão <strong>Retrô</strong> para somar uma porcentagem a mais (padrão 30%).</li>
+      <li>Escolha o tipo de carro, o lado e <strong>toque direto na peça amassada</strong>.</li>
+      <li>Coloque o valor, marque se precisa desmontar ou pintar, tire a <strong>Foto do Antes</strong> e salve.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-chips">
+        <span class="mock-chip act">Sedan</span>
+        <span class="mock-chip">Hatch</span>
+        <span class="mock-chip">Perua</span>
+        <span class="mock-chip">SUV</span>
+        <span class="mock-chip">Pickup</span>
+        <span class="mock-chip">Cupê</span>
+      </div>
+      <!-- Mini mapa ilustrativo do carro -->
+      <svg viewBox="0 0 460 155" style="width:100%;height:auto;display:block;background:#12100a;border-radius:10px;border:1px solid rgba(212,175,55,0.3);">
+        <text x="230" y="18" fill="#f3d06b" font-size="11" font-weight="700" text-anchor="middle">SEDAN • LATERAL ESQUERDA (Toque na peça)</text>
+        <path d="M138,72 L178,42 L296,42 L334,72 Z" fill="rgba(212,175,55,0.12)" stroke="#d4af37" stroke-width="1.3"/>
+        <path d="M24,126 L24,90 C28,76 52,70 138,72 L138,126 Z" fill="rgba(212,175,55,0.06)" stroke="#d4af37"/>
+        <rect x="138" y="72" width="92" height="54" fill="rgba(245,158,11,0.38)" stroke="#fbbf24" stroke-width="2.2"/>
+        <rect x="230" y="72" width="92" height="54" fill="rgba(212,175,55,0.06)" stroke="#d4af37"/>
+        <path d="M322,72 L424,76 C434,84 434,102 434,126 L322,126 Z" fill="rgba(212,175,55,0.06)" stroke="#d4af37"/>
+        <circle cx="102" cy="128" r="21" fill="#09090b" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="358" cy="128" r="21" fill="#09090b" stroke="#d4af37" stroke-width="2"/>
+        <text x="184" y="102" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">Porta D. Esq.</text>
+        <circle cx="220" cy="82" r="9" fill="#f3d06b"/>
+        <text x="220" y="86" fill="#0b0b0d" font-size="10" font-weight="900" text-anchor="middle">2</text>
+      </svg>
+      <div style="margin-top:8px;font-size:12px;color:var(--gold-l);text-align:center;">
+        Peça marcada: <strong>Porta Diant. Esq. (2 reparos — R$ 500,00)</strong>
+      </div>
+      <div class="mockup-cap">Ilustração 4 — Mapa interativo: peça com reparo acende em amarelo</div>
+    </div>
+  </section>
+
+  <!-- PASSO 5 -->
+  <section class="step-card" id="p5">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div class="step-title">Aprovação pelo WhatsApp (Sem rabiscar a tela)</div>
+    </div>
+    <ul class="step-list">
+      <li>Na aba <strong>Orçamentos</strong>, toque em <strong>📲 Link Aprovação</strong>.</li>
+      <li>O app abre o WhatsApp do cliente já com a mensagem e o link prontos. Só enviar!</li>
+      <li>O cliente abre no celular dele, vê o preço e toca no botão verde <strong>APROVAR ORÇAMENTO AGORA</strong>.</li>
+      <li>Depois, toque em <strong>🔄 Checar Links</strong> no seu app. O selo verde de aprovado aparece na hora.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-top">
+        <span>Tela que o Cliente Vê no Celular</span>
+        <span>OS-0001</span>
+      </div>
+      <div class="mock-row"><span>Porta Diant. Esq. (2x)</span><strong>R$ 500,00</strong></div>
+      <div class="mock-row"><span>Capô (1x)</span><strong>R$ 300,00</strong></div>
+      <div class="mock-row" style="border:none;color:var(--gold-l);font-size:15px;">
+        <strong>VALOR TOTAL</strong><strong>R$ 800,00</strong>
+      </div>
+      <div style="background:#141418;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--muted);margin-top:6px;">
+        Seu nome: <strong style="color:#fff;">João Silva</strong>
+      </div>
+      <div class="mock-btn-green">✅ APROVAR ORÇAMENTO AGORA</div>
+      <div class="mockup-cap">Ilustração 5 — O cliente aprova com 1 toque pelo WhatsApp</div>
+    </div>
+
+    <div class="tip-box">
+      📄 Quer mandar o orçamento em PDF? Toque em <strong>PDF Orçamento</strong> no mesmo cartão.
+    </div>
+  </section>
+
+  <!-- PASSO 6 -->
+  <section class="step-card" id="p6">
+    <div class="step-head">
+      <div class="step-num">6</div>
+      <div class="step-title">Botar o Carro na Fila de Serviços</div>
+    </div>
+    <ul class="step-list">
+      <li>Quando o cliente aprovar e deixar o carro, toque em <strong>✅ Efetivar Serviço</strong>.</li>
+      <li>Digite quantos dias vai levar (ou escolha a data de entrega).</li>
+      <li>O carro sai de Orçamentos e vai para a aba <strong>Serviços</strong>, numerado do mais urgente para o mais calmo (#1, #2, #3).</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-top"><span>SERVIÇOS — Fila por Prazo</span><span>3 carros</span></div>
+      <div class="mock-dl dl-red"><span>#1 OS-0001 • 🚨 ATRASADO há 1 dia</span><span>Ontem</span></div>
+      <div class="mock-dl dl-amber"><span>#2 OS-0002 • ⏰ ENTREGA HOJE!</span><span>Hoje</span></div>
+      <div class="mock-dl dl-green"><span>#3 OS-0003 • 📅 Faltam 4 dias</span><span>Daqui 4d</span></div>
+      <div class="mockup-cap">Ilustração 6 — Cores dos prazos na fila de trabalho</div>
+    </div>
+  </section>
+
+  <!-- PASSO 7 -->
+  <section class="step-card" id="p7">
+    <div class="step-head">
+      <div class="step-num">7</div>
+      <div class="step-title">Fotos do Depois, Desconto e Entrega</div>
+    </div>
+    <ul class="step-list">
+      <li>Com o carro pronto, abra ele na aba <strong>Serviços</strong> tocando em <strong>Fotos Depois / Prazo</strong>.</li>
+      <li>Toque na peça no mapa e tire a <strong>Foto do Depois</strong>. A peça fica <strong>verde</strong> no desenho.</li>
+      <li>Se deu desconto ou fez serviço extra, mude o campo <strong>Valor Final Cobrado</strong>.</li>
+      <li>Salve, toque em <strong>📄 PDF Entrega</strong> (sai Antes x Depois lado a lado) e depois em <strong>🏁 Finalizar</strong>.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-photos">
+        <div class="mock-photo-box">
+          <div style="font-size:24px;">📷</div>
+          <strong style="color:var(--gold-l);">FOTO ANTES</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Amassado na entrada</div>
+        </div>
+        <div class="mock-photo-box done">
+          <div style="font-size:24px;">✨</div>
+          <strong style="color:var(--green);">FOTO DEPOIS</strong>
+          <div style="font-size:11px;color:#bbf7d0;margin-top:4px;">Peça pronta (fica verde)</div>
+        </div>
+      </div>
+      <div class="mock-badge-ok">
+        <span>✅ Aceite digital confirmado</span><span>Sai no PDF</span>
+      </div>
+      <div class="mockup-cap">Ilustração 7 — Comparativo Antes x Depois pronto para o cliente</div>
+    </div>
+  </section>
+
+  <!-- PASSO 8 -->
+  <section class="step-card" id="p8">
+    <div class="step-head">
+      <div class="step-num">8</div>
+      <div class="step-title">Clientes, Perdidos e Dinheiro (Admin)</div>
+    </div>
+    <ul class="step-list">
+      <li><strong>Perdidos:</strong> Orçamentos recusados ou que passaram de 15 dias vêm para cá. Se o cliente voltar, toque em <strong>Reabrir</strong>.</li>
+      <li><strong>Clientes de Orçamento:</strong> Lista só de quem pediu preço e não fechou. Tem botão de <strong>WhatsApp Promoção</strong> para chamar de volta.</li>
+      <li><strong>Aba Clientes:</strong> Carteira oficial de quem já fez serviço com você.</li>
+      <li><strong>Painel Admin:</strong> Mostra quanto você ganhou e quantos % dos orçamentos viraram serviço (por Mês, 6 Meses ou Ano).</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-grid-2">
+        <div class="mock-btn">
+          <span style="color:var(--muted);">TAXA DE FECHAMENTO</span>
+          <strong style="font-size:18px;color:var(--gold-l);">71,4%</strong>
+          <span>5 fechados de 7 orçados</span>
+        </div>
+        <div class="mock-btn">
+          <span style="color:var(--muted);">DINHEIRO REALIZADO</span>
+          <strong style="font-size:18px;color:var(--green);">R$ 3.600,00</strong>
+          <span>Só carros finalizados</span>
+        </div>
+      </div>
+      <div class="mockup-cap">Ilustração 8 — Resumo automático no Painel Admin</div>
+    </div>
+  </section>
+
+  <!-- PASSO 9 -->
+  <section class="step-card" id="p9">
+    <div class="step-head">
+      <div class="step-num">9</div>
+      <div class="step-title">Guardar Cópia de Segurança (Backup)</div>
+    </div>
+    <ul class="step-list">
+      <li>Tudo fica salvo no seu celular. Para nunca perder nada se o aparelho quebrar, faça backup <strong>toda semana</strong>.</li>
+      <li>Toque na barrinha de espaço lá no topo direito (ou em <strong>Config / Backup</strong>).</li>
+      <li>Toque em <strong>💾 Salvar Backup Agora</strong> para mandar tudo para o seu Google Drive.</li>
+      <li><strong>Celular enchendo?</strong> Use o botão <strong>🧹 Limpar Fotos</strong> (+3, +6 ou +12 meses). Ele apaga só fotos velhas e mantém todo o seu histórico de clientes e dinheiro intacto.</li>
+    </ul>
+
+    <div class="mockup">
+      <div class="mock-grid-2">
+        <div class="mock-btn gold">
+          <div style="font-size:20px;">💾</div>
+          <strong>Salvar Backup Agora</strong>
+          <span>Envia pro Google Drive</span>
+        </div>
+        <div class="mock-btn" style="border-color:var(--green);">
+          <div style="font-size:20px;">☁️</div>
+          <strong style="color:var(--green);">Restaurar do Drive</strong>
+          <span>Puxa pro celular novo</span>
+        </div>
+      </div>
+      <div class="mockup-cap">Ilustração 9 — Proteção dos dados da oficina</div>
+    </div>
+  </section>
+
+  <a class="big-cta" href="./index.html">🚀 Ir para o Aplicativo Agora</a>
+</main>
+
+</body>
+</html>
