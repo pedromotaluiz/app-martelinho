@@ -38,7 +38,7 @@
     .big-menu-btn.featured .big-sub{color:rgba(11,11,13,.8)}
     .big-title{font-size:14px;font-weight:800;letter-spacing:.4px}
     .big-sub{font-size:11px;color:var(--muted);font-weight:500}
-    .home-footer-bar{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--muted)}
+    .home-footer-bar{margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--muted)}
     .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
     input,select,textarea{width:100%;background:#09090b;color:var(--text);border:1px solid var(--surface-2);border-radius:8px;padding:10px 12px;font-size:14px}
     input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
@@ -197,7 +197,10 @@
 
     <div class="home-footer-bar">
       <span id="homeAddressText">📍 Endereço não cadastrado</span>
-      <button class="btn btn-sm btn-outline" onclick="switchTab('backup')">⚙️ Config / Backup</button>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <a class="btn btn-sm btn-outline" href="./manual.html">📖 Manual</a>
+        <button class="btn btn-sm btn-outline" onclick="switchTab('backup')">⚙️ Config / Backup</button>
+      </div>
     </div>
   </section>
 
@@ -958,7 +961,6 @@
     }
   }
 
-  // ===== GOOGLE DRIVE OAUTH 2.0 (COM RECARREGAMENTO SOB DEMANDA DO SCRIPT GOOGLE) =====
   function isDriveConfigured() {
     return GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes('COLE_SEU_CLIENT_ID_AQUI');
   }
